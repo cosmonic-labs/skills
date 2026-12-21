@@ -1,133 +1,141 @@
-# Contributing to Claude Skills Marketplace
+# Contributing
 
-Thank you for your interest in contributing!
+Author and edit released skills in this repository. Keep each skill name stable,
+choose the shelf that matches its scope, and submit changes here. Do not edit
+agent-integrations, a mirror, or a product's vendored copy as a second skill source.
+Work for unshipped features follows [EMBARGOED.md](EMBARGOED.md).
 
-## What is a Skill?
+## Shelf and file layout
 
-A skill is a markdown file (`SKILL.md`) that provides Claude Code with specialized knowledge and guidance for a specific domain. Skills help Claude give better, more accurate responses when working in that area.
+Use `base/<name>/` for general guidance, `interfaces/<name>/` for interface skills,
+and `products/<product>/<name>/` for product operations. Each skill has a
+`SKILL.md` and can include `references/`, `assets/`, `scripts/`, and `evals/` when
+needed. Keep reference links relative and working. Base references live under
+`references/` so downstream MCP consumers can include them.
 
-## Skill Structure
+The marketplace is `.claude-plugin/marketplace.json`. A plugin has its own
+`.claude-plugin/plugin.json`, located at its source root:
 
-Each skill lives in its own directory with a single `SKILL.md` file:
+- `base/` owns `webassembly-skills`; its manifest selects the two component and WIT skills.
+- The other base plugin manifests live in their skill folders.
+- `interfaces/` owns `cosmonic-interfaces`; its manifest selects all four interface folders.
+- Each interface folder also owns its single-skill plugin, with `skills: ["./"]`.
+- `products/desktop/` owns `cosmonic-desktop` and selects `cosmonic-sandbox`.
 
-```
-your-skill-name/
-└── SKILL.md
-```
+A plugin path stays inside its source root, including after caching. Keep explicit
+skill lists and avoid symlinks or parent-directory paths. Bundles and alternatives
+use the same canonical files. Do not add an implicit `skills/` directory beside an
+explicit list; Claude loads it in addition to custom paths.
 
-### SKILL.md Format
+Every interface skill belongs to exactly one interface bundle and its one
+single-skill alternative. Every product skill belongs to exactly one product
+plugin. The base plugins are exempt from that ownership rule but must remain
+listed under their existing names. These alternatives are mutually exclusive
+install choices, not two owners of the skill text.
 
-Your `SKILL.md` must include YAML frontmatter followed by markdown content:
+## Frontmatter and descriptions
 
-```yaml
----
-name: your-skill-name
-description: A concise description of what expertise this skill provides (one sentence).
-license: Apache-2.0
-tags:
-  - tag1
-  - tag2
-  - tag3
----
+Only these top-level fields are allowed by the
+[Agent Skills specification](https://agentskills.io/specification): `name`,
+`description`, `license`, `compatibility`, `metadata`, and `allowed-tools`.
+Put additional values such as `author`, `version`, and `hands_off_to` inside
+`metadata`, whose values must be strings. For example, encode handoff names as a
+space-separated string rather than a YAML list. Keep names under 65 characters,
+matching their folder, and do not include `claude` or `anthropic` in a skill name.
 
-# Your Skill Title
+Put the task's trigger words in the description's first sentence. Our enforced
+cap is **1,024 Unicode characters**, the standard's limit; it is a ceiling, not a
+target. Prefer shorter descriptions, keep the task boundary and important trigger
+synonyms, and put detailed procedures in the body. Compatibility is at most 500
+characters. Describe the required host interface rather than implying every
+interface skill requires Desktop.
 
-Content goes here...
-```
+Use plain words, sentence case, and Oxford commas. Do not set off clauses with
+dashes or add authorship footers or commit trailers. Preserve bundled third-party
+license notices. Do not rewrite released technical guidance just to change its
+style during a move.
 
-### Required Frontmatter Fields
+## Checks
 
-| Field | Description | Example |
-|-------|-------------|---------|
-| `name` | Skill identifier (kebab-case, matches directory name) | `rust-development` |
-| `description` | One-sentence description of the skill's expertise | `Expert in Rust best practices...` |
-| `license` | License identifier (must be Apache-2.0 for this repo) | `Apache-2.0` |
-| `tags` | List of 3-5 relevant tags for discoverability | `[rust, development, best-practices]` |
+Python 3.12 or newer and one small YAML parser are enough for repository lint:
 
-### Tag Guidelines
-
-- Use lowercase, hyphenated tags
-- Include 3-5 tags per skill
-- Use existing tags when applicable:
-  - Languages: `rust`, `python`, `go`, `javascript`
-  - Domains: `webassembly`, `wasi`, `component-model`, `wasmcloud`
-  - Types: `debugging`, `troubleshooting`, `best-practices`, `tooling`, `architecture`
-- Create new tags only when necessary
-
-## Content Guidelines
-
-### What Makes a Good Skill?
-
-1. **Focused scope** - Covers a specific domain or tool deeply
-2. **Actionable guidance** - Provides concrete recommendations, not just concepts
-3. **Code examples** - Includes practical code snippets where applicable
-4. **Common issues** - Addresses frequently encountered problems and solutions
-5. **Best practices** - Codifies expert knowledge and patterns
-
-### Content Structure
-
-A well-structured skill typically includes:
-
-```markdown
-# Skill Title
-
-Brief overview of what this skill covers.
-
-## When to Use
-
-Describe scenarios where this skill applies.
-
-## Core Concepts
-
-Essential knowledge and terminology.
-
-## Common Patterns
-
-Recommended approaches with code examples.
-
-## Common Issues and Solutions
-
-Problems users frequently encounter.
-
-## Best Practices
-
-Key recommendations summarized.
-
-## Resources (optional)
-
-Links to official documentation or references.
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r scripts/requirements.txt
+.venv/bin/python scripts/lint.py
+python3 scripts/check-plugins.py validate
 ```
 
-### Writing Style
+The lint checks frontmatter fields and types, description length, names, shelf
+ownership, explicit plugin paths, eval presence, and shared versions. It scans
+all files in the base and interface shelves for product MCP tool names, including
+references and evals. Repository documentation and `contracts/` are outside that
+skill rule. Product tool names must exist in `contracts/mcp-tools.json`.
 
-- Write in a direct, instructional tone
-- Use code blocks for all code examples
-- Prefer concrete examples over abstract explanations
-- Include both "do" and "don't" examples where helpful
-- Keep sections scannable with clear headings
+`check-plugins.py validate` runs `claude plugin validate --strict` on the
+marketplace and all eleven plugin roots and reports every exit code. The current
+baseline is Claude Code 2.1.349, pinned in the workflow. Schema findings and official
+reference links are in the migration report. `dependencies` is supported but
+unused, so users can disable the interface bundle and choose their own alternatives.
 
-## Review Criteria
+Each plugin has two or three `evals/<case>/case.yaml` trigger cases in the current
+Claude plugin eval format. The original Desktop `evals.json` and
+`trigger-queries.json` remain inside `cosmonic-sandbox` unchanged. The product
+plugin suite reuses two positive queries and one negative query from that released
+set. There were no released interface or base eval files; their cases come from
+the skill playbooks. The interface bundle has three cases covering all four skills.
 
-Pull requests will be reviewed for:
+To run the trigger suite with your normal Claude credentials:
 
-1. **Relevance** - Does the skill fill a gap in the marketplace?
-2. **Quality** - Is the content accurate and well-written?
-3. **Structure** - Does it follow the required format?
-4. **Scope** - Is it focused enough to be useful?
-5. **Originality** - Does it provide value beyond existing skills?
+```sh
+python3 scripts/check-plugins.py eval
+```
 
-## Updating Existing Skills
+This makes model calls. It uses one run per case, a threshold of 1, and
+`--ablation none`, so skill activation is part of the score. It grants read and
+skill tools only and keeps reports local in `.eval-results/`. These cases test
+routing, not successful deployment or workload quality. The released Desktop
+output scenarios still need a host and its integration test environment.
 
-To improve an existing skill:
+GitHub Actions runs lint and strict validation on every PR. It runs trigger evals
+on same-repository PRs, main pushes, and manual runs. Set the `ANTHROPIC_API_KEY`
+repository secret before enabling the eval job as a required check; a missing
+secret fails with an explicit message. Fork PRs run the checks without secrets;
+a maintainer runs evals on a reviewed branch using `workflow_dispatch`. The
+workflow does not use `pull_request_target`.
 
-1. Fork and clone the repository
-2. Make your changes to the existing `SKILL.md`
-3. Submit a pull request with a clear description of the improvements
+## Versions and releases
 
-## License
+Cosmonic maintainers own releases, the marketplace, CI, and the public contract.
+The coordinating maintainer checks the Desktop contract update with the Desktop
+release owner and records the downstream pin before publishing. The existing
+marketplace owner contact remains in its manifest.
 
-By contributing, you agree that your contributions will be licensed under the Apache-2.0 license.
+`VERSION` is the one repository version. Every `plugin.json`, the marketplace,
+and every existing `metadata.version` use it. The initial shelf migration bumps
+the marketplace from 1.0.0 to **2.0.0** because source paths change. The imported
+skill baseline is agent-integrations v1.3.1; that historical release number is not
+a second version stream in this repository.
 
-## Questions?
+For the next release, choose the appropriate semantic version and run, for example:
 
-Open an issue if you have questions about contributing or need guidance on skill development.
+```sh
+.venv/bin/python scripts/bump-version.py 2.0.1
+.venv/bin/python scripts/lint.py
+python3 scripts/check-plugins.py validate
+python3 scripts/check-plugins.py eval
+```
+
+Bump every plugin together, including unchanged base plugins, bundles, and
+single-skill alternatives. Never bump just one manifest. A maintainer reviews the
+checks, merges the release change, and publishes the matching `vX.Y.Z` repository
+tag. No tag is created by these scripts. Claude reads `plugin.json` versions for
+updates; the tag gives downstream consumers a stable release to pin.
+
+Each Desktop release updates [contracts/mcp-tools.json](contracts/mcp-tools.json)
+here. agent-integrations will pin the public tag, commit, and tree hash, read the
+canonical shelves, and generate its catalog and platform builds without retaining
+an editable copy of the skill text. Desktop and cosmonic-mcp then update their
+pins. Claude installers must use the marketplace and preserve disabled plugins,
+user replacements, and project pins. The MCP skill off switch and installer scope
+conflict handling require downstream implementation before that migration is done.

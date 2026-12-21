@@ -1,0 +1,13 @@
+{
+  "name": "cosmonic-desktop",
+  "version": "2.0.0",
+  "description": "Build and run sandboxed workloads, MCP servers, agents, and tools on Cosmonic Desktop.",
+  "author": {
+    "name": "Cosmonic"
+  },
+  "repository": "https://github.com/cosmonic-labs/skills",
+  "license": "Apache-2.0",
+  "skills": [
+    "./cosmonic-sandbox"
+  ]
+}

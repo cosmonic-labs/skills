@@ -1,0 +1,617 @@
+--- public-main/wit-interface-design/SKILL.md
++++ base/wit-interface-design/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: wit-interface-design
+-description: Design and review WIT (WebAssembly Interface Types) interfaces, worlds and packages so they are capability-scoped, async, virtualizable and portable. Use this skill whenever the user is designing or reviewing a `.wit` file, adding a function, resource or interface to a WIT package, deciding what a component should import or export, designing a plugin or provider API (for example `wasmcloud:` packages), choosing between `enum` and `variant`, modeling errors, naming interfaces or resources, versioning a WIT package, or asking "how should I model this in WIT?", even if they never say "interface design". For building, composing, or running components, use webassembly-component-development instead.
++description: "Design or review WIT files, interfaces, worlds, packages, resources, imports, exports, enums, variants, errors, and versions. Model APIs as capability grants that are async, virtualizable, and portable, including wasmcloud plugin and provider interfaces. Use for questions about how to model a capability in WIT. For building, composing, or running components, use webassembly-component-development."
+ license: Apache-2.0
+ ---
+ 
+@@ -25,27 +25,27 @@
+ 
+ ## Core rules and why
+ 
+-**Imports are grants.** Write "the guest may ___" for every interface (resolve names, read the system clock, `get-directories` from preopens, reveal a secret). If the sentence needs "and", split the interface. This keeps least privilege auditable from the world alone. One capability per interface, named for the capability, not the implementation. See [capability-grants.md](capability-grants.md).
++**Imports are grants.** Write "the guest may ___" for every interface (resolve names, read the system clock, `get-directories` from preopens, reveal a secret). If the sentence needs "and", split the interface. This keeps least privilege auditable from the world alone. One capability per interface, named for the capability, not the implementation. See [capability-grants.md](references/capability-grants.md).
+ 
+-**One singular thing = a labeled import.** To give a guest one secret, import `db-password: wasmcloud:secrets/secret` with `get: async func() -> secret`, not `get(key: string)`. There is no key to forge, and the runtime can check the binding before instantiation. Also in [capability-grants.md](capability-grants.md).
++**One singular thing = a labeled import.** To give a guest one secret, import `db-password: wasmcloud:secrets/secret` with `get: async func() -> secret`, not `get(key: string)`. There is no key to forge, and the runtime can check the binding before instantiation. Also in [capability-grants.md](references/capability-grants.md).
+ 
+-**Import WASI; never reinvent it.** Clocks, random, filesystem, sockets, name lookup, HTTP and stdio already exist. Reuse its interfaces and types (`duration`, `ip-address`) so grants stay legible and components stay interoperable. See [capability-grants.md](capability-grants.md).
++**Import WASI; never reinvent it.** Clocks, random, filesystem, sockets, name lookup, HTTP and stdio already exist. Reuse its interfaces and types (`duration`, `ip-address`) so grants stay legible and components stay interoperable. See [capability-grants.md](references/capability-grants.md).
+ 
+ **Keep interfaces granular.** Split by independently grantable power (read vs write, lookup vs reveal, consumer vs producer). A guest that only needs one power shouldn't receive another.
+ 
+ **Async by default.** Declare `async func` unless the call is time-sensitive and must be sync (`system-clock.now`). Cheap is not a reason to be sync: changing sync to async later breaks every consumer. This applies to resource methods too.
+ 
+-**Every API must be virtualizable.** Design as if another guest component implements it, never "something the host provides". Document in terms of implementer and caller. Give the consumer and provider sides symmetric shapes (as `wasi:http` `client.send` and `handler.handle`) so components chain as middleware. See [async-and-resources.md](async-and-resources.md) and [http-derived-patterns.md](http-derived-patterns.md).
++**Every API must be virtualizable.** Design as if another guest component implements it, never "something the host provides". Document in terms of implementer and caller. Give the consumer and provider sides symmetric shapes (as `wasi:http` `client.send` and `handler.handle`) so components chain as middleware. See [async-and-resources.md](references/async-and-resources.md) and [http-derived-patterns.md](references/http-derived-patterns.md).
+ 
+ **Resources are singular nouns** (`descriptor`, `secret`, `tcp-socket`). Collections are `list<secret>`. Consume-by-move for one-shot operations, and document parent/child lifetimes and mutability.
+ 
+-**Open sets use `variant` + `other`; closed sets use `enum`.** An `enum` can never gain a case without breaking consumers, so choose it only for sets you commit to never extending (`ip-address-family`). Otherwise end a `variant` with `other(option<string>)`. See [errors-and-enums.md](errors-and-enums.md).
++**Open sets use `variant` + `other`; closed sets use `enum`.** An `enum` can never gain a case without breaking consumers, so choose it only for sets you commit to never extending (`ip-address-family`). Otherwise end a `variant` with `other(option<string>)`. See [errors-and-enums.md](references/errors-and-enums.md).
+ 
+-**Typed errors.** Return `result<T, E>` where `E` names the failure modes callers can act on. A `string` payload is fine for detail; a bare `string` error is not. Model cases on an industry standard (IANA, RFC, POSIX) when one exists. See [errors-and-enums.md](errors-and-enums.md).
++**Typed errors.** Return `result<T, E>` where `E` names the failure modes callers can act on. A `string` payload is fine for detail; a bare `string` error is not. Model cases on an industry standard (IANA, RFC, POSIX) when one exists. See [errors-and-enums.md](references/errors-and-enums.md).
+ 
+-**Version for compatibility.** `@since` on every interface; `@deprecated` instead of deleting; break only on a minor bump at `0.x` or a major bump at `1.0+`. See [versioning.md](versioning.md).
++**Version for compatibility.** `@since` on every interface; `@deprecated` instead of deleting; break only on a minor bump at `0.x` or a major bump at `1.0+`. See [versioning.md](references/versioning.md).
+ 
+-**Name consistently.** Kebab-case, verb-first functions, `get-` / `set-` on resource accessors, shared types in an interface named `types`, uppercase acronyms only when required (`DNS-error`). Details, worlds, types and documentation in [conventions.md](conventions.md).
++**Name consistently.** Kebab-case, verb-first functions, `get-` / `set-` on resource accessors, shared types in an interface named `types`, uppercase acronyms only when required (`DNS-error`). Details, worlds, types and documentation in [conventions.md](references/conventions.md).
+ 
+ ## Review checklist
+ 
+@@ -63,12 +63,12 @@
+ 
+ | Topic | File |
+ |-------|------|
+-| Capability grants, labeled singular imports, WASI reuse table, granularity | [capability-grants.md](capability-grants.md) |
+-| Async rule, virtualization, resources, resource methods | [async-and-resources.md](async-and-resources.md) |
+-| `enum` vs `variant` + `other`, error design | [errors-and-enums.md](errors-and-enums.md) |
+-| Patterns from `wasi:http@0.3.1`: symmetric interfaces, bodies, construction, parent/child | [http-derived-patterns.md](http-derived-patterns.md) |
+-| Naming, worlds, types, documentation | [conventions.md](conventions.md) |
+-| `@since`, `@deprecated`, breaking-change policy | [versioning.md](versioning.md) |
++| Capability grants, labeled singular imports, WASI reuse table, granularity | [capability-grants.md](references/capability-grants.md) |
++| Async rule, virtualization, resources, resource methods | [async-and-resources.md](references/async-and-resources.md) |
++| `enum` vs `variant` + `other`, error design | [errors-and-enums.md](references/errors-and-enums.md) |
++| Patterns from `wasi:http@0.3.1`: symmetric interfaces, bodies, construction, parent/child | [http-derived-patterns.md](references/http-derived-patterns.md) |
++| Naming, worlds, types, documentation | [conventions.md](references/conventions.md) |
++| `@since`, `@deprecated`, breaking-change policy | [versioning.md](references/versioning.md) |
+ 
+ ## Related skills
+ 
+--- public-main/webassembly-component-development/SKILL.md
++++ base/webassembly-component-development/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: webassembly-component-development
+-description: Build, compose, run, test and debug WebAssembly components targeting WASI 0.3 (wasip3) with native async. Use this skill whenever the user is building or troubleshooting a component or `.wasm` file, targeting `wasm32-wasip3` (or falling back to wasip2/wasip1), choosing an async approach, composing components with wac or wasm-tools, resolving WIT dependencies (wkg, wit-bindgen, `wash wit update`), hitting "unknown import" or version-mismatch errors, picking a runtime (wasmtime, jco, wasmCloud), or working across languages (Rust, JS/TS, Go, Python, C/C++). Also use it when the user mentions WASI, the component model, wasip3, or component composition. For designing or reviewing the WIT interfaces themselves (naming, capability scoping, errors, versioning), use wit-interface-design.
++description: "Build, compose, run, test, or debug WebAssembly components, Wasm files, WASI, wasip3, and the component model. Covers native async, wasip2 and wasip1 fallbacks, wac and wasm-tools composition, WIT dependencies with wkg, wit-bindgen, and wash wit update, unknown imports, and version mismatches. Choose runtimes such as wasmtime, jco, or wasmCloud and work across Rust, JS/TS, Go, Python, and C/C++. For WIT API design, use wit-interface-design."
+ license: Apache-2.0
+ ---
+ 
+@@ -12,7 +12,7 @@
+ 
+ - **Target:** `wasm32-wasip3` (Tier 2 in Rust, stable since 1.100.0). Use the `wasip3` crate for WASI bindings (`wasip2` crate for the fallback). Gate code with `#[cfg(all(target_os = "wasi", target_env = "p3"))]`.
+ - **Build:** use `wash build` when the project has `.wash/config.yaml`. For plugins use `wash build --skip-fetch` (the `wasmcloud:wash` interface isn't published). Otherwise `cargo build --target wasm32-wasip3 --release`.
+-- **Async:** use the component model's native async: `async fn` in exported handlers, `wit_stream` / `wit_future` for streams and futures, `wit_bindgen::spawn_local` for background tasks. Don't pull in `tokio` or `wstd` for new p3 code (see [async.md](async.md)).
++- **Async:** use the component model's native async: `async fn` in exported handlers, `wit_stream` / `wit_future` for streams and futures, `wit_bindgen::spawn_local` for background tasks. Don't pull in `tokio` or `wstd` for new p3 code (see [async.md](references/async.md)).
+ - **Threading:** not available yet. `std::thread::spawn` returns an error on wasip3, and cooperative threading is still in development. Design single-threaded and avoid `rayon`.
+ - **Strings:** UTF-8. Avoid `as_encoded_bytes()`.
+ - **Version matching:** the runtime must implement the exact WASI 0.3.x versions your component imports. Check with `wasm-tools component wit component.wasm`.
+@@ -24,13 +24,13 @@
+ 
+ | Topic | File |
+ |-------|------|
+-| Component Model, wasip3 vs wasip2, targets and worlds | [core-concepts.md](core-concepts.md) |
+-| Composition patterns, building with `wash` / `cargo`, `wac`, `.wash/config.yaml` | [composition-and-building.md](composition-and-building.md) |
+-| Languages and toolchains (Rust, JS/TS, Go, Python, C/C++) | [language-interop.md](language-interop.md) |
+-| Native async on wasip3: handlers, streams, futures, spawning; the wasip2 fallback (`tokio`, `wstd`) | [async.md](async.md) |
+-| Gotchas (threading, strings, networking), unknown-import errors, runtimes (wasmtime, jco, wasmCloud), version alignment | [gotchas-and-runtime.md](gotchas-and-runtime.md) |
+-| Testing with mock components, debugging workflow, error patterns, performance | [testing-debugging-performance.md](testing-debugging-performance.md) |
+-| Development practices, CI/CD, architecture patterns | [patterns-and-best-practices.md](patterns-and-best-practices.md) |
++| Component Model, wasip3 vs wasip2, targets and worlds | [core-concepts.md](references/core-concepts.md) |
++| Composition patterns, building with `wash` / `cargo`, `wac`, `.wash/config.yaml` | [composition-and-building.md](references/composition-and-building.md) |
++| Languages and toolchains (Rust, JS/TS, Go, Python, C/C++) | [language-interop.md](references/language-interop.md) |
++| Native async on wasip3: handlers, streams, futures, spawning; the wasip2 fallback (`tokio`, `wstd`) | [async.md](references/async.md) |
++| Gotchas (threading, strings, networking), unknown-import errors, runtimes (wasmtime, jco, wasmCloud), version alignment | [gotchas-and-runtime.md](references/gotchas-and-runtime.md) |
++| Testing with mock components, debugging workflow, error patterns, performance | [testing-debugging-performance.md](references/testing-debugging-performance.md) |
++| Development practices, CI/CD, architecture patterns | [patterns-and-best-practices.md](references/patterns-and-best-practices.md) |
+ | Designing or reviewing WIT interfaces (naming, capability grants, errors, versioning) | the `wit-interface-design` skill |
+ 
+ ## Related skills
+--- public-main/rust-development/SKILL.md
++++ base/rust-development/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: rust-development
+-description: Expert Rust development guidance covering naming conventions, type safety, error handling, documentation, and best practices based on official Rust guidelines. Use this skill when writing new Rust code, reviewing or modifying existing Rust code, designing Rust APIs or libraries, refactoring Rust codebases, or whenever the user mentions Rust, Cargo, clippy, rustfmt, traits, lifetimes, or `.rs` files.
++description: "Write, review, refactor, or debug Rust code, Cargo projects, clippy and rustfmt output, traits, lifetimes, and .rs files. Covers naming, type safety, error handling, documentation, API and library design, performance, and tooling based on official Rust guidelines."
+ license: Apache-2.0
+ ---
+ 
+@@ -27,7 +27,7 @@
+ cargo doc --no-deps             # docs build
+ ```
+ 
+-Code that fails clippy or is not properly formatted should not be committed. See [project-and-tooling.md](project-and-tooling.md) for required lints and `rustfmt.toml` config.
++Code that fails clippy or is not properly formatted should not be committed. See [project-and-tooling.md](references/project-and-tooling.md) for required lints and `rustfmt.toml` config.
+ 
+ ## Reference Files
+ 
+@@ -35,13 +35,13 @@
+ 
+ | Topic | File |
+ |-------|------|
+-| Naming conventions (RFC 430), case rules, conversion methods (`as_`/`to_`/`into_`), getter/iterator method conventions | [naming.md](naming.md) |
+-| Type safety (newtypes, primitive obsession, bitflags, builders) and trait implementations (`Clone`, `Debug`, `From`/`TryFrom`, `Deref` rules, object safety, Serde behind feature flags) | [types.md](types.md) |
+-| Error type requirements, `thiserror` for libraries, `anyhow` for applications, propagating with `?`, `let ... else` for early returns | [error-handling.md](error-handling.md) |
+-| Public-item docs, `# Arguments`/`# Errors`/`# Panics`/`# Safety`/`# Examples` sections, `#[doc(hidden)]` for implementation details | [documentation.md](documentation.md) |
+-| Minimizing `unsafe`, thread safety, `Drop` must not fail, avoiding allocations, iterators over indexing, `&str` over `String`, `Cow` | [safety-and-performance.md](safety-and-performance.md) |
+-| API design (no out-parameters, intermediate results, constructors as static methods, generics over concrete types, input validation) and forward compatibility (private fields, sealed traits) | [api-design.md](api-design.md) |
+-| `Cargo.toml` metadata, module organization, feature flags, test organization, property-based testing, required clippy lints, `rustfmt.toml`, pre-commit checks | [project-and-tooling.md](project-and-tooling.md) |
++| Naming conventions (RFC 430), case rules, conversion methods (`as_`/`to_`/`into_`), getter/iterator method conventions | [naming.md](references/naming.md) |
++| Type safety (newtypes, primitive obsession, bitflags, builders) and trait implementations (`Clone`, `Debug`, `From`/`TryFrom`, `Deref` rules, object safety, Serde behind feature flags) | [types.md](references/types.md) |
++| Error type requirements, `thiserror` for libraries, `anyhow` for applications, propagating with `?`, `let ... else` for early returns | [error-handling.md](references/error-handling.md) |
++| Public-item docs, `# Arguments`/`# Errors`/`# Panics`/`# Safety`/`# Examples` sections, `#[doc(hidden)]` for implementation details | [documentation.md](references/documentation.md) |
++| Minimizing `unsafe`, thread safety, `Drop` must not fail, avoiding allocations, iterators over indexing, `&str` over `String`, `Cow` | [safety-and-performance.md](references/safety-and-performance.md) |
++| API design (no out-parameters, intermediate results, constructors as static methods, generics over concrete types, input validation) and forward compatibility (private fields, sealed traits) | [api-design.md](references/api-design.md) |
++| `Cargo.toml` metadata, module organization, feature flags, test organization, property-based testing, required clippy lints, `rustfmt.toml`, pre-commit checks | [project-and-tooling.md](references/project-and-tooling.md) |
+ 
+ ## Guidelines Sources
+ 
+@@ -58,34 +58,34 @@
+ - [ ] Code is formatted with `cargo +nightly fmt`
+ - [ ] Tests pass with `cargo test`
+ 
+-### Naming ([naming.md](naming.md))
++### Naming ([naming.md](references/naming.md))
+ - [ ] Follows RFC 430 case conventions
+ - [ ] Conversions use `as_`/`to_`/`into_` correctly
+ - [ ] No `get_` prefix on simple getters
+ - [ ] Iterator methods follow conventions
+ 
+-### Types ([types.md](types.md))
++### Types ([types.md](references/types.md))
+ - [ ] Uses newtypes for distinct concepts
+ - [ ] Avoids bool/Option parameters with unclear meaning
+ - [ ] Implements appropriate standard traits
+ - [ ] Error types implement `Error + Send + Sync`
+ 
+-### Safety ([safety-and-performance.md](safety-and-performance.md))
++### Safety ([safety-and-performance.md](references/safety-and-performance.md))
+ - [ ] Minimizes `unsafe` code
+ - [ ] Documents safety invariants
+ - [ ] Validates inputs at boundaries
+ 
+-### Documentation ([documentation.md](documentation.md))
++### Documentation ([documentation.md](references/documentation.md))
+ - [ ] All public items documented
+ - [ ] Examples compile and demonstrate usage
+ - [ ] Error/panic conditions documented
+ 
+-### Performance ([safety-and-performance.md](safety-and-performance.md))
++### Performance ([safety-and-performance.md](references/safety-and-performance.md))
+ - [ ] Avoids unnecessary allocations
+ - [ ] Uses iterators appropriately
+ - [ ] Takes references where ownership isn't needed
+ 
+-### Testing ([project-and-tooling.md](project-and-tooling.md))
++### Testing ([project-and-tooling.md](references/project-and-tooling.md))
+ - [ ] Unit tests for core logic
+ - [ ] Integration tests for public API
+ - [ ] Edge cases covered
+--- public-main/wash/SKILL.md
++++ base/wash/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: wash
+-description: Expert in wasmCloud Shell (wash) CLI tool for building, running, and managing WebAssembly components and wasmCloud applications. Use this skill when working with wasmCloud, WebAssembly components, WIT (WebAssembly Interface Types) definitions, or wash commands.
++description: "Use wash commands to build, run, and manage WebAssembly components and wasmCloud applications, or work with WIT definitions. Covers the wasmCloud Shell CLI, wash dev, wash wit update, and project layout."
+ license: Apache-2.0
+ ---
+ 
+--- public-main/helm-charts/SKILL.md
++++ base/helm-charts/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: helm-charts
+-description: Expert guidance for authoring and maintaining Helm charts following standardized conventions, global registry support, templating best practices, and Kubernetes deployment patterns. Use this skill when creating new Helm charts, reviewing or modifying existing charts, configuring image registries for air-gapped environments, setting up multi-chart deployments with Helmfile, or whenever the user mentions Helm, Chart.yaml, values.yaml, helmfile, or Kubernetes manifest templating.
++description: "Create, review, or maintain Helm charts, Chart.yaml, values.yaml, Helmfile deployments, and Kubernetes manifest templates. Apply chart conventions, global image registry support for air-gapped environments, templating practices, and deployment patterns."
+ license: Apache-2.0
+ ---
+ 
+--- public-main/cosmonic-wasmcloud-brand-guidelines/SKILL.md
++++ base/cosmonic-wasmcloud-brand-guidelines/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: cosmonic-wasmcloud-brand-guidelines
+-description: Brand guidelines for Cosmonic and wasmCloud. Use this skill when creating visual content, presentations, websites, diagrams, or any materials that need to follow Cosmonic or wasmCloud brand standards. Includes an Excalidraw library for diagrams.
++description: "Create Cosmonic or wasmCloud presentations, websites, diagrams, and visual materials that follow their brand guidelines. Use the brand colors, typography, visual identity standards, and Excalidraw diagram library."
+ license: Apache-2.0
+ ---
+ 
+--- agent-integrations-v1.3.1/cosmonic-go/SKILL.md
++++ interfaces/cosmonic-go/SKILL.md
+@@ -1,24 +1,24 @@
+ ---
+ name: cosmonic-go
+-description: Build a Go WebAssembly component for Cosmonic Desktop with componentize-go on async WASI p3 (wasi:http/handler@0.3.0, wasmcloud:nats) — the known-working toolchain versions (componentize-go v0.4.1 / main @ 20f3b0c, wasmCloud Go SDK component/v0.1.3, the patched Go that carries runtime.wasiOnIdle), how to install componentize-go on macOS, Linux, Windows and Windows-on-ARM64, the two project shapes (SDK — build only; WIT-first — bindings then build), the async build rules (-w world pin, GOFLAGS=-tags=componentizego_async), the gotcha catalogue (wit-bindgen-go emits zero functions, go.mod rewritten, world merge, offline GOPROXY=off), and what Desktop's air-gapped Go module and its componentize-go wrapper do. Triggers on Go or TinyGo — any Go component, the go-http and go-nats-* starters, a Go build failure, "componentize-go", "wit-bindgen-go", "Go wasm component", or "which Go/componentize-go version". Pair with cosmonic-sandbox (the build and deploy loop) and cosmonic-nats (NATS patterns).
++description: "Build or debug Go and TinyGo WebAssembly components, componentize-go, wit-bindgen-go, go-http, and go-nats starters on async WASI p3. Covers verified toolchain versions, installs on macOS, Linux, Windows, and Windows on ARM64, SDK and WIT-first builds, world pins, async tags, empty bindings, go.mod rewrites, and offline builds. Works on wasmCloud v2 hosts serving the required interfaces. Includes Desktop air-gap module details. Pair with cosmonic-nats for NATS patterns and, on Desktop, cosmonic-sandbox for deployment."
+ license: Apache-2.0
+-compatibility: Cosmonic Desktop 0.5.27+ (go-http on componentize-go + the wasmCloud Go SDK; the fourteen go-nats-* starters). A lean (online) install provisions no Go toolchain — you install Go 1.25+ and componentize-go; the -airgap installer's Go module bundles both. No patched Go exists for Intel macOS or Windows-on-ARM64 offline (cosmonic/desktop#433).
++compatibility: "Requires Go 1.25+, componentize-go, and a wasmCloud v2 host serving the component's async WASI p3 interfaces. Desktop 0.5.27+ provides the go-http and go-nats starters; its online install does not provision Go, while its air-gap Go module bundles it. Patched offline Go builds are unavailable for Intel macOS and Windows on ARM64 (cosmonic/desktop#433)."
+ metadata:
+-  version: "{{VERSION}}"
++  version: "2.0.0"
+   author: Cosmonic
+   upstream: "bytecodealliance/componentize-go v0.4.1 + main @ 20f3b0c; wasmCloud/go component/v0.1.3; golang/go#76775"
+ ---
+ 
+ # Cosmonic Go: componentize-go components on WASI p3
+ 
+-A Go component on Cosmonic Desktop is built by **componentize-go** — never TinyGo,
+-never standalone `wit-bindgen-go`. It targets the **async WASI p3** worlds
++A Go component for a wasmCloud v2 host serving async WASI p3 is built by
++**componentize-go**, never TinyGo or standalone `wit-bindgen-go`. It targets the **async WASI p3** worlds
+ (`wasi:http/handler@0.3.0`, `wasmcloud:nats@0.1.0`), which is what makes the
+ component warm-pool capable (`poolSize` does something) and lets bodies stream and
+ goroutines run concurrently. This skill is the toolchain playbook: which versions
+ work together, how to install them per OS, the two project shapes and their build
+-commands, and every failure we have hit. `cosmonic-sandbox` owns the scaffold →
+-build → push → apply loop; `cosmonic-nats` owns the NATS patterns.
++commands, and every failure we have hit. On Desktop, `cosmonic-sandbox` owns the scaffold,
++build, push, and apply loop; `cosmonic-nats` owns the NATS patterns.
+ 
+ **Read in this order:** the hard rules → the versions table → install for your
+ OS → the project shape you are in → verify → the gotcha catalogue when a build
+@@ -50,7 +50,7 @@
+   already carries the pinned pair and a seeded module cache; Desktop wires them into
+   its builds and into a `componentize-go` wrapper on your PATH (below).
+ - **Bind a p3 component as `handler`**, not `incoming-handler`; `poolSize` applies.
+-  `cosmonic_image_inspect` shows which world a built component exports.
++  `wasm-tools component wit app.wasm` shows which world a built component exports.
+ 
+ ## Known-working versions (verified 2026-09-01)
+ 
+@@ -207,7 +207,7 @@
+ wasm-tools print app.wasm | grep -qE 'async-lift|task-return' && echo async ABI ok
+ ```
+ 
+-Then `cosmonic_image_inspect` on the pushed image, and bind it as `interfaces: ["handler"]`
++Inspect the built component as above, then bind it as `interfaces: ["handler"]`
+ (HTTP) or the NATS handler interface. A Go component needs ~2.3 MiB of linear memory
+ to instantiate — keep the host heap ≥ 4 MiB (`cosmonic-nats-tuning` has the budgets).
+ 
+@@ -232,8 +232,9 @@
+ 
+ ## When to open the other skills
+ 
+-- `cosmonic-sandbox` — the loop: scaffold (`go-http`), `cosmonic_dev_start`, `cosmonic_project_publish`,
+-  `cosmonic_workload_apply`, the Workload spec (`handler` binding, `allowedHosts`), air-gap.
++- `cosmonic-sandbox`: the Desktop scaffold, build, publish, and apply loop, the Workload
++  spec (`handler` binding, `allowedHosts`), and air-gap support. On other hosts, use
++  the host's deployment tools with the verified component.
+ - `cosmonic-nats` — which `go-nats-*` pattern, the async WIT surface, grants and
+   subscriptions; `cosmonic-nats-tuning` for capacity, ack windows and the error catalogue.
+ - `references/upstream.md` — the upstream projects, what each is for and where its docs
+--- agent-integrations-v1.3.1/cosmonic-go/references/upstream.md
++++ interfaces/cosmonic-go/references/upstream.md
+@@ -1,4 +1,4 @@
+-# Upstream references for Go components on Cosmonic Desktop
++# Upstream references for Go components on wasmCloud v2
+ 
+ What each project is, why it is in the stack, and where to read when the skill is not
+ enough. Versions are the ones the skill's table verifies (2026-09-01).
+--- agent-integrations-v1.3.1/cosmonic-nats/README.md
++++ interfaces/cosmonic-nats/README.md
+@@ -1,10 +1,10 @@
+ # cosmonic-nats skill: architecture
+ 
+-Companion to `cosmonic-sandbox`. Where the sandbox skill owns the loop (scaffold →
+-build → push → apply → verify), this one owns the **shape** of a NATS-driven component
++On Desktop, `cosmonic-sandbox` owns the scaffold, build, push, apply, and verify loop.
++This skill owns the **shape** of a NATS-driven component
+ on the `wasmcloud:nats@0.1.0` driver: which of the seven golden patterns to start
+ from, the async WIT surface the guest codes against, the grant/subscription binding the
+-host enforces, and how to run it against a local NATS on Cosmonic Desktop. Sizing and
++host enforces, and how to run it on a wasmCloud v2 host that serves the driver. Sizing and
+ the error catalogue live in the third skill, `cosmonic-nats-tuning`.
+ 
+ ## File map
+@@ -34,7 +34,7 @@
+ - `references/nats-*.md` are adapted from
+   [kaustavdm/nats-skill](https://github.com/kaustavdm/nats-skill) @ `cbdda37` (MIT,
+   `LICENSE-MIT`), repointed at this directory's file names and prefaced with the one
+-  correction that matters here: on Cosmonic the guest never holds a NATS connection —
++  correction that matters here: with this driver the guest never holds a NATS connection —
+   the `nats.go` snippets are the operator/tooling side.
+ 
+ ## Design invariants
+--- agent-integrations-v1.3.1/cosmonic-nats/SKILL.md
++++ interfaces/cosmonic-nats/SKILL.md
+@@ -1,21 +1,21 @@
+ ---
+ name: cosmonic-nats
+-description: Build a NATS-driven WebAssembly component for Cosmonic Desktop on the wasmcloud:nats@0.1.0 driver. Pick one of the seven golden templates (core subscriber, request/reply, JetStream consumer, JetStream pull worker, KV store, KV watcher, fan-out; Rust or Go), write the handler against the async WIT surface, declare grants and subscriptions, provision the stream or bucket, deploy and verify. Use when the user says subscribe to a NATS subject, consume NATS messages, event handler, message listener, NATS RPC, request/reply, service endpoint, durable consumer, at-least-once, JetStream, don't lose messages, replay a stream, batch worker, pull consumer, drain a queue, NATS KV, key/value store, config store, compare-and-swap, watch for changes, config reload, cache invalidation, fan out, broadcast, one-to-many, or anything else on NATS, JetStream, nats.io or Synadia. Pair with cosmonic-sandbox (the build and deploy loop) and cosmonic-nats-tuning (capacity, ack windows, payload sizing, the error catalogue).
++description: "Build NATS and JetStream components for subscriptions, request/reply RPC, durable consumers, pull workers, KV stores and watchers, and fan-out broadcasts. Use wasmcloud:nats@0.1.0 on any wasmCloud v2 host that serves it, with Rust or Go templates, async handlers, grants, stream and bucket provisioning, deployment, and verification. Covers at-least-once delivery, replay, batches, queues, compare-and-swap, config reload, cache invalidation, nats.io, and Synadia. Use cosmonic-nats-tuning for capacity, ack windows, payloads, and errors; on Desktop, use cosmonic-sandbox for deployment."
+ license: Apache-2.0
+-compatibility: Requires Cosmonic Desktop with the `cosmonic` MCP server (wasmCloud v2.8+ host; the wasmcloud:nats plugin is always registered) and a NATS server the host can reach (default nats://127.0.0.1:4222, JetStream on for the JetStream/KV patterns). Rust builds target wasm32-wasip2 (the target Desktop provisions); Go builds need componentize-go v0.4.1 (see the cosmonic-go skill; the -airgap installer's Go module bundles it, otherwise install it yourself).
++compatibility: "Requires a wasmCloud v2.8+ host serving wasmcloud:nats@0.1.0 and a reachable NATS server; enable JetStream for JetStream and KV patterns. Rust targets wasm32-wasip2; Go needs componentize-go v0.4.1 (see cosmonic-go). Desktop is one supported host, defaults to nats://127.0.0.1:4222, and bundles Go in its air-gap module."
+ metadata:
+-  version: "{{VERSION}}"
++  version: "2.0.0"
+   author: Cosmonic
+   upstream: "NATS-general references adapted from kaustavdm/nats-skill @ cbdda37 (MIT); templates and tuning from cosmonic-labs/nats-2.8-testing @ 5a437ac"
+ ---
+ 
+ # Cosmonic NATS: `wasmcloud:nats` components
+ 
+-A component on Cosmonic Desktop does not open a NATS connection. It **imports**
++A component using the wasmcloud:nats driver on a wasmCloud v2 host does not open a NATS connection. It **imports**
+ `wasmcloud:nats@0.1.0` and **exports** a handler; the host owns the connection,
+ checks every subject against a deny-by-default grant, and pushes deliveries into
+ the component. This skill is the playbook for that shape. `references/` holds the
+-detail; `cosmonic-sandbox` owns the build → push → apply loop; `cosmonic-nats-tuning`
++detail; on Desktop, `cosmonic-sandbox` owns the build, push, and apply loop; `cosmonic-nats-tuning`
+ owns sizing and the error catalogue.
+ 
+ **Read in this order:** pick the pattern (§1) → know the surface (§2) → scaffold and
+@@ -90,9 +90,10 @@
+ 
+ ## 3. Scaffold and write the handler
+ 
+-Scaffold with `cosmonic_project_create(template="rust-nats-<pattern>", path=…,
+-name=…)` (or `cosmonic new rust-nats-<pattern>`); the id list is in
+-`cosmonic_template_list`. Every scaffold has the same shape:
++Start from a Rust or Go pattern in `cosmonic-labs/nats-2.8-testing`
++(`templates/`, revision `5a437ac`). On Desktop, use `cosmonic-sandbox` to
++scaffold the matching `rust-nats-<pattern>` or `go-nats-<pattern>` starter.
++Every scaffold has the same shape:
+ 
+ ```
+ .wash/config.yaml        build command + the wasmcloud:nats binding (workload.hostInterfaces)
+@@ -144,8 +145,8 @@
+ ## 4. Declare the binding
+ 
+ The scaffold's `.wash/config.yaml` and `deploy/workload.yaml` carry the same block;
+-Desktop lays the config one over the world-inferred interfaces for the dev workload
+-and the publish draft, so `cosmonic_dev_start` and `cosmonic_project_publish` work unchanged:
++use that block in the host's development workload and published manifest. Desktop
++merges the config over the world-inferred interfaces through `cosmonic-sandbox`:
+ 
+ ```yaml
+ hostInterfaces:
+@@ -170,22 +171,23 @@
+ idle and delivery stops silently. The complete key set, by layer:
+ `references/wasmcloud-nats.md` §"Binding config".
+ 
+-## 5. Run it on Cosmonic Desktop
++## 5. Run it on a wasmCloud v2 host
+ 
+ 1. **A NATS server the host can reach.** Desktop dials `nats://127.0.0.1:4222` unless
+    Settings → Built-in plugins → NATS says otherwise. Locally: `nats-server -js`, then
+    provision what the manifest names (`nats stream add ORDERS --subjects 'orders.>'
+    --defaults`, `nats kv add appkv`). Each scaffold's README lists its exact commands;
+    `scripts/e2e.sh` asserts against a `RECEIPTS` stream on `done.>`.
+-2. **Build + run:** `cosmonic_dev_start` (the Builder's agent and `cosmonic dev`
+-   do the same). Tail `cosmonic_dev_logs`. A binding that cannot connect, lacks a
+-   grant, or names a missing stream **fails at start with the reason** — nothing
+-   retries silently; read the status and the events, then fix provisioning or the grant.
++2. **Build and run:** use the scaffold's build command and deploy its Workload through
++   the host's deployment tools. On Desktop, follow `cosmonic-sandbox`. Read the host
++   logs. A binding that cannot connect, lacks a grant, or names a missing stream
++   **fails at start with the reason**. Read the status and events, then fix provisioning
++   or the grant.
+ 3. **Verify** with the scaffold's `scripts/e2e.sh`, or `nats pub` / `nats request` /
+-   `nats kv put` by hand and `cosmonic_logs_query` for the handler's side.
+-4. **Publish:** `cosmonic_project_publish` (confirm with the user) pushes to the built-in
+-   registry and returns a digest-pinned Workload that already carries the binding;
+-   `cosmonic_workload_apply` it. `deploy/workload.yaml` is the by-hand equivalent.
++   `nats kv put` by hand and the host logs for the handler's side.
++4. **Publish:** push the component to an OCI registry, set its digest-pinned image in
++   `deploy/workload.yaml`, and apply the manifest through the host's deployment tools.
++   On Desktop, follow `cosmonic-sandbox` for publishing and applying the workload.
+ 
+ Verification that catches the two silent failures (a component that exports nothing;
+ a sync component):
+--- agent-integrations-v1.3.1/cosmonic-nats/references/nats-concepts.md
++++ interfaces/cosmonic-nats/references/nats-concepts.md
+@@ -1,6 +1,6 @@
+ # NATS concepts (subjects, core patterns, JetStream, KV, security, server, CLI)
+ 
+-> Adapted from [kaustavdm/nats-skill](https://github.com/kaustavdm/nats-skill) `SKILL.md` (MIT — see `../LICENSE-MIT`). NATS-general reference: the code snippets are `nats.go`, which on Cosmonic Desktop is the **operator and tooling** side (provisioning, the `nats` CLI, server config), never the guest — a component uses the `wasmcloud:nats` WIT surface in `wasmcloud-nats.md` instead. Two Cosmonic-specific corrections to keep in mind while reading: the driver has **no push/pull consumer creation** (provision consumers with the CLI), and a workload never connects — the host does, from `nats.yaml`.
++> Adapted from [kaustavdm/nats-skill](https://github.com/kaustavdm/nats-skill) `SKILL.md` (MIT — see `../LICENSE-MIT`). NATS-general reference: the code snippets are `nats.go`, which with the wasmcloud:nats driver is the **operator and tooling** side (provisioning, the `nats` CLI, server config), never the guest — a component uses the `wasmcloud:nats` WIT surface in `wasmcloud-nats.md` instead. Two driver-specific corrections to keep in mind while reading: the driver has **no push/pull consumer creation** (provision consumers with the CLI), and a workload never connects — the host does, from its own connection settings (`nats.yaml` on Desktop).
+ 
+ > Docs: https://docs.nats.io | Examples: https://natsbyexample.com
+ 
+--- agent-integrations-v1.3.1/cosmonic-nats/references/nats-jetstream.md
++++ interfaces/cosmonic-nats/references/nats-jetstream.md
+@@ -1,6 +1,6 @@
+ # JetStream deep reference (streams, consumers, KV, object store)
+ 
+-> Adapted from [kaustavdm/nats-skill](https://github.com/kaustavdm/nats-skill) (`jetstream.md`, MIT — see `../LICENSE-MIT`). NATS-general reference: the code snippets are `nats.go`, which on Cosmonic Desktop is the **operator and tooling** side (provisioning, the `nats` CLI, server config), never the guest — a component uses the `wasmcloud:nats` WIT surface in `wasmcloud-nats.md` instead.
++> Adapted from [kaustavdm/nats-skill](https://github.com/kaustavdm/nats-skill) (`jetstream.md`, MIT — see `../LICENSE-MIT`). NATS-general reference: the code snippets are `nats.go`, which with the wasmcloud:nats driver is the **operator and tooling** side (provisioning, the `nats` CLI, server config), never the guest — a component uses the `wasmcloud:nats` WIT surface in `wasmcloud-nats.md` instead.
+ 
+ Source: https://docs.nats.io/nats-concepts/jetstream
+ 
+--- agent-integrations-v1.3.1/cosmonic-nats/references/nats-security.md
++++ interfaces/cosmonic-nats/references/nats-security.md
+@@ -1,6 +1,6 @@
+ # NATS security reference (NKey, JWT/operator, permissions, TLS, auth callout)
+ 
+-> Adapted from [kaustavdm/nats-skill](https://github.com/kaustavdm/nats-skill) (`security.md`, MIT — see `../LICENSE-MIT`). NATS-general reference: the code snippets are `nats.go`, which on Cosmonic Desktop is the **operator and tooling** side (provisioning, the `nats` CLI, server config), never the guest — a component uses the `wasmcloud:nats` WIT surface in `wasmcloud-nats.md` instead.
++> Adapted from [kaustavdm/nats-skill](https://github.com/kaustavdm/nats-skill) (`security.md`, MIT — see `../LICENSE-MIT`). NATS-general reference: the code snippets are `nats.go`, which with the wasmcloud:nats driver is the **operator and tooling** side (provisioning, the `nats` CLI, server config), never the guest — a component uses the `wasmcloud:nats` WIT surface in `wasmcloud-nats.md` instead.
+ 
+ Source: https://docs.nats.io/nats-concepts/security
+ 
+--- agent-integrations-v1.3.1/cosmonic-nats/references/nats-server.md
++++ interfaces/cosmonic-nats/references/nats-server.md
+@@ -1,6 +1,6 @@
+ # NATS server deployment reference (config, clustering, leaf nodes, embedding)
+ 
+-> Adapted from [kaustavdm/nats-skill](https://github.com/kaustavdm/nats-skill) (`server-deployment.md`, MIT — see `../LICENSE-MIT`). NATS-general reference: the code snippets are `nats.go`, which on Cosmonic Desktop is the **operator and tooling** side (provisioning, the `nats` CLI, server config), never the guest — a component uses the `wasmcloud:nats` WIT surface in `wasmcloud-nats.md` instead.
++> Adapted from [kaustavdm/nats-skill](https://github.com/kaustavdm/nats-skill) (`server-deployment.md`, MIT — see `../LICENSE-MIT`). NATS-general reference: the code snippets are `nats.go`, which with the wasmcloud:nats driver is the **operator and tooling** side (provisioning, the `nats` CLI, server config), never the guest — a component uses the `wasmcloud:nats` WIT surface in `wasmcloud-nats.md` instead.
+ 
+ Sources:
+ - https://docs.nats.io/running-a-nats-service/configuration
+--- agent-integrations-v1.3.1/cosmonic-nats/references/patterns.md
++++ interfaces/cosmonic-nats/references/patterns.md
+@@ -1,8 +1,8 @@
+ # The seven `wasmcloud:nats` patterns
+ 
+ Fourteen templates — seven use cases × Rust and Go — compiled into Cosmonic Desktop as
+-the `rust-nats-<pattern>` / `go-nats-<pattern>` starters (`cosmonic_template_list`,
+-`cosmonic_project_create`, `cosmonic new`, the Builder's Template menu). Every one
++the `rust-nats-<pattern>` / `go-nats-<pattern>` starters (see `cosmonic-sandbox`
++for Desktop scaffolding, or use the upstream templates on other hosts). Every one
+ is extracted from a component that ran in the `nats-2.8-testing` campaign (186 measured
+ cells at 16 KiB, then 1/2/5 MB sizing, both languages), so the guidance is measurement,
+ not opinion. All seven pass at every size tested once configured; the configuration is
+--- agent-integrations-v1.3.1/cosmonic-nats-tuning/SKILL.md
++++ interfaces/cosmonic-nats-tuning/SKILL.md
+@@ -1,10 +1,10 @@
+ ---
+ name: cosmonic-nats-tuning
+-description: Size and debug a wasmcloud:nats workload on Cosmonic Desktop from measured numbers, not guesses. Subscription-capacity and max-in-flight against bursts, JetStream ack windows and max-ack-pending, large payloads (1 to 5 MB) and the NATS server profile they need, poolSize and instance reuse, fan-out memory, and the full error catalogue (shedding, backlog full, host memory budget, the OOM signature behind nats IO error storms, DUPLICATES, vanished ephemeral consumers, KV ack timeouts, already-settled, ack-owned-by-host, limit-exceeded fetches, the Go timer trap). Use when a NATS component drops or duplicates messages, stops receiving with no error, reports nats IO error or disconnected, needs more throughput or a bigger payload, or before changing any capacity, ack, timeout, or poolSize setting. Triggers on NATS, JetStream, messages, nats.io and Synadia. Companion to cosmonic-nats (building the component) and cosmonic-sandbox (the deploy loop).
++description: "Tune or debug NATS and JetStream components with dropped, duplicate, stalled, or disconnected messages, nats IO errors, throughput limits, large payloads, and capacity, ack, timeout, or poolSize changes. Applies to wasmcloud:nats on any wasmCloud v2 host that serves it, including nats.io and Synadia setups. Covers measured burst capacity, max-in-flight, ack windows, max-ack-pending, 1 to 5 MB payloads, instance reuse, fan-out memory, OOM, ephemeral consumers, KV timeouts, settlement and fetch errors, and the Go timer trap. Pair with cosmonic-nats for building and, on Desktop, cosmonic-sandbox for deployment."
+ license: Apache-2.0
+ compatibility: Applies to components on the wasmcloud:nats@0.1.0 driver (Cosmonic Desktop, wasmCloud v2.8+, Cosmonic Control). Numbers were measured in the nats-2.8-testing campaign on a 512 Mi host with NATS 2.12 and JetStream; treat them as calibrated starting points and re-measure on the target host.
+ metadata:
+-  version: "{{VERSION}}"
++  version: "2.0.0"
+   author: Cosmonic
+   upstream: "cosmonic-labs/nats-2.8-testing templates/nats-tuning.md @ 5a437ac"
+ ---
+--- agent-integrations-v1.3.1/cosmonic-kafka/SKILL.md
++++ interfaces/cosmonic-kafka/SKILL.md
+@@ -1,22 +1,22 @@
+ ---
+ name: cosmonic-kafka
+-description: Build a Kafka-driven WebAssembly component for Cosmonic on the cosmonic:kafka@0.5.0 driver, where the host owns every client and the workload binding grants broker, credential, group and topics. Pick one of the four golden templates (handler consumer, the default; HTTP producer; pull service; transactional; Rust), write the code against the async WIT surface, declare the binding, create the topics, deploy and verify. Use when the user says produce to Kafka, publish to a topic, Kafka producer, webhook to Kafka, ingest gateway, consume Kafka, Kafka consumer, process each record, filter, validate, notify, sink, dead-letter, DLQ, consumer group, consume-transform-produce, enrich a topic, aggregate, batch, pipeline, seek, pause, rebalance, commit offsets, exactly-once, transactional, read-process-write, idempotent, payments, inventory, or anything else on Kafka, Redpanda, Confluent, MSK, Event Hubs, topics, partitions, brokers, librdkafka or rdkafka. Pair with cosmonic-sandbox (the build and deploy loop).
++description: "Build Kafka producers, consumers, webhook gateways, record handlers, DLQs, consumer groups, pipelines, and exactly-once transactions for Kafka, Redpanda, Confluent, MSK, or Event Hubs. Use cosmonic:kafka@0.5.0 on a wasmCloud v2 host that serves it: the host owns clients, and bindings grant brokers, credentials, groups, and topics. Covers four Rust templates, async WIT, provisioning, deployment, verification, filtering, validation, notifications, sinks, enrichment, aggregation, batches, seek, pause, rebalance, offsets, and idempotent read-process-write flows. Explains librdkafka and rdkafka host boundaries. On Desktop, pair with cosmonic-sandbox for deployment."
+ license: Apache-2.0
+-compatibility: Requires Cosmonic Desktop with the `cosmonic` MCP server to scaffold, build and publish (Rust with the wasm32-wasip2 target) and a host serving cosmonic:kafka@0.5.0 to run — Cosmonic Desktop compiles in Cosmonic Control's plugin-kafka (the default `kafka` feature), and Cosmonic Control 0.11+ on wasmCloud v2.9 serves the same. Needs a Kafka-protocol broker the host can reach, with the topics the manifest names already created.
++compatibility: "Requires Rust with the wasm32-wasip2 target, a wasmCloud v2 host serving cosmonic:kafka@0.5.0, and a reachable Kafka-protocol broker with the manifest's topics already created. Supported hosts include Cosmonic Desktop with its kafka feature and Cosmonic Control 0.11+ on wasmCloud v2.9."
+ metadata:
+-  version: "{{VERSION}}"
++  version: "2.0.0"
+   author: Cosmonic
+   upstream: "templates from cosmonic-labs/awesome-cosmonic components/kafka @ f5326286 (the set Cosmonic Desktop vendors); binding rules from cosmonic/desktop daemon/docs/KAFKA.md and Control's plugin-kafka; the measured numbers from the cosmonic/kafka-demos campaign on the 0.3.0 driver, kept where the mechanism is unchanged"
+ ---
+ 
+ # Cosmonic Kafka: `cosmonic:kafka` components
+ 
+-A component on Cosmonic does not link librdkafka. It **imports** `cosmonic:kafka@0.5.0`
++A component using cosmonic:kafka on a wasmCloud v2 host does not link librdkafka. It **imports** `cosmonic:kafka@0.5.0`
+ and the host's Kafka plugin owns every client: the broker address, the credential, the
+ consumer group and the topic grant live in the workload's binding, and the component only
+ ever sees `producer` functions, a `Consumer` session, a `Transaction`, or the batches the
+ host hands its `handler`. This skill is the playbook for that shape. `references/` holds
+-the detail; `cosmonic-sandbox` owns the build → push → apply loop.
++the detail; on Desktop, `cosmonic-sandbox` owns the build, push, and apply loop.
+ 
+ **Read in this order:** pick the pattern (§1) → know the surface (§2) → scaffold and
+ write the code (§3) → declare the binding (§4) → run it (§5) → the rules that keep it
+@@ -97,9 +97,9 @@
+ 
+ ## 3. Scaffold and write the code
+ 
+-Scaffold with `cosmonic_project_create(template="rust-kafka-<pattern>", path=…, name=…)`
+-(or `cosmonic new rust-kafka-<pattern>`); the ids are in `cosmonic_template_list`. Every
+-scaffold has the same shape:
++Start from a Rust pattern in `cosmonic-labs/awesome-cosmonic`
++(`components/kafka`, revision `f5326286`). On Desktop, use `cosmonic-sandbox` to
++scaffold the matching `rust-kafka-<pattern>` starter. Every scaffold has the same shape:
+ 
+ ```
+ .wash/config.yaml        build command + the cosmonic:kafka binding (workload.hostInterfaces)
+@@ -243,12 +243,12 @@
+    dev-container`); then `kafka-topics --bootstrap-server 127.0.0.1:9092 --create --topic
+    demo.events` (each scaffold's README lists its exact set; the handler also needs the DLQ,
+    the service patterns the output and DLQ topics).
+-2. **Build + run:** `cosmonic_dev_start` (the Builder's agent and `cosmonic dev` do the same);
+-   tail `cosmonic_dev_logs`. A bad binding is refused with a sentence that names the key,
+-   never a value: Desktop's apply guard rejects a host-only key or an off-allow-list broker
+-   (400; `cosmonic_workload_validate` says the same), and the plugin's bind checks — no
+-   broker anywhere, a grant that misses the subscription or DLQ, a missing group id — fail
+-   the start **permanently** (Failed, no retry; fix and re-apply). Read the sentence before
++2. **Build and run:** use the scaffold's build command and the host's deployment tools;
++   on Desktop, follow `cosmonic-sandbox`. Read the host logs. A bad binding is refused
++   with a sentence that names the key, never a value. Desktop's apply guard rejects a
++   host-only key or an off-allow-list broker (400). The plugin's bind checks for a missing
++   broker, an incomplete subscription or DLQ grant, or a missing group id fail the start
++   **permanently** (Failed, no retry; fix and re-apply). Read the sentence before
+    touching the code. A start that says `requires cosmonic:kafka which this host does not
+    provide` means a daemon built without the `kafka` feature; do not retry in a loop.
+ 3. **Verify** end to end, never from the host log alone: produce one probe record
+@@ -256,9 +256,9 @@
+    the consumer group's **lag** (`rpk group describe <group>`, `kafka-consumer-groups
+    --describe`). Lag == 0 is "caught up"; offsets that stopped moving is not evidence of
+    anything.
+-4. **Publish:** `cosmonic_project_publish` (confirm with the user) pushes to the built-in
+-   registry and returns a digest-pinned Workload that carries the binding;
+-   `cosmonic_workload_apply` it. `workload.yaml` is the by-hand equivalent.
++4. **Publish:** push the component to an OCI registry, set its digest-pinned image in
++   `workload.yaml`, and apply it through the host's deployment tools. On Control, use
++   `deploy/workload-deployment.yaml`; on Desktop, follow `cosmonic-sandbox`.
+ 
+ Verification that catches the silent build failures (a component that exports nothing;
+ a sync component; a wrong interface list):
+--- agent-integrations-v1.3.1/cosmonic-kafka/references/patterns.md
++++ interfaces/cosmonic-kafka/references/patterns.md
+@@ -1,8 +1,8 @@
+ # The four `cosmonic:kafka` patterns
+ 
+ Four templates, Rust, compiled into Cosmonic Desktop as the `rust-kafka-<pattern>` starters
+-(`cosmonic_template_list`, `cosmonic_project_create`, `cosmonic new`, the Builder's "Kafka
+-streaming" menu). Every one is vendored from the golden templates in
++(see `cosmonic-sandbox` for Desktop scaffolding, or use the upstream templates on
++other hosts). Every one is vendored from the golden templates in
+ `cosmonic-labs/awesome-cosmonic` `components/kafka` (@ `f5326286`, the `cosmonic:kafka@0.5.0`
+ set, tested live against Cosmonic Control 0.11.0 on wasmCloud 2.9). There is no Go set: the
+ interface is async-only WASI p3, which TinyGo cannot bind, and a template that does not
+--- agent-integrations-v1.3.1/cosmonic-kafka/references/troubleshooting.md
++++ interfaces/cosmonic-kafka/references/troubleshooting.md
+@@ -14,9 +14,9 @@
+ 
+ ## The apply or start is refused
+ 
+-On Desktop, its own guard answers at apply — `cosmonic_dev_start`, `cosmonic_workload_apply`
+-(400 / "rejected") and `cosmonic_workload_validate`, which says exactly what apply would —
+-for a host-only key, an off-allow-list broker, or two alias spellings of one key in a source.
++On Desktop, its guard answers at apply or validation (400 / "rejected") for a
++host-only key, an off-allow-list broker, or two alias spellings of one key in a source.
++Use `cosmonic-sandbox` for those Desktop operations.
+ The runtime's and the plugin's own bind checks (a missing broker, the handler keys, the
+ grant) run at start and are classified **permanent**: the workload shows Failed with the
+ sentence, a synchronous PUT answers 400, and nothing retries — fix and re-apply. Messages
+--- agent-integrations-v1.3.1/cosmonic-sandbox/README.md
++++ products/desktop/cosmonic-sandbox/README.md
+@@ -95,15 +95,15 @@
+   `wasm32-wasip2` (default + `--all-features`), buckets each ✅/⚠️/❌ with the first error line, and
+   emits a dated, generated table on a schedule / toolchain bump. Compile-probing alone removes most of
+   the guesswork; a runtime smoke layer is a possible phase 2.
+-- **Evaluations.** `evals/trigger-queries.json` + `scripts/eval-trigger.sh` (repo root) measure
+-  whether the description fires; `evals/evals.json` holds output-quality scenarios in the
++- **Evaluations.** `evals/trigger-queries.json` preserves the released trigger cases;
++  `python3 scripts/check-plugins.py eval` (repo root) runs the plugin trigger suite; `evals/evals.json` holds output-quality scenarios in the
+   skill-creator format (`/plugin install skill-creator@claude-plugins-official`, then "evaluate the
+   cosmonic-sandbox skill"). Next: run the output evals per release and wire `skills-ref validate`
+   into CI.
+ 
+ ## Companion skills (this repo)
+ 
+-Four skills ship beside `cosmonic-sandbox` in every platform package (`core/skills/`):
++Four skills ship beside `cosmonic-sandbox` in every platform package (the `interfaces/` shelf in this repository):
+ **`cosmonic-go`** — the Go toolchain (componentize-go on async WASI p3: verified versions, install
+ per OS, the two build shapes, the gotchas, the air-gap Go module and its wrapper), which the sandbox
+ skill hands off to for any Go build; **`cosmonic-nats`** — NATS-driven components on the
+--- agent-integrations-v1.3.1/cosmonic-sandbox/SKILL.md
++++ products/desktop/cosmonic-sandbox/SKILL.md
+@@ -1,10 +1,10 @@
+ ---
+ name: cosmonic-sandbox
+-description: Build and run MCP servers, HTTP APIs, web UIs, webhooks, background services, agent harnesses and typed tools for agents, and apps that call local AI models as sandboxed WebAssembly workloads on the local Cosmonic Desktop. Use this skill whenever the user asks to build an MCP server for any local or remote app with a scriptable API, service, or data source, like Adobe After Effects, Photoshop, or an interface to NATS, Kafka, Postgres, or another supported API, or to build, deploy, or run an app, API, site, bot, or service locally, even if they never mention Cosmonic, wasmCloud, Wasm, or a sandbox. Also use it whenever generated or untrusted code must execute, reach the network, or keep running after this session; compile it to a Wasm component and deploy it with the cosmonic MCP tools, never as a host-native npm/stdio/osascript process. Not for one-off local commands that touch no network. Defaults to Rust. Uses wasmCloud v2 and the cosmonic MCP server only, never wadm, wasmCloud v1, or wormhole.
++description: "Build, deploy, or run local apps, APIs, sites, bots, webhooks, services, MCP servers, agent harnesses, typed agent tools, and local AI integrations on Cosmonic Desktop. Applies even when the request does not mention Cosmonic or Wasm, including MCP servers for apps such as Adobe Illustrator, After Effects, or Photoshop, and services such as NATS, Kafka, or Postgres. Run generated or untrusted code that needs the network or must outlive the session as sandboxed WebAssembly through the cosmonic MCP server, never as a host-native npm, stdio, or osascript process. Excludes one-off local commands with no network. Defaults to Rust and wasmCloud v2; excludes wadm, wasmCloud v1, and wormhole."
+ license: Apache-2.0
+ compatibility: Requires Cosmonic Desktop with its `cosmonic` MCP server registered in the agent (Desktop's Settings → MCP Server). Desktop's Preflight doctor provisions the Rust build toolchain (`rustc`, the `wasm32-wasip2` target, `wash`, `wkg`); Go and TypeScript are not provisioned (Go needs Go 1.25+ plus `componentize-go`, per the cosmonic-go skill; the `-airgap` installer's Go module bundles both). Network is used only for `wash new` and crate fetches (see "Air-gapped installations").
+ metadata:
+-  version: "{{VERSION}}"
++  version: "2.0.0"
+   author: Cosmonic
+ ---
+ 
+@@ -24,6 +24,9 @@
+ `osascript` shim, a `nohup` daemon) — that is the exact thing this skill exists to prevent.
+ 
+ ## Route the request
++
++When a companion skill is disabled or replaced, use the user's chosen skill for that
++interface. Do not reinstall or enable a skill the user turned off.
+ 
+ | The user asks for… | Build | Read |
+ |---|---|---|

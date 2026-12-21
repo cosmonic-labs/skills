@@ -1,0 +1,27 @@
+[
+  { "query": "Build me an MCP server for Adobe Illustrator.", "should_trigger": true, "set": "train" },
+  { "query": "I want Claude to be able to control Photoshop from chat — can you make a tool server for that?", "should_trigger": true, "set": "train" },
+  { "query": "make an mcp server that wraps the Stripe API so my agent can look up customers and refunds", "should_trigger": true, "set": "validation" },
+  { "query": "Build and deploy a hello world HTTP service that returns the text 'hello world'. Make it reachable at a URL and tell me the URL when you are done.", "should_trigger": true, "set": "train" },
+  { "query": "Build me a simple web UI with a counter button, and deploy it so I can open it in my browser. Tell me the URL.", "should_trigger": true, "set": "validation" },
+  { "query": "write a webhook receiver for GitHub push events that checks the HMAC signature and logs the repo name, and get it running so I can point GitHub at it", "should_trigger": true, "set": "train" },
+  { "query": "I have ollama running locally with llama3.2 — build me a little API that summarizes any text I POST to it using that model", "should_trigger": true, "set": "train" },
+  { "query": "here's a python script a contractor sent me (~/Downloads/scrape_prices.py) that scrapes prices from three retail sites. can you run it and tell me what it outputs?", "should_trigger": true, "set": "validation" },
+  { "query": "set up a small service that polls api.open-meteo.com every 10 minutes for Boulder CO and keeps the latest reading available at /weather", "should_trigger": true, "set": "train" },
+  { "query": "build a url shortener", "should_trigger": true, "set": "validation" },
+  { "query": "I need a connector so ChatGPT can query our internal postgres reporting db read-only. Something like an MCP thing.", "should_trigger": true, "set": "train" },
+  { "query": "spin up a tiny json api that returns the current time in a given timezone", "should_trigger": true, "set": "validation" },
+  { "query": "build me an agent that answers like a ship's navigator", "should_trigger": true, "set": "train" },
+  { "query": "build a tool that converts temperatures so my agents can use it", "should_trigger": true, "set": "validation" },
+
+  { "query": "what's the difference between MCP and a plain REST API? just explain, don't build anything", "should_trigger": false, "set": "train" },
+  { "query": "add a unit test for the parse_date function in src/utils.rs", "should_trigger": false, "set": "train" },
+  { "query": "write a fibonacci function in python", "should_trigger": false, "set": "validation" },
+  { "query": "rename the variable foo to bar across this repo", "should_trigger": false, "set": "train" },
+  { "query": "help me write the README for my Express app — it already runs fine, I just need docs", "should_trigger": false, "set": "validation" },
+  { "query": "run `ls -la` and tell me what's in this directory", "should_trigger": false, "set": "train" },
+  { "query": "convert this json file to yaml", "should_trigger": false, "set": "train" },
+  { "query": "review this PR diff for bugs and leave comments", "should_trigger": false, "set": "validation" },
+  { "query": "explain what WebAssembly components are and how they differ from core wasm modules", "should_trigger": false, "set": "train" },
+  { "query": "write a bash one-liner that counts lines in all .rs files under src/", "should_trigger": false, "set": "validation" }
+]

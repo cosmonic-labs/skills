@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Rust HTTP Skeleton · Cosmonic Desktop</title>
+<style>
+  :root { --bg:#0a0f1d; --panel:#121a2e; --line:#243154; --ink:#eaf0ff; --muted:#93a0c8; --accent:#5eead4; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+         color:var(--ink); background:radial-gradient(900px 600px at 15% -10%,rgba(94,234,212,.14),transparent 60%),var(--bg);
+         display:flex; align-items:center; justify-content:center; padding:24px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:32px; max-width:560px; width:100%; }
+  h1 { margin:0 0 6px; font-size:26px; }
+  p { color:var(--muted); margin:0 0 20px; }
+  .row { display:flex; gap:10px; }
+  input { flex:1; padding:11px 13px; background:#0a1020; color:var(--ink); border:1px solid var(--line);
+          border-radius:10px; font-size:15px; outline:none; }
+  input:focus { border-color:var(--accent); }
+  button { padding:11px 18px; border:none; border-radius:10px; font-weight:700; cursor:pointer;
+           color:#051014; background:var(--accent); }
+  pre { margin-top:18px; background:#0a1020; border:1px solid var(--line); border-radius:10px;
+        padding:14px; color:var(--accent); overflow:auto; min-height:24px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Rust HTTP Skeleton</h1>
+    <p>A starting point running as a WebAssembly component on Cosmonic Desktop. Edit <code>src/lib.rs</code> and this page.</p>
+    <div class="row">
+      <input id="msg" type="text" value="hello" />
+      <button id="go">Echo</button>
+    </div>
+    <pre id="out"></pre>
+  </div>
+<script>
+  const out = document.getElementById("out");
+  async function go() {
+    const msg = document.getElementById("msg").value;
+    try {
+      const res = await fetch("/api/echo?msg=" + encodeURIComponent(msg));
+      out.textContent = JSON.stringify(await res.json(), null, 2);
+    } catch (e) { out.textContent = "error: " + e.message; }
+  }
+  document.getElementById("go").addEventListener("click", go);
+  go();
+</script>
+</body>
+</html>

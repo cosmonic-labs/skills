@@ -1,119 +1,158 @@
-<p align="center">
-  <a href="https://cosmonic.com">
-    <img src="https://cosmonic.com/images/cosmonic-logo-purple.svg" alt="Cosmonic" width="300" />
-  </a>
-</p>
+# Skills for WebAssembly, wasmCloud, and Cosmonic
 
-<h1 align="center">Cosmonic Skills Marketplace</h1>
+This repository is the source for released Cosmonic skills, their Claude Code
+marketplace, and their plugin manifests. Skills use the Agent Skills format and
+keep their existing names. The shared version is in [VERSION](VERSION).
 
-<p align="center">
-  <strong>Claude Code skills for WebAssembly, wasmCloud, and cloud-native development</strong>
-</p>
+## Shelves
 
-<p align="center">
-  <a href="https://github.com/cosmonic-labs/skills/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-685BC7?style=flat-square" alt="License" /></a>
-  <a href="https://cosmonic.com"><img src="https://img.shields.io/badge/Built%20by-Cosmonic-685BC7?style=flat-square" alt="Built by Cosmonic" /></a>
-  <a href="https://wasmcloud.com"><img src="https://img.shields.io/badge/Powered%20by-wasmCloud-00C389?style=flat-square" alt="Powered by wasmCloud" /></a>
-</p>
+| Shelf | Skills | Purpose |
+| --- | --- | --- |
+| [base](base) | `wit-interface-design`, `webassembly-component-development`, `rust-development`, `wash`, `helm-charts`, `cosmonic-wasmcloud-brand-guidelines` | General WebAssembly, wasmCloud, Rust, Helm, and design guidance |
+| [interfaces](interfaces) | `cosmonic-go`, `cosmonic-nats`, `cosmonic-nats-tuning`, `cosmonic-kafka` | Components on wasmCloud v2 hosts serving the required interfaces |
+| [products/desktop](products/desktop) | `cosmonic-sandbox` | Build, deploy, and verify through Cosmonic Desktop |
+| [products/cosmo](products/cosmo) | None yet | Released Cosmo CLI skills |
+| [products/control](products/control) | None yet | Released Control skills |
 
----
+Base and interface skills do not call Desktop MCP tools. Interface skills retain
+useful Desktop examples, starter details, measured limits, and air-gap notes;
+those details apply to that host. Product skills can use their product's tools.
+The Desktop skill requires a running Desktop instance and its registered MCP
+server; installing the plugin provides the skill, not the application or server.
 
-## Available Skills
+Work for unshipped features stays in a private fork under the
+[embargo rule](EMBARGOED.md). No workflows skill or Desktop guide is published here.
 
-| Skill | Description | Tags |
-|-------|-------------|------|
-| [wash](./wash) | wasmCloud Shell CLI tool for building and managing WebAssembly components | `wasmcloud` `cli` `tooling` |
-| [webassembly-component-development](./webassembly-component-development) | Comprehensive guide to WebAssembly components: WASI, composition patterns, language interop, runtime compatibility, and troubleshooting | `webassembly` `component-model` `wasi` |
-| [wit-interface-design](./wit-interface-design) | Rules for designing WIT interfaces as capability grants: variant/other enums, singular resources, naming, errors | `wit` `component-model` `wasi` |
-| [rust-development](./rust-development) | Expert Rust development guidance covering naming conventions, type safety, error handling, and best practices | `rust` `development` `best-practices` |
-| [brand-guidelines](./brand-guidelines) | Official Cosmonic and wasmCloud brand colors, typography, and visual identity standards | `branding` `design` `cosmonic` `wasmcloud` |
+## Marketplace
 
-## Installation
+The marketplace name remains `cosmonic-labs-skills`. Existing base plugin names
+remain valid, so current installs keep the same plugin identifiers.
 
-### Option 1: Install as Marketplace (Recommended)
+| Plugin | Skills |
+| --- | --- |
+| `cosmonic-desktop` | `cosmonic-sandbox` |
+| `cosmonic-interfaces` | All four interface skills |
+| `cosmonic-go` | `cosmonic-go` only |
+| `cosmonic-nats` | `cosmonic-nats` only |
+| `cosmonic-nats-tuning` | `cosmonic-nats-tuning` only |
+| `cosmonic-kafka` | `cosmonic-kafka` only |
+| `webassembly-skills` | `webassembly-component-development`, `wit-interface-design` |
+| `rust-skills` | `rust-development` |
+| `wasmcloud-skills` | `wash` |
+| `helm-skills` | `helm-charts` |
+| `brand-guidelines` | `cosmonic-wasmcloud-brand-guidelines` |
 
-Install all skills from this marketplace using the Claude Code CLI:
+The bundle and single-skill plugins read the same interface folders. There are no
+copied plugin skill trees. Each manifest explicitly lists its skills; a bundle
+root also contains single-skill manifests without enabling those plugins.
 
-```bash
-/plugin marketplace add cosmonic-labs/skills
+## Install a product plugin
+
+After this release is published, run these commands in your shell:
+
+```sh
+claude plugin marketplace add cosmonic-labs/skills
+claude plugin install cosmonic-desktop@cosmonic-labs-skills
+claude plugin install cosmonic-interfaces@cosmonic-labs-skills
 ```
 
-This adds the entire marketplace and all its skills to your Claude Code environment.
+Adding the marketplace registers the catalog. Install the plugins you want
+separately. For general component work, also install:
 
-### Option 2: Project-Level Installation
+```sh
+claude plugin install webassembly-skills@cosmonic-labs-skills
+claude plugin install rust-skills@cosmonic-labs-skills
+claude plugin install wasmcloud-skills@cosmonic-labs-skills
+```
 
-Add individual skills to your project's `.claude/settings.json`:
+Use `--scope project` on install commands to select project scope. In a running
+Claude Code session, run `/reload-plugins` after shell commands, or restart the
+session. To try this local branch before publication, substitute the absolute
+path to this checkout for `cosmonic-labs/skills` in the marketplace-add command.
+
+The current schema supports `dependencies`, including version constraints.
+These plugins leave it unset so users can choose and replace skills independently;
+a disabled required dependency can prevent its dependent plugin from loading.
+See the [dependency reference](https://code.claude.com/docs/en/plugins/dependencies.md).
+
+## Replace one interface skill
+
+For example, to use your own Kafka skill while keeping the other three:
+
+```sh
+claude plugin disable cosmonic-interfaces@cosmonic-labs-skills
+claude plugin install cosmonic-go@cosmonic-labs-skills
+claude plugin install cosmonic-nats@cosmonic-labs-skills
+claude plugin install cosmonic-nats-tuning@cosmonic-labs-skills
+```
+
+Then install or enable your Kafka skill through your normal plugin workflow.
+Keep the interface bundle off while any of its single-skill alternatives are on;
+otherwise the same skill loads under two plugin namespaces. Disable or uninstall
+`cosmonic-kafka` too if you installed it separately. Desktop handoffs allow the
+user's chosen replacement skill.
+
+Plugin switches do not control skills served by Desktop over MCP. Desktop still
+needs the downstream off switch for its instructions, skill listing, and resource
+URIs. Installers must preserve disabled or removed skills across updates.
+
+## Updates and team settings
+
+Auto-update is off by default for third-party marketplaces. In Claude Code, open
+`/plugin`, select **Marketplaces**, select `cosmonic-labs-skills`, and turn on
+auto-update. To refresh the listing and update a plugin now:
+
+```sh
+claude plugin marketplace update cosmonic-labs-skills
+claude plugin update cosmonic-desktop@cosmonic-labs-skills
+```
+
+Run the plugin-update command for each installed plugin you want to update, then
+`/reload-plugins`. Refreshing the marketplace alone does not update installed
+plugins. See [install and update](https://code.claude.com/docs/en/plugins/install.md).
+
+A team can declare the marketplace and enabled plugins in `.claude/settings.json`
+or managed settings:
 
 ```json
 {
-  "skills": [
-    "https://github.com/cosmonic-labs/skills/tree/main/rust-development",
-    "https://github.com/cosmonic-labs/skills/tree/main/webassembly-component-development"
-  ]
+  "extraKnownMarketplaces": {
+    "cosmonic-labs-skills": {
+      "source": {
+        "source": "github",
+        "repo": "cosmonic-labs/skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "cosmonic-desktop@cosmonic-labs-skills": true,
+    "cosmonic-interfaces@cosmonic-labs-skills": true
+  }
 }
 ```
 
-### Option 3: User-Level Installation
+After a release tag exists, add `"ref": "v2.0.0"` to the source object to select
+that release, or use its full commit in `sha`. Review pin updates in the team repo.
+Do not let a product installer silently change a team's pin or enabled plugin
+choices. The downstream installer must handle conflicting scopes explicitly.
 
-Add individual skills to `~/.claude/settings.json` to make them available across all projects:
+## Downstream builds
 
-```json
-{
-  "skills": [
-    "https://github.com/cosmonic-labs/skills/tree/main/rust-development"
-  ]
-}
-```
+agent-integrations will pin this repository by release tag, commit, and tree hash
+and build its platform packages and catalog from these shelves. It remains the
+private build system for the non-Claude packages and mirrors. It will stop owning
+skill text. Desktop and cosmonic-mcp will consume that pinned release.
 
-### Option 4: Local Clone
+Claude integrations should install marketplace plugins instead of writing a second
+copy into `~/.claude/skills`. Other agents can consume the same Agent Skills
+folders through their existing platform builds. Updating those consumers is a
+separate migration; this local branch does not modify agent-integrations or Desktop.
 
-Clone this repository and reference skills locally:
-
-```bash
-git clone https://github.com/cosmonic-labs/skills.git ~/skills
-```
-
-Then add to your settings:
-
-```json
-{
-  "skills": [
-    "~/skills/rust-development",
-    "~/skills/webassembly-component-development"
-  ]
-}
-```
-
-## Skill Categories
-
-### wasmCloud Development
-- **[wash](./wash)** - Master the wasmCloud Shell CLI tool for building, running, and managing WebAssembly components and wasmCloud applications
-
-### WebAssembly & Component Model
-- **[webassembly-component-development](./webassembly-component-development)** - Complete guide covering:
-  - WASI fundamentals (Preview1 vs Preview2)
-  - Component composition patterns
-  - Language interoperability
-  - Runtime compatibility
-  - Testing strategies
-  - Debugging and troubleshooting
-
-### Rust Development
-- **[rust-development](./rust-development)** - Comprehensive Rust coding standards and best practices
-
-### Brand & Design
-- **[brand-guidelines](./brand-guidelines)** - Official Cosmonic and wasmCloud visual identity standards including colors, typography, and usage guidelines
-
-## Contributing
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines on submitting new skills.
+Each Desktop release updates the public [MCP contract](contracts/README.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for checks and shared version bumps, and
+[the migration report](docs/migration-report.md) for the source diff and validation.
 
 ## License
 
-Apache-2.0
-
----
-
-<p align="center">
-  <sub>Built with 💜 by <a href="https://cosmonic.com">Cosmonic</a> — Sandboxing agentic AI with WebAssembly</sub>
-</p>
+[Apache-2.0](LICENSE). The adapted NATS references retain their bundled
+[MIT license](interfaces/cosmonic-nats/LICENSE-MIT).

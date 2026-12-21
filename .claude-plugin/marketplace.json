@@ -4,56 +4,52 @@
     "name": "Cosmonic",
     "email": "bailey@cosmonic.com"
   },
-  "metadata": {
-    "description": "Claude Code skills for WebAssembly, wasmCloud, Rust, and Cloud development",
-    "version": "1.0.0"
-  },
+  "description": "Skills for WebAssembly, wasmCloud, and Cosmonic products.",
+  "version": "2.0.0",
   "plugins": [
     {
+      "name": "cosmonic-desktop",
+      "source": "./products/desktop"
+    },
+    {
+      "name": "cosmonic-interfaces",
+      "source": "./interfaces"
+    },
+    {
+      "name": "cosmonic-go",
+      "source": "./interfaces/cosmonic-go"
+    },
+    {
+      "name": "cosmonic-nats",
+      "source": "./interfaces/cosmonic-nats"
+    },
+    {
+      "name": "cosmonic-nats-tuning",
+      "source": "./interfaces/cosmonic-nats-tuning"
+    },
+    {
+      "name": "cosmonic-kafka",
+      "source": "./interfaces/cosmonic-kafka"
+    },
+    {
       "name": "helm-skills",
-      "description": "Helm chart best practices, templating conventions, and Kubernetes deployment patterns",
-      "source": "./",
-      "strict": false,
-      "skills": [
-        "./helm-charts"
-      ]
+      "source": "./base/helm-charts"
     },
     {
       "name": "rust-skills",
-      "description": "Rust development best practices and coding standards",
-      "source": "./",
-      "strict": false,
-      "skills": [
-        "./rust-development"
-      ]
+      "source": "./base/rust-development"
     },
     {
       "name": "webassembly-skills",
-      "description": "Comprehensive WebAssembly component development including WASI, composition, interoperability, and runtime compatibility",
-      "source": "./",
-      "strict": false,
-      "skills": [
-        "./webassembly-component-development",
-        "./wit-interface-design"
-      ]
+      "source": "./base"
     },
     {
       "name": "wasmcloud-skills",
-      "description": "wasmCloud development tools and CLI expertise",
-      "source": "./",
-      "strict": false,
-      "skills": [
-        "./wash"
-      ]
+      "source": "./base/wash"
     },
     {
       "name": "brand-guidelines",
-      "description": "Cosmonic and wasmCloud brand guidelines including colors, typography, and Excalidraw diagram library",
-      "source": "./",
-      "strict": false,
-      "skills": [
-        "./cosmonic-wasmcloud-brand-guidelines"
-      ]
+      "source": "./base/cosmonic-wasmcloud-brand-guidelines"
     }
   ]
 }

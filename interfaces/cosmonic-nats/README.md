@@ -1,0 +1,48 @@
+# cosmonic-nats skill: architecture
+
+On Desktop, `cosmonic-sandbox` owns the scaffold, build, push, apply, and verify loop.
+This skill owns the **shape** of a NATS-driven component
+on the `wasmcloud:nats@0.1.0` driver: which of the seven golden patterns to start
+from, the async WIT surface the guest codes against, the grant/subscription binding the
+host enforces, and how to run it on a wasmCloud v2 host that serves the driver. Sizing and
+the error catalogue live in the third skill, `cosmonic-nats-tuning`.
+
+## File map
+
+```
+cosmonic-nats/
+├── SKILL.md                     # the playbook: hard rules, pattern choice (with the trigger
+│                                #   keywords), the surface, scaffold + handler, binding, run
+├── README.md                    # this file
+├── LICENSE-MIT                  # upstream license for the adapted NATS-general references
+└── references/
+    ├── patterns.md              # the seven patterns in depth: dial-in questions, shipped config,
+    │                            #   local NATS setup, pitfalls, measured envelope
+    ├── wasmcloud-nats.md        # the driver: every WIT function + error variant, config keys by
+    │                            #   layer, grants, Desktop's nats.yaml, Rust/Go idioms, nats CLI
+    ├── nats-concepts.md         # NATS itself (adapted from kaustavdm/nats-skill SKILL.md)
+    ├── nats-jetstream.md        # streams/consumers/KV/object-store field reference (adapted)
+    ├── nats-security.md         # NKey, JWT/operator, permissions, TLS, auth callout (adapted)
+    └── nats-server.md           # server config, clustering, leaf nodes, embedding (adapted)
+```
+
+## Provenance
+
+- The seven patterns, their manifests, the build facts and every measured number come
+  from the `cosmonic-labs/nats-2.8-testing` campaign (templates @ `5a437ac`), which is
+  also where Cosmonic Desktop's `rust-nats-*` / `go-nats-*` starters are vendored from.
+- `references/nats-*.md` are adapted from
+  [kaustavdm/nats-skill](https://github.com/kaustavdm/nats-skill) @ `cbdda37` (MIT,
+  `LICENSE-MIT`), repointed at this directory's file names and prefaced with the one
+  correction that matters here: with this driver the guest never holds a NATS connection —
+  the `nats.go` snippets are the operator/tooling side.
+
+## Design invariants
+
+- **The guest never dials NATS.** Connection keys are the host's (`nats.yaml`); a
+  manifest that carries one is refused. Everything in this skill assumes it.
+- **Grants are deny-by-default and separate**, and lifecycle (streams, consumers,
+  buckets) is out-of-band. A "can't reach X" is provisioning or a grant, not code.
+- **Prefer the JetStream consumer when unsure** — it paces delivery by ack.
+- **No numbers without a measurement.** Capacities, latencies and memory peaks quoted
+  here are the campaign's; anything else says so.

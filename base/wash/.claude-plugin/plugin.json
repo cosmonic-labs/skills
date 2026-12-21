@@ -1,0 +1,13 @@
+{
+  "name": "wasmcloud-skills",
+  "version": "2.0.0",
+  "description": "The wash CLI for wasmCloud components and WIT dependencies.",
+  "author": {
+    "name": "Cosmonic"
+  },
+  "repository": "https://github.com/cosmonic-labs/skills",
+  "license": "Apache-2.0",
+  "skills": [
+    "./"
+  ]
+}
