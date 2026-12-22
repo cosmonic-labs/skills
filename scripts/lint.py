@@ -14,6 +14,9 @@ DESCRIPTION_LIMIT = 1024
 FIELDS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
 TOOL_NAME = re.compile(r"\bcosmonic_[a-z][a-z0-9_]*\b")
 SEMVER = re.compile(r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)")
+# Skill shelves. Only products/ may name product MCP tools.
+SHELVES = {"webassembly", "brand", "interfaces", "products"}
+SHARED_PLUGINS = {"helm-skills", "rust-skills", "webassembly-skills", "wasmcloud-skills", "brand-guidelines"}
 
 
 class UniqueLoader(yaml.SafeLoader):
@@ -64,7 +67,7 @@ def lint(root=ROOT):
     all_files = list(files(root))
     for path in [p for p in all_files if p.name == "SKILL.md"]:
         rel = path.relative_to(root)
-        check(rel.parts[0] in {"base", "interfaces", "products"}, path, "skill is outside a shelf")
+        check(rel.parts[0] in SHELVES, path, "skill is outside a shelf")
         try:
             data = frontmatter(path)
             check(not (set(data) - FIELDS), path, f"unsupported fields: {sorted(set(data) - FIELDS)}")
@@ -98,7 +101,7 @@ def lint(root=ROOT):
     # repository docs describe tools without being host-neutral skill content.
     for path in all_files:
         shelf = path.relative_to(root).parts[0]
-        if shelf not in {"base", "interfaces", "products"}:
+        if shelf not in SHELVES:
             continue
         try:
             mentions = set(TOOL_NAME.findall(path.read_text()))
@@ -166,9 +169,9 @@ def lint(root=ROOT):
             expected = {"cosmonic-" + parts[1]}
             check(membership == expected, directory / "SKILL.md", f"expected one product plugin: {sorted(expected)}; got {sorted(membership)}")
         else:
-            check(bool(membership), directory / "SKILL.md", "base skill is not in a plugin")
-    for name in {"helm-skills", "rust-skills", "webassembly-skills", "wasmcloud-skills", "brand-guidelines"}:
-        check(name in plugin_names, market_path, f"existing base plugin missing: {name}")
+            check(bool(membership), directory / "SKILL.md", f"{parts[0]} skill is not in a plugin")
+    for name in SHARED_PLUGINS:
+        check(name in plugin_names, market_path, f"existing plugin missing: {name}")
     return errors, len(skills), len(plugin_names)
 
 

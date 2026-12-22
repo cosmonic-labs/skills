@@ -33,23 +33,23 @@
     },
     {
       "name": "helm-skills",
-      "source": "./base/helm-charts"
+      "source": "./webassembly/helm-charts"
     },
     {
       "name": "rust-skills",
-      "source": "./base/rust-development"
+      "source": "./webassembly/rust-development"
     },
     {
       "name": "webassembly-skills",
-      "source": "./base"
+      "source": "./webassembly"
     },
     {
       "name": "wasmcloud-skills",
-      "source": "./base/wash"
+      "source": "./webassembly/wash"
     },
     {
       "name": "brand-guidelines",
-      "source": "./base/cosmonic-wasmcloud-brand-guidelines"
+      "source": "./brand/cosmonic-wasmcloud-brand-guidelines"
     }
   ]
 }

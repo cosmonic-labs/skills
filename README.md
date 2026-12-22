@@ -6,27 +6,29 @@ keep their existing names. The shared version is in [VERSION](VERSION).
 
 ## Shelves
 
-| Shelf | Skills | Purpose |
-| --- | --- | --- |
-| [base](base) | `wit-interface-design`, `webassembly-component-development`, `rust-development`, `wash`, `helm-charts`, `cosmonic-wasmcloud-brand-guidelines` | General WebAssembly, wasmCloud, Rust, Helm, and design guidance |
-| [interfaces](interfaces) | `cosmonic-go`, `cosmonic-nats`, `cosmonic-nats-tuning`, `cosmonic-kafka` | Components on wasmCloud v2 hosts serving the required interfaces |
-| [products/desktop](products/desktop) | `cosmonic-sandbox` | Build, deploy, and verify through Cosmonic Desktop |
-| [products/cosmo](products/cosmo) | None yet | Released Cosmo CLI skills |
-| [products/control](products/control) | None yet | Released Control skills |
+| Shelf | Folder | Skills | Purpose |
+| --- | --- | --- | --- |
+| WebAssembly and wasmCloud | [webassembly](webassembly) | `wit-interface-design`, `webassembly-component-development`, `rust-development`, `wash`, `helm-charts` | WIT interface design, WebAssembly component development, Rust, wash, and Helm charts |
+| Brand | [brand](brand) | `cosmonic-wasmcloud-brand-guidelines` | Cosmonic and wasmCloud colors, typography, and diagrams |
+| Cosmonic interfaces | [interfaces](interfaces) | `cosmonic-go`, `cosmonic-nats`, `cosmonic-nats-tuning`, `cosmonic-kafka` | Components on wasmCloud v2 hosts serving the required interfaces |
+| Products | [products/desktop](products/desktop) | `cosmonic-sandbox` | Build, deploy, and verify through Cosmonic Desktop |
+| Products | [products/cosmo](products/cosmo) | None yet | Released Cosmo CLI skills |
+| Products | [products/control](products/control) | None yet | Released Control skills |
 
-Base and interface skills do not call Desktop MCP tools. Interface skills retain
-useful Desktop examples, starter details, measured limits, and air-gap notes;
-those details apply to that host. Product skills can use their product's tools.
-The Desktop skill requires a running Desktop instance and its registered MCP
-server; installing the plugin provides the skill, not the application or server.
+WebAssembly, brand, and interface skills do not call Desktop MCP tools.
+Interface skills retain useful Desktop examples, starter details, measured
+limits, and air-gap notes; those details apply to that host. Product skills can
+use their product's tools. The Desktop skill requires a running Desktop instance
+and its registered MCP server; installing the plugin provides the skill, not the
+application or server.
 
 Work for unshipped features stays in a private fork under the
 [embargo rule](EMBARGOED.md). No workflows skill or Desktop guide is published here.
 
 ## Marketplace
 
-The marketplace name remains `cosmonic-labs-skills`. Existing base plugin names
-remain valid, so current installs keep the same plugin identifiers.
+The marketplace name remains `cosmonic-labs-skills`. Existing plugin names remain
+valid, so current installs keep the same plugin identifiers.
 
 | Plugin | Skills |
 | --- | --- |

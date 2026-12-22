@@ -7,17 +7,19 @@ Work for unshipped features follows [EMBARGOED.md](EMBARGOED.md).
 
 ## Shelf and file layout
 
-Use `base/<name>/` for general guidance, `interfaces/<name>/` for interface skills,
-and `products/<product>/<name>/` for product operations. Each skill has a
-`SKILL.md` and can include `references/`, `assets/`, `scripts/`, and `evals/` when
-needed. Keep reference links relative and working. Base references live under
+Use `webassembly/<name>/` for general WebAssembly, wasmCloud, Rust, and Helm
+guidance, `brand/<name>/` for brand guidance, `interfaces/<name>/` for Cosmonic
+interface skills, and `products/<product>/<name>/` for product operations. Each
+skill has a `SKILL.md` and can include `references/`, `assets/`, `scripts/`, and
+`evals/` when needed. Keep reference links relative and working. Skill references live under
 `references/` so downstream MCP consumers can include them.
 
 The marketplace is `.claude-plugin/marketplace.json`. A plugin has its own
 `.claude-plugin/plugin.json`, located at its source root:
 
-- `base/` owns `webassembly-skills`; its manifest selects the two component and WIT skills.
-- The other base plugin manifests live in their skill folders.
+- `webassembly/` owns `webassembly-skills`; its manifest selects the two component and WIT skills.
+- The other `webassembly/` plugin manifests live in their skill folders.
+- `brand/cosmonic-wasmcloud-brand-guidelines/` owns `brand-guidelines`.
 - `interfaces/` owns `cosmonic-interfaces`; its manifest selects all four interface folders.
 - Each interface folder also owns its single-skill plugin, with `skills: ["./"]`.
 - `products/desktop/` owns `cosmonic-desktop` and selects `cosmonic-sandbox`.
@@ -29,9 +31,9 @@ explicit list; Claude loads it in addition to custom paths.
 
 Every interface skill belongs to exactly one interface bundle and its one
 single-skill alternative. Every product skill belongs to exactly one product
-plugin. The base plugins are exempt from that ownership rule but must remain
-listed under their existing names. These alternatives are mutually exclusive
-install choices, not two owners of the skill text.
+plugin. The WebAssembly and brand plugins are exempt from that ownership rule
+but must remain listed under their existing names. These alternatives are
+mutually exclusive install choices, not two owners of the skill text.
 
 ## Frontmatter and descriptions
 
@@ -68,9 +70,9 @@ python3 scripts/check-plugins.py validate
 
 The lint checks frontmatter fields and types, description length, names, shelf
 ownership, explicit plugin paths, eval presence, and shared versions. It scans
-all files in the base and interface shelves for product MCP tool names, including
-references and evals. Repository documentation and `contracts/` are outside that
-skill rule. Product tool names must exist in `contracts/mcp-tools.json`.
+all files in the `webassembly/`, `brand/`, and `interfaces/` shelves for product
+MCP tool names, including references and evals. Repository documentation and
+`contracts/` are outside that skill rule. Product tool names must exist in `contracts/mcp-tools.json`.
 
 `check-plugins.py validate` runs `claude plugin validate --strict` on the
 marketplace and all eleven plugin roots and reports every exit code. The current
@@ -82,8 +84,8 @@ Each plugin has two or three `evals/<case>/case.yaml` trigger cases in the curre
 Claude plugin eval format. The original Desktop `evals.json` and
 `trigger-queries.json` remain inside `cosmonic-sandbox` unchanged. The product
 plugin suite reuses two positive queries and one negative query from that released
-set. There were no released interface or base eval files; their cases come from
-the skill playbooks. The interface bundle has three cases covering all four skills.
+set. There were no released interface, WebAssembly, or brand eval files; their
+cases come from the skill playbooks. The interface bundle has three cases covering all four skills.
 
 To run the trigger suite with your normal Claude credentials:
 
@@ -125,8 +127,8 @@ python3 scripts/check-plugins.py validate
 python3 scripts/check-plugins.py eval
 ```
 
-Bump every plugin together, including unchanged base plugins, bundles, and
-single-skill alternatives. Never bump just one manifest. A maintainer reviews the
+Bump every plugin together, including unchanged WebAssembly and brand plugins,
+bundles, and single-skill alternatives. Never bump just one manifest. A maintainer reviews the
 checks, merges the release change, and publishes the matching `vX.Y.Z` repository
 tag. No tag is created by these scripts. Claude reads `plugin.json` versions for
 updates; the tag gives downstream consumers a stable release to pin.
