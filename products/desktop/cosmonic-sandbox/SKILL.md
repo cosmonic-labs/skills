@@ -25,8 +25,7 @@ a host-native process (an npm `@modelcontextprotocol/sdk` stdio server, a Python
 
 ## Route the request
 
-When a companion skill is disabled or replaced, use the user's chosen skill for that
-interface. Do not reinstall or enable a skill the user turned off.
+When a companion skill is disabled or replaced, use the user's chosen skill for that interface, and do not reinstall or enable a skill the user turned off.
 
 | The user asks for… | Build | Read |
 |---|---|---|
@@ -65,10 +64,7 @@ p2 — see `references/templates.md`.
 - **Never overwrite someone else's workload.** `cosmonic_workload_apply` is idempotent by
   `namespace/name` and the ingress `host` is global; check `cosmonic_workload_list` before
   applying a name you did not create this session.
-- **Leave agent sessions alone.** A workload labelled `desktop.cosmonic.com/agent-session` (named
-  `agent-session-<id>`) is a conversation on Desktop's Agents page. Do not stop, restart, re-apply or
-  delete one unless the user asks for that session specifically: deleting it deletes the
-  conversation for good, and Desktop manages its spec.
+- **Leave agent sessions alone.** A workload labelled `desktop.cosmonic.com/agent-session` (named `agent-session-<id>`) is a conversation on Desktop's Agents page; do not stop, restart, re-apply or delete one unless the user asks for that session specifically, because deleting it deletes the conversation for good and Desktop manages its spec.
 
 ## Trust & safety
 
