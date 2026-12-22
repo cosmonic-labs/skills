@@ -1,6 +1,6 @@
 ---
 name: wit-interface-design
-description: "Design or review WIT files, interfaces, worlds, packages, resources, imports, exports, enums, variants, errors, and versions. Model APIs as capability grants that are async, virtualizable, and portable, including wasmCloud host plugin interfaces. Use for questions about how to model a capability in WIT. For building, composing, or running components, use webassembly-component-development."
+description: "Design or review WIT files, interfaces, worlds, packages, resources, imports, exports, enums, variants, errors, and versions. Model APIs as capability grants that are async, virtualizable, and portable, including wasmCloud host plugin interfaces. Use for questions about how to model a capability in WIT. For building, composing, or running components, use webassembly-component-development if it is available."
 license: Apache-2.0
 ---
 
@@ -72,5 +72,5 @@ A good WIT API is strictly decoupled (names a capability, not a vendor), virtual
 
 ## Related skills
 
-- `webassembly-component-development`: building, composing and running components.
+- `webassembly-component-development`, if it is available: building, composing, and running components. Without it, two commands cover what WIT design needs: `wkg wit fetch` downloads the packages your WIT imports into `wit/deps`, and `wasm-tools component wit component.wasm` prints the imports and exports a built component really has, so you can check them against the world you designed.
 - `rust-development`: writing the Rust that implements or calls the interface.
