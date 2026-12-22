@@ -26,7 +26,7 @@ WASI 0.3 is the current target. It adds native async to the component model:
 - **One interface family** for HTTP, sockets, filesystem, clocks, random and CLI, redesigned around async
 - **Worlds:** `wasi:cli/command` (exports `run`) and `wasi:http/service` (exports `handler`) are the standard entry points
 - **UTF-8** string encoding throughout
-- **No threads yet.** Cooperative threading is still in development
+- **Threads are new.** WASI 0.3.3 adds cooperative threading, but toolchain and runtime support is still arriving, so design single-threaded
 
 ## Targets
 

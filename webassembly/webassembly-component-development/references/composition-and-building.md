@@ -32,20 +32,23 @@ Anti-patterns:
 
 ## Building Components
 
+If the project already configures a target (`.cargo/config.toml`, `.wash/config.yaml`, or a template), build with that.
+
 If the project has a `.wash/config.yaml`, use `wash` to build and develop:
 
 ```bash
-wash build              # Build a valid WebAssembly component
-wash dev                # Development with hot-reload
-wash build --skip-fetch
+wash build              # Run the project's build command
+wash build --skip-fetch # The same, without fetching WIT dependencies first
+wash dev                # Build once and serve on http://localhost:8000
 ```
 
-`wash build` automatically:
-- Compiles to the correct `wasm32-wasip3` target
-- Handles WIT dependency fetching and binding generation
-- Respects `.wash/config.yaml` build configuration
+`wash build`:
+- Fetches WIT dependencies, unless you pass `--skip-fetch`
+- Runs `build.command` from `.wash/config.yaml`. It doesn't choose a target: the target comes from that command or from the project's `.cargo/config.toml`
 
-For non-wash projects, target wasip3 (or wasip2 as a fallback):
+`wash dev` builds once and serves. It doesn't watch files or reload, so stop it and run it again after a change.
+
+For projects without `wash`, target wasip3 (or wasip2 as a fallback):
 
 ```bash
 cargo build --target wasm32-wasip3 --release

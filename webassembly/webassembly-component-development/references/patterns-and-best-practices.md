@@ -11,13 +11,13 @@
 
 ## Documentation References
 
-- **wasmCloud docs:** Always use https://wasmcloud.com/docs/ — do NOT use v1 docs (`/docs/v1/`), which are outdated
+- **wasmCloud docs:** Always use https://wasmcloud.com/docs/. Don't use the outdated v1 docs (`/docs/v1/`)
 - **wstd docs:** https://docs.rs/wstd/latest/wstd/
 - **Component Model:** https://component-model.bytecodealliance.org/
 
 ## Development
 
-1. **Target `wasm32-wasip3`.** Use `wash build` when the project has `.wash/config.yaml`; otherwise `cargo build --target wasm32-wasip3 --release`
+1. **Target `wasm32-wasip3`,** unless the project already configures a target. Use `wash build` when the project has `.wash/config.yaml`; otherwise `cargo build --target wasm32-wasip3 --release`
 2. **Avoid Threading:** Design for single-threaded, cooperative execution
 3. **Use UTF-8:** Don't rely on platform-specific encodings
 4. **Minimal Dependencies:** Fewer dependencies = fewer WASI compatibility issues
@@ -34,7 +34,7 @@
 ## Runtime Compatibility
 
 1. **Check Runtime Support:** Verify the runtime supports WASI 0.3 and the exact interface versions you import
-2. **Keep Tools Updated:** Regularly update `wash`, `wasmtime`, and Rust
+2. **Keep Tools Updated:** If you manage your own toolchain, update `wash`, `wasmtime`, and Rust regularly. If a platform or template manages it for you, use the versions it pins
 3. **Pin Versions in Production:** Use exact versions for reproducibility
 4. **Maintain Compatibility Matrix:** Document supported runtimes
 

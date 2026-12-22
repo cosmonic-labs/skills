@@ -17,7 +17,7 @@ Every interface is virtualizable, so a mock is just another component that expor
 ```bash
 wasmtime run component.wasm            # wasi:cli/command components
 wasmtime serve component.wasm          # wasi:http/service components
-wash dev                               # wasmCloud: build, run and hot-reload
+wash dev                               # wasmCloud: build once and serve on :8000
 ```
 
 Test in the runtime you deploy to as early as possible. Behavior differs by runtime and by WASI version.

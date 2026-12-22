@@ -7,9 +7,9 @@
 - Runtimes: wasmtime, jco, wasmCloud
 - Version alignment
 
-## 1. No Threading Support
+## 1. Threading
 
-**Problem:** `std::thread::spawn` is unsupported on `wasm32-wasip3`. Cooperative threading is in development in the component model and Rust, but not usable by default.
+**Problem:** WASI 0.3.3 adds cooperative threading, but toolchain and runtime support is new. Where either one lacks it, `std::thread::spawn` fails on `wasm32-wasip3`.
 
 **Symptoms:**
 - `failed to spawn thread: Os { code: 58, kind: Unsupported, message: "Not supported" }`
@@ -28,8 +28,10 @@
 - Conversion to `str` should almost never fail
 
 ```rust
-// Good
-let path_str = path.to_str().expect("WASI guarantees UTF-8");
+// Good: handle the failure instead of panicking
+let path_str = path
+    .to_str()
+    .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::InvalidData, "path is not UTF-8"))?;
 
 // Bad: platform-specific encoding
 let bytes = path.as_os_str().as_encoded_bytes();
@@ -77,14 +79,13 @@ wasmtime run component.wasm 2>&1 | grep "unknown import"
 
 ### wasmtime
 
-- WASI 0.3 is enabled with `-S p3`; the component model async features are gated by `-W component-model-async`. Both flags appear in `wasmtime serve -S help` / `-W help` on wasmtime 49.0.2 (the `-S p3` and `-W component-model-async` entries; `wasmtime serve --help` also lists separate WASIp3 concurrency defaults). Newer releases may enable them by default, so check `wasmtime serve -S help`. The `serve` examples below were not run end to end.
+- Wasmtime 46 and later enable WASI 0.3 and the component model async features by default, so no flags are needed. Only Wasmtime 37 through 45 need `-S p3 -W component-model-async`.
+- `-S inherit-network` and `-S allow-ip-name-lookup` affect only raw `wasi:sockets` (TCP, UDP, and DNS lookups). HTTP, including outbound requests through `wasi:http/client`, doesn't need them.
 
 ```bash
-wasmtime run component.wasm                              # wasi:cli/command components
-wasmtime serve component.wasm                            # wasi:http/service components
-wasmtime serve -S p3 component.wasm                      # enable WASIp3 APIs
-wasmtime serve -S cli,inherit-network component.wasm     # give the guest host network access
-wasmtime serve -S cli,allow-ip-name-lookup component.wasm
+wasmtime run component.wasm      # wasi:cli/command components
+wasmtime serve component.wasm    # wasi:http/service components
+wasmtime run -S inherit-network,allow-ip-name-lookup component.wasm   # raw sockets and DNS only
 ```
 
 ### Jco
@@ -98,8 +99,8 @@ Runs and transpiles components for Node.js and browsers. Its starter templates d
 - `wasmcloud:wash` is not published; build plugins with `wash build --skip-fetch`.
 
 ```bash
-wash dev      # development loop with hot reload
-wash build    # build a component
+wash build    # run the project's build command
+wash dev      # build once and serve on :8000 (no file watching; rerun after a change)
 ```
 
 ## Version Alignment
