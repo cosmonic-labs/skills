@@ -97,12 +97,11 @@ skill tools only and keeps reports local in `.eval-results/`. These cases test
 routing, not successful deployment or workload quality. The released Desktop
 output scenarios still need a host and its integration test environment.
 
-GitHub Actions runs lint and strict validation on every PR. It runs trigger evals
-on same-repository PRs, main pushes, and manual runs. Set the `ANTHROPIC_API_KEY`
-repository secret before enabling the eval job as a required check; a missing
-secret fails with an explicit message. Fork PRs run the checks without secrets;
-a maintainer runs evals on a reviewed branch using `workflow_dispatch`. The
-workflow does not use `pull_request_target`.
+GitHub Actions runs lint and strict validation on every PR. It doesn't run the
+trigger evals: they make model calls, and this repository holds no model API keys
+or other credentials. A maintainer runs the eval suite locally, with their own
+Claude sign-in, before a release and on PRs that change a skill's description or
+triggers, and notes the result in the PR.
 
 ## Versions and releases
 
