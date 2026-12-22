@@ -4,7 +4,7 @@
 
 Target WASI p3 (0.3.x) component-model async.
 
-- Declare operations `async func` by default. Any call that may do I/O, wait on its implementer, cross a component boundary, or reach a remote backend must be async. Since any implementation may be another component (see "Every API must be virtualizable" below), that is every call except the time-sensitive ones below (`resolve-addresses`, `handle`, `send`, `secrets.get`, `reveal`, `wait-for`).
+- Declare operations `async func` by default. Any call that may do I/O, wait on its implementer, cross a component boundary, or reach a remote backend must be async. Since any implementation may be another component (see "Every API must be virtualizable" below), that is every call except time-sensitive ones such as `system-clock.now`.
 - Use `stream<T>` and `future<result<_, error-code>>` for bulk/incremental data and completion.
 - Don't add `*-async` or `poll`/`pollable` variants; p3 replaces them.
 - Don't invent callbacks, polling resources, or `wasi:io` pollable patterns (p2 style).
@@ -35,6 +35,5 @@ Resources can have async methods; this is not hypothetical.
 
 - **WASI 0.3.1 does it.** In `wasi:filesystem`, `descriptor` methods are `async func`, including cheap-looking ones: `get-type`, `get-flags`, `stat`, `open-at`, `set-size`, `sync`. In `wasi:sockets`, `tcp-socket.connect` and `udp-socket.send`/`receive` are async. Syntax: `stat: async func() -> ...` inside the `resource` block.
 - **Runtime:** a resource method is an ordinary function whose first parameter is the handle (`[method]descriptor.stat`), so async lowering and lifting apply as for any function. Wasmtime implements the Component Model async ABI in `crates/wasmtime/src/runtime/component/concurrent.rs`: an event loop per `Store`, `call_concurrent` / `run_concurrent` for calls into a guest, `func_wrap_concurrent` with an `Accessor` for host functions, and reader/producer types for `future<T>` and `stream<T>`.
-- **Rule:** don't split resources into "async because host-backed" and "sync because in-memory". Per the virtualization rule, any resource may be implemented by another guest, so **all methods on a resource are `async func`** (including getters and setters), except the time-sensitive cases in 1c.
+- **Rule:** don't split resources into "async because host-backed" and "sync because in-memory". Per the virtualization rule, any resource may be implemented by another guest, so **all methods on a resource are `async func`** (including getters and setters), except the time-sensitive cases described in "Async by default".
 - `wasi:http` keeps `fields`, `request` and `response` methods sync. That is a property of WASI's current design, not a pattern to copy in new APIs.
-- **Open question:** `request` has about 15 methods. Is that fine because granularity applies to interfaces (`client` vs `handler`) and not to resources?
