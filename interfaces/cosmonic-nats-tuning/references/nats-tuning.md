@@ -461,9 +461,117 @@ after a run.
 
 ---
 
+## 7. What was measured
+
+The prescriptions in §2 come from a 186-cell campaign on a `kind` cluster on
+podman: a 512 Mi host, NATS 2.12.8 with JetStream, `wasmcloud:nats@0.1.0`, both
+language tracks. The failure shapes are below, because knowing *how* a pattern
+fails is what tells you which knob to reach for. Read them with the caveats in
+§6 "Measurement traps": verdicts are reliable, counts on a shedding cell are
+not.
+
+**Guest baselines.** Resident memory before any load was about 98 Mi for Rust
+and about 315 Mi for Go on the same host, so the guest baseline in the §3
+sizing rules is not a driver constant. Measure your own component. A
+garbage-collected guest's residency is also elastic, so a peak observed under
+one budget cannot be used to size that budget.
+
+### Core subscriber
+
+| load | Rust | Go |
+|---|---|---|
+| 1,000 msgs, 0 B, stock | CLEAN 1000/1000 | CLEAN 1000/1000 |
+| 10,000 msgs, 0 B, stock | **CLEAN 10000/10000** | **LOSS 3,960/10,000** |
+| 10,000 msgs, `capacity=65536` | CLEAN | **CLEAN 10000/10000** |
+| 16 KiB x 10,000 | CLEAN, 110 Mi peak | CRASH, OOMKilled |
+
+The single most important cell in the campaign: at stock
+`subscription-capacity` (1024), a guest draining about 566 msg/s against about
+2,000 msg/s of arrivals **shed 60%**. Raising capacity above the burst width
+fixed it at every admission setting tested, and sweeping `max-in-flight` from
+1 to 8192 moved delivery by noise. The buffer in front of the semaphore is what
+overflows, not the semaphore.
+
+### Request / reply
+
+| load | result |
+|---|---|
+| 5,000 requests, 1 replica | CLEAN 5000/5000 |
+| 5,000 requests, 2 replicas (queue group) | CLEAN 5000/5000 |
+| 5,000 requests, 3 replicas (queue group) | CLEAN 5000/5000 |
+
+Delivery stayed at exactly the request count as replicas scaled rather than
+multiplying. The only pattern CLEAN at every replica count tested, in both
+languages.
+
+### Fan-out
+
+| shape | Rust | Go |
+|---|---|---|
+| 200 in x 25 = 5,000 out, stock | LOSS 2,180 (56% lost) | LOSS 1,257 (75% lost) |
+| 1,000 in x 25 = 25,000 out, stock | **LOSS 6,972 (72% lost)** | **LOSS 2,073 (92% lost)** |
+| 2,000 in x 25 = 50,000 out, `capacity=65536` | **CLEAN 50,000/50,000** | LOSS 46,425 (7% lost, upstream) |
+
+Read the last row carefully. Raising the *receiver's* capacity fixed Rust
+completely and took Go from 6% delivery to 93%. The remaining 7% was the
+amplifier's **own input subscription** shedding, which no receiver-side knob
+touches, so capacity has to be sized at every hop a burst traverses.
+
+### JetStream consumer, push
+
+| load | core push | **JetStream push** |
+|---|---|---|
+| 50,000 msgs, stock knobs | LOSS 15,785 (68% lost) | **CLEAN 50,000/50,000** |
+| 50,000 msgs, `mif=8192` | LOSS 15,551 | **CLEAN 50,000/50,000** |
+| 2,000 msgs @ 36 KiB | (not run) | **CLEAN 2,000/2,000** |
+
+All 12 JetStream cells in the hostile layer were CLEAN. The reason is
+structural: JetStream paces delivery by *settlement*, so a slow consumer is
+throttled rather than overrun. That backpressure is what core push lacks.
+
+### JetStream worker, pull
+
+| load | result |
+|---|---|
+| 1 MB messages, `fetch(100)` | CLEAN 100/100 |
+| **5 MB messages, `fetch(100)`** | **CRASH, host OOMKilled, 0/50, both languages** |
+| 25 MB messages, `fetch(100)` | CRASH (known) |
+
+`fetch(100)` on 5 MB messages asks the host to materialize **500 MB** in one
+call. It killed the host, and every co-tenant workload's connection with it,
+identically in Rust and Go, which is what proves it is driver-side rather than
+a guest fault. Use `fetch-with-limits` with a byte bound (§2.4).
+
+### KV store
+
+| operation | result |
+|---|---|
+| put / get / update (CAS) / delete | CLEAN, about 333 op/s serial |
+| 20-op batch with watch | `ok=20 err=0 watch_receipts=20` |
+| `history()` on a key with no history | **hangs the guest call indefinitely** |
+
+Operations are serial per handler invocation, so throughput is bounded by
+round-trip latency rather than by admission. The `history()` hang pins the
+instance and its admission permit, so treat that call as unsafe until it is
+fixed.
+
+### KV watcher
+
+| load | result |
+|---|---|
+| 20 KV writes | 20 watch events delivered (100%) |
+| across every KV cell in the campaign | no drops observed |
+
+The one thing that never lost an event in either language. Peak host memory
+stayed flat, so the watch itself costs effectively nothing.
+
+---
+
 ## References
 
-- Per-template envelopes: each template's `docs/tuning.md`
+- Per-pattern measured envelopes: §7 above. The same tables, alongside the
+  templates themselves, are published at
+  https://github.com/cosmonic-labs/awesome-cosmonic/tree/main/components/nats
 - [NATS server configuration](https://docs.nats.io/reference/config) - `max_payload`, connection limits
 - [Sizing & resources](https://docs.nats.io/learn/deployment/sizing-and-resources) - `max_pending` ≥ 10× peak message size
 - [Slow consumers](https://docs.nats.io/learn/resilient-clients/slow-consumers) - client buffer tuning

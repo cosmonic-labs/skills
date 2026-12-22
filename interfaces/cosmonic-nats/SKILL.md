@@ -100,7 +100,7 @@ Every scaffold has the same shape:
 deploy/workload.yaml     the same binding as a durable Workload manifest (image: built-in registry)
 src/lib.rs | export_*/handler.go   START HERE — the handle_* function is the only thing to change
 skills/<pattern>/SKILL.md          the pattern's own dial-in questions and pitfalls (read it first)
-docs/tuning.md           the pattern's measured envelope; docs/nats-tuning.md the cross-pattern guide
+docs/nats-tuning.md      the cross-pattern tuning guide; §7 is the measured envelope per pattern
 scripts/e2e.sh           drives one message with the local `nats` CLI and asserts the effect
 wit/world.wit + wit/deps/wasmcloud-nats-0.1.0/package.wit
 ```

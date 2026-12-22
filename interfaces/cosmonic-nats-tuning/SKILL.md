@@ -160,7 +160,7 @@ out of the stream.
 - `references/nats-tuning.md` — the complete guide: every knob and derivation, per-use-
   case recommendations at 16 KiB / 1 / 2 / 5 MB, the server profile, instance reuse and
   the state contract, and the full error catalogue with conditions and fixes.
-- Each scaffold's `docs/tuning.md` — that pattern's measured envelope.
+- §7 of that guide — the measured envelope for each of the seven patterns.
 - NATS upstream: [server configuration](https://docs.nats.io/reference/config),
   [sizing & resources](https://docs.nats.io/learn/deployment/sizing-and-resources),
   [slow consumers](https://docs.nats.io/learn/resilient-clients/slow-consumers),

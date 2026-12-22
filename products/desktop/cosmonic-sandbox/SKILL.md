@@ -65,6 +65,10 @@ p2 — see `references/templates.md`.
 - **Never overwrite someone else's workload.** `cosmonic_workload_apply` is idempotent by
   `namespace/name` and the ingress `host` is global; check `cosmonic_workload_list` before
   applying a name you did not create this session.
+- **Leave agent sessions alone.** A workload labelled `desktop.cosmonic.com/agent-session` (named
+  `agent-session-<id>`) is a conversation on Desktop's Agents page. Do not stop, restart, re-apply or
+  delete one unless the user asks for that session specifically: deleting it deletes the
+  conversation for good, and Desktop manages its spec.
 
 ## Trust & safety
 

@@ -12,8 +12,8 @@ Common layout of every scaffold: `.wash/config.yaml` (build + the binding under
 `workload.hostInterfaces`), `deploy/workload.yaml` (the same binding as a durable
 manifest), the handler (`src/lib.rs` / `export_*/handler.go` — START HERE),
 `skills/<pattern>/SKILL.md` (dial-in questions, guardrails, pitfalls — read it before
-writing code), `docs/tuning.md` (this pattern's envelope), `docs/nats-tuning.md` (the
-cross-pattern guide), `scripts/e2e.sh` (drive one message with the local `nats` CLI,
+writing code), `docs/nats-tuning.md` (the
+cross-pattern tuning guide; §7 is the measured envelope per pattern), `scripts/e2e.sh` (drive one message with the local `nats` CLI,
 assert the effect), `wit/world.wit` + vendored `wit/deps/wasmcloud-nats-0.1.0/package.wit`.
 
 Local NATS every pattern assumes: `nats-server -js` at `nats://127.0.0.1:4222`
