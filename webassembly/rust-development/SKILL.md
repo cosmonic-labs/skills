@@ -16,18 +16,20 @@ Activate this skill when:
 - Designing Rust APIs, libraries, or applications
 - Refactoring Rust codebases
 
-## Required Gates (Before Submitting Code)
+## Required Gates (Before Committing)
 
-All code must pass these checks:
+Run these before every commit, in the form the project defines them. The project's CI is the authority: run what it runs, with the same flags, toolchain, and targets. Where the project's `rust-toolchain.toml`, `rustfmt.toml`, lint table, or CI workflow differs from this list, follow the project.
 
 ```bash
-cargo +nightly fmt              # format
+cargo fmt                       # format (cargo +nightly fmt when rustfmt.toml uses unstable options)
 cargo clippy -- -D warnings     # lint with no warnings (for a component, add --target wasm32-wasip3)
 cargo test                      # tests pass
 cargo doc --no-deps             # docs build
 ```
 
-Code that fails clippy or is not properly formatted should not be committed. See [project-and-tooling.md](references/project-and-tooling.md) for lint settings and `rustfmt.toml` config.
+**Stable or nightly rustfmt:** stable `cargo fmt` is right unless the project's `rustfmt.toml` uses unstable options (`unstable_features = true`, `imports_granularity`, `group_imports`, `wrap_comments`). Stable rustfmt ignores those, so such a project formats with `cargo +nightly fmt`, and its CI does too. Check the project's CI format step rather than assuming either.
+
+Code that fails formatting, clippy, or tests should not be committed. See [project-and-tooling.md](references/project-and-tooling.md) for lint settings, `rustfmt.toml` config, and choosing a rustfmt.
 
 ## Reference Files
 
@@ -54,8 +56,8 @@ These guidelines are based on:
 ## Code Review Checklist
 
 ### Required
-- [ ] Code passes `cargo clippy -- -D warnings` (for a component, `cargo clippy --target wasm32-wasip3 -- -D warnings`)
-- [ ] Code is formatted with `cargo +nightly fmt`
+- [ ] Code passes `cargo clippy -- -D warnings` (for a component, `cargo clippy --target wasm32-wasip3 -- -D warnings`), and every check the project's CI runs
+- [ ] Code is formatted with the project's rustfmt (`cargo fmt`, or `cargo +nightly fmt` when `rustfmt.toml` uses unstable options)
 - [ ] Tests pass with `cargo test`
 
 ### Naming ([naming.md](references/naming.md))
