@@ -8,7 +8,7 @@
 - Test Organization
 - Test Naming
 - Property-Based Testing
-- Required Clippy Lints
+- Clippy Lints
 - Rustfmt Configuration
 - Pre-Commit Checks
 
@@ -18,8 +18,8 @@
 [package]
 name = "my-crate"
 version = "0.1.0"
-edition = "2021"
-rust-version = "1.70"  # MSRV
+edition = "2024"
+rust-version = "1.94"  # MSRV
 authors = ["Author Name <email@example.com>"]
 description = "Brief description of the crate"
 documentation = "https://docs.rs/my-crate"
@@ -59,7 +59,7 @@ src/
 [features]
 default = []
 serde = ["dep:serde"]
-async = ["dep:tokio"]
+json = ["dep:serde_json"]
 ```
 
 ## Test Organization
@@ -106,9 +106,9 @@ proptest! {
 }
 ```
 
-## Required Clippy Lints
+## Clippy Lints
 
-Enable these in `lib.rs` or `main.rs`:
+If the project already sets lints (a `[lints]` table in `Cargo.toml` or `[workspace.lints]`, or `#![warn(...)]` attributes in `lib.rs` or `main.rs`), follow it and don't add your own. For a new crate, the set below is a reasonable starting point. Treat `clippy::pedantic`, `clippy::nursery`, and `missing_docs` as advisory: `pedantic` is noisy, `nursery` holds unfinished lints, and `missing_docs` suits a published library more than a binary or component. Adopt them only if the project agrees, and allow individual lints that don't fit.
 
 ```rust
 #![warn(
@@ -129,7 +129,7 @@ Enable these in `lib.rs` or `main.rs`:
 Create `rustfmt.toml`:
 
 ```toml
-edition = "2021"
+edition = "2024"
 max_width = 100
 use_small_heuristics = "Default"
 ```
@@ -142,8 +142,10 @@ All code must pass these checks before being submitted:
 # Format code (required)
 cargo +nightly fmt
 
-# Check for lint errors (required - must pass with no warnings)
+# Check for lint errors (required: must pass with no warnings)
 cargo clippy -- -D warnings
+# For a component, lint for its target
+cargo clippy --target wasm32-wasip3 -- -D warnings
 
 # Run tests
 cargo test
