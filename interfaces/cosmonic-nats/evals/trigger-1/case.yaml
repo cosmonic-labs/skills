@@ -1,6 +1,6 @@
 schema_version: '1.1'
 name: cosmonic-nats-trigger-1
-description: Trigger case drawn from the skill playbook.
+description: Checks that a typical cosmonic-nats task loads the cosmonic-nats skill.
 runs: 1
 tags:
 - trigger

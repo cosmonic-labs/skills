@@ -1,6 +1,6 @@
 schema_version: '1.1'
 name: rust-skills-trigger-2
-description: Trigger case drawn from the skill playbook.
+description: Checks that a typical rust-development task loads the rust-development skill.
 runs: 1
 tags:
 - trigger

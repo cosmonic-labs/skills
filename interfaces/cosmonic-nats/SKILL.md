@@ -32,7 +32,7 @@ write the handler (§3) → declare the binding (§4) → run it (§5). Reach fo
   and core subscriptions; `stream-allow` covers JetStream reads; `bucket-allow` covers
   KV. Publishing to a subject does not grant reading the stream that captures it. Ship
   the minimum; widen only what the handler provably needs.
-- **Streams, consumers and buckets are provisioned out-of-band** (`nats stream add`,
+- **Streams, consumers, and buckets are provisioned out-of-band** (`nats stream add`,
   `nats kv add`). The driver deliberately has no create/update/delete — a workload that
   cannot open a stream is missing provisioning or a grant, not code.
 - **Async-only WASI p3.** Every function in the package is an `async func`. Rust needs
@@ -224,7 +224,7 @@ explicitly: a dependency's `componentize-go.toml` can merge a world that mandate
 ## When to open the other skill
 
 `cosmonic-nats-tuning` — before changing `subscription-capacity`, `max-in-flight`,
-`max-ack-pending`, `request-timeout-ms` or `poolSize`; for any payload ≥ 1 MB (size
+`max-ack-pending`, `request-timeout-ms`, or `poolSize`; for any payload ≥ 1 MB (size
 the NATS server first); and for any of these symptoms: shedding / `backlog full` /
 `host memory budget`, `DUPLICATES`, delivery that stops with no error, `nats: IO error`
 storms, `kv put … didn't receive ack in time`, `already-settled`, `ack-owned-by-host`,
@@ -246,4 +246,5 @@ timer trap). It carries the measured numbers and the full error catalogue.
   `references/nats-server.md` — the deep NATS references (stream/consumer config
   fields, NKey/JWT/TLS/auth callout, server config/clustering/leaf nodes/embedding).
 
-Related skills: **cosmonic-sandbox** (the loop), **cosmonic-nats-tuning** (sizing).
+Related skills: **cosmonic-sandbox** (Desktop's scaffold, build, and deploy loop), **cosmonic-nats-tuning**
+(sizing and the error catalogue).

@@ -4,7 +4,7 @@ Fourteen templates (seven use cases × Rust and Go) ship in Cosmonic Desktop as
 the `rust-nats-<pattern>` / `go-nats-<pattern>` starters (see `cosmonic-sandbox`
 for Desktop scaffolding, or use the templates in `cosmonic-labs/awesome-cosmonic` on other
 hosts). Every one is extracted from a component that ran in a measured test matrix
-(186 cells at 16 KiB on a 512 MiB host with NATS 2.12, then sizing runs at 1, 2, and
+(186 configurations at 16 KiB on a 512 MiB host with NATS 2.12, then sizing runs at 1, 2, and
 5 MB, in both languages), so the guidance is measurement, not opinion. All seven pass at every size tested once configured; the configuration is
 the `cosmonic-nats-tuning` skill.
 
@@ -40,7 +40,7 @@ World: imports `types`, `jetstream`; exports `core-handler`. Shipped config:
 ```yaml
 subject-allow: bench.core,done.core-sink.>
 core-subscriptions: bench.core
-max-in-flight: "8"          # the memory guard on this path (see tuning §2.1)
+max-in-flight: "8"          # the memory guard on this path (see §2.1 of the cosmonic-nats-tuning reference)
 ```
 
 Dial it in: what is the largest *burst*, not the average rate? `subscription-capacity`
@@ -59,7 +59,7 @@ host **lost 68 %**, which is the point of the JetStream consumer.
 
 The host delivers the request; the handler publishes the answer to `msg.reply-to`
 (core `publish`). Per-request instantiation means it costs nothing idle. The most
-robust pattern measured: clean at every size up to 5 MB, at 1, 2 and 3 replicas
+robust pattern measured: clean at every size up to 5 MB, at 1, 2, and 3 replicas
 (queue-group round-robin, no duplication).
 
 **Not this if** the work outlasts the caller's timeout, or nobody awaits the reply.
@@ -113,7 +113,7 @@ it, or it redelivers forever. Policy field: `new` (default) | `all` | `last` |
 `last-per-subject`; an empty slot keeps the default (`STREAM:filter::group`). Local
 NATS: `nats stream add LOAD --subjects 'load.>' --defaults` + `RECEIPTS`. At ≥1 MB:
 give the NATS server memory first (4 Gi), set the stream's `max_msg_size` near the real
-size (the ack window derives from it), `subscription-capacity` 64/32/16 at 1/2/5 MB,
+size (the driver derives max-ack-pending from it), `subscription-capacity` 64/32/16 at 1/2/5 MB,
 `request-timeout-ms: "10000"`. Changing a config value rebinds the workload and the
 previous consumer can keep delivering for up to 120 s — expect duplicates around a
 config change.
@@ -175,7 +175,7 @@ core-subscriptions: kv.run
 
 Dial it in: `keys(filter)` takes a subject-pattern filter (`>` = every key) and is
 capped host-side at 1000 per page — `truncated` distinguishes a partial page from a
-complete one; narrow the filter to walk a big bucket. `get` on an absent, deleted or
+complete one; narrow the filter to walk a big bucket. `get` on an absent, deleted, or
 purged key returns `key-not-found`, never a hang. Set `request-timeout-ms: "10000"`
 for values ≥1 MB (the one failure mode above 1 MB is a publish-ack timeout, not
 memory); at 5 MB plan for ~1 put/s. Local NATS: `nats kv add appkv` + `RECEIPTS`.
@@ -229,7 +229,7 @@ max-in-flight: "8"
 ```
 
 Dial it in: size capacity to the burst — the in-host republish outruns any consumer's
-buffer at stock settings. For a 25,000-delivery burst, `max-in-flight: "8192"` +
+buffer at stock settings. For a 50,000-delivery burst, `max-in-flight: "8192"` +
 `subscription-capacity: "65536"` measured clean at 50,000/50,000 on a host sized for it;
 on a small host bound `max-in-flight` (8 measured clean at 512 Mi) and let
 `subscription-capacity` absorb the burst. **On Cosmonic Desktop keep `max-in-flight`

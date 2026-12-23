@@ -14,7 +14,7 @@ the package.
   the daemon process, to whatever `servers` the binding resolves to. On Desktop that is
   the address in Settings → Built-in plugins → NATS (`nats.yaml`, default
   `nats://127.0.0.1:4222`), never something a manifest names.
-- **Grants are deny-by-default and separate.** Every subject, stream and bucket is
+- **Grants are deny-by-default and separate.** Every subject, stream, and bucket is
   checked against the workload's grant before anything reaches the server; a name
   outside it returns `denied` and never leaves the host. `subject-allow` covers
   publish/request/core subscriptions, `stream-allow` covers JetStream stream reads,
@@ -23,10 +23,10 @@ the package.
 - **Reserved space** is denied regardless of grant: `$JS.`, `$SYS.`, `$KV.`, `$OBJ.`,
   the plugin's own delivery plane, and the lattice's control subjects
   (`runtime.host.*`, `runtime.operator.*`).
-- **Lifecycle is out-of-band.** No stream/consumer/bucket create, update or delete —
+- **Lifecycle is out-of-band.** No stream/consumer/bucket create, update, or delete —
   provision with the `nats` CLI or deployment tooling. Introspection is served
   (`get-stream-info`, `get-consumer-info`, `list-stream-subjects`, `status`).
-- **Everything is `async func`**, so a component may keep many publishes, requests and
+- **Everything is `async func`**, so a component may keep many publishes, requests, and
   fetches in flight and a handler may await imports while the host keeps delivering.
 
 ## Interfaces
@@ -52,7 +52,7 @@ record header-entry { name: string, value: string }   // printable ASCII names w
 | `jetstream(string)` | JetStream error detail | read it; usually provisioning or limits |
 | `not-found(string)` | stream/bucket/consumer doesn't exist | provision it (`nats stream add`, `nats kv add`, `nats consumer add`) |
 | `unsupported-by-server(string)` | server too old; names the minimum | upgrade the server (`list-stream-subjects` needs 2.7.2+) |
-| `key-not-found` | absent, deleted or purged key | typed status, not a failure |
+| `key-not-found` | absent, deleted, or purged key | typed status, not a failure |
 | `revision-mismatch(u64)` | CAS conflict; carries the *current* revision | retry with the carried revision, no re-read |
 | `no-messages` | pull fetch returned empty within the timeout | the consumer had nothing; loop or stop |
 | `limit-exceeded(string)` | fetch refused before delivery: over the consumer's provisioned limits (size against `info`) OR earlier fetched handles hold the binding's memory budget (drop them) | retrying unchanged fails the same way |
@@ -165,7 +165,7 @@ Settings → Built-in plugins → NATS, or the Desktop daemon's `GET`/`PUT /v1/n
 
 ```yaml
 servers: nats://127.0.0.1:4222   # where a binding that names no servers dials
-workload_config: allow           # allow (default, dev host) | warn | deny (Control's posture)
+workload_config: allow           # allow (default, dev host) | warn | deny (Cosmonic Control's default)
 # config: {}                     # base layer: grants under deny, host-wide creds/tls paths
 # secret_from: []                # secret refs (token/password/nkey-seed/jwt) merged at boot
 # bindings: {}                   # named bindings: (implements <name>) in a manifest
@@ -232,7 +232,7 @@ instance traps with `async-lifted export failed to produce a result`. Await
 ```bash
 nats-server -js -m 8222                                       # JetStream + monitoring
 nats stream add LOAD --subjects 'load.>' --defaults           # a stream the manifest names
-nats stream edit LOAD --max-msg-size=8388608 --force          # ≥1 MB payloads: ack window derives from it
+nats stream edit LOAD --max-msg-size=8388608 --force          # ≥1 MB payloads: the driver derives max-ack-pending from it
 nats consumer add LOAD workers --pull --deliver all --ack explicit --filter 'load.pull.>'   # for open-pull-consumer
 nats kv add appkv                                             # a bucket the manifest names
 nats stream add RECEIPTS --subjects 'done.>' --defaults       # what the scaffolds' e2e asserts on

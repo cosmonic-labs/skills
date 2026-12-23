@@ -65,7 +65,7 @@ Connection keys are the host's — never in a manifest.
 | jetstream-worker | clean once batch is sized | **`fetch(batch)` materializes `batch × message size`** — batch 4 at 1–2 MB, 1–5 at 5 MB (default 100 at 1 MB = 100 MB per fetch); drop handles to release memory | the safest pattern at large payloads; `limit-exceeded` = over `info` limits OR earlier handles hold the budget |
 | kv-store | clean | `request-timeout-ms: "10000"` for values ≥1 MB (the failure is a publish-ack timeout, not memory); `keys(filter)` ≤1000/page, narrow the filter | ~1 put/s at 5 MB; retry the occasional ack timeout |
 | kv-watcher | **100 % delivery every cell, no tuning** | nothing; `kv-watches: bucket:filter` | carry `request-timeout-ms: "10000"` only if the handler writes back at ≥1 MB |
-| fan-out | needs sizing even at 16 KiB | capacity to the burst (`max-in-flight: "8192"` + `subscription-capacity: "65536"` clean at 50,000/50,000 on a host sized for it; on a small host bound `max-in-flight` to 8 and let capacity absorb); **on Desktop keep `max-in-flight` ≤ 1000** (engine pool; above it deliveries fail rather than queue) | host memory from the fan-out factor: ×25 peaks **860 Mi at 1 MB, 1,360 Mi at 2 MB, 2,676 Mi at 5 MB** — 2 Gi at 1–2 MB, 4 Gi at 5 MB |
+| fan-out | needs sizing even at 16 KiB | capacity to the burst (`max-in-flight: "8192"` + `subscription-capacity: "65536"` clean at 50,000/50,000 on a host sized for it; on a small host bound `max-in-flight` to 8 and let capacity absorb); **on Desktop keep `max-in-flight` ≤ 1000** (Desktop admits at most 1,000 concurrent instances; above that, deliveries fail rather than queue) | host memory from the fan-out factor: ×25 peaks **860 Mi at 1 MB, 1,360 Mi at 2 MB, 2,676 Mi at 5 MB** — 2 Gi at 1–2 MB, 4 Gi at 5 MB |
 
 ## Sizing rules, in one place
 
@@ -135,8 +135,8 @@ remediations: `references/nats-tuning.md` §6.
 | shed `reason="host memory budget"` | the host-wide ceiling (guest memory ÷ 4) | raise host memory, lower per-subscription capacity, split workloads |
 | `derives max-ack-pending 0 … using 16 instead` | per-message estimate is `max_payload` (worst case) | set the stream's `max_msg_size`, or pin `max-ack-pending` |
 | storm of `nats: IO error` / `timed out` / `disconnected`, consumers rebuilding, **no shed lines** | a process is being OOM-killed; the connection is collateral | size the NATS server, reduce in-flight bytes, raise host memory |
-| `DUPLICATES` (more receipts than sent) | guest cannot settle within ack-wait → redelivery (not loss) | raise drain rate (`poolSize`, `max-in-flight`) or lower delivery; raising `max-ack-pending` alone makes it worse |
-| delivery stops, no error, `cons=N→0` | ephemeral push consumer reclaimed after 120 s idle | queue group: `STREAM:filter:new:group` |
+| duplicate deliveries (more received than sent) | guest cannot settle within ack-wait → redelivery (not loss) | raise drain rate (`poolSize`, `max-in-flight`) or lower delivery; raising `max-ack-pending` alone makes it worse |
+| delivery stops, no error, consumer count drops to 0 (`cons=N→0`) | ephemeral push consumer reclaimed after 120 s idle | queue group: `STREAM:filter:new:group` |
 | several random-named consumers in `nats consumer ls` | orphaned ephemerals from prior crashes, each receiving everything | delete them, bounce the workload; a queue group avoids the class |
 | `needs 2.3MiB of linear memory but --default-heap-memory is 1MiB` | Go heap floor | default heap ≥ 4 MiB |
 | deployment refused for a config key | unknown key (fails, with the nearest known key named), a connection key (the host's), or under `deny` a host-owned key / widened grant | fix the key; take grants to the operator / `nats.yaml` |
@@ -147,7 +147,7 @@ remediations: `references/nats-tuning.md` §6.
 | `ack-owned-by-host` | binding runs `ack-mode: auto` | drop the guest settle or switch to `manual`; `in-progress` works either way |
 | pull refused, nothing delivered (`limit-exceeded`) | over the consumer's `info` limits, **or** earlier fetched handles hold the memory budget | size against `info`; drop handles — acking one does not release it |
 | `wasm trap: async-lifted export failed to produce a result` (Go) | a Go runtime timer inside a handler | await `wasi:clocks/monotonic-clock@0.3.0` instead; never `time.Sleep`/`After`/`context.WithTimeout` |
-| generated Go package has **zero functions**, exit 0 | standalone `wit-bindgen-go` dropped every `async func` | use componentize-go; `make verify` catches the empty component |
+| generated Go package has **zero functions**, exit 0 | standalone `wit-bindgen-go` dropped every `async func` | use componentize-go; the starter templates' `make verify` catches the empty component |
 | `failed to find export of interface 'wasi:http/incoming-handler'` (Go) | a dependency's `componentize-go.toml` merged its world | pass `-w` explicitly |
 
 Measurement traps if you instrument your own runs: a peak-memory reading of `0` is a

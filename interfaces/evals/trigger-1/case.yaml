@@ -1,6 +1,6 @@
 schema_version: '1.1'
 name: cosmonic-interfaces-trigger-1
-description: Trigger case drawn from the skill playbook.
+description: Checks that a typical cosmonic-nats-tuning task loads the cosmonic-nats-tuning skill.
 runs: 1
 tags:
 - trigger

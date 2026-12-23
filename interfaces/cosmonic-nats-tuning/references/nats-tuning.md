@@ -1,6 +1,7 @@
 # NATS tuning guide - `wasmcloud:nats@0.1.0`
 
-How to hit each of the seven use cases in this template set, and how to read the
+How to tune each of the seven `wasmcloud:nats` patterns (published as starter templates in
+cosmonic-labs/awesome-cosmonic and in Cosmonic Desktop), and how to read the
 errors you may meet on the way. Every recommendation here was measured: 186 test
 cells at 16 KiB payloads on a 512 MiB host with NATS 2.12 and JetStream, then
 dedicated sizing runs at 1 MB, 2 MB, and 5 MB payloads. **All seven patterns pass at all four sizes once configured**;
@@ -26,10 +27,10 @@ different one. Know which layer a knob belongs to before changing it.
 
 | # | Layer | Where it lives |
 |---|---|---|
-| 1 | **NATS server** - `max_payload`, `max_pending`, `write_deadline`, pod memory | server config, plus pod resources on Kubernetes (see §4; a Helm chart may not expose every key) |
+| 1 | **NATS server**: `max_payload`, `max_pending`, `write_deadline`, server memory | server config, plus pod resources on Kubernetes (see §4; a Helm chart may not expose every key) |
 | 2 | **JetStream stream** - `max_msg_size`, `max_bytes` | the stream itself (`nats stream edit`) |
 | 3 | **Driver binding** - grants, subscriptions, capacity, ack window, timeouts | the workload manifest's `hostInterfaces[].config` |
-| 4 | **Host / component**: pod memory, heap, warm pool | the host's memory settings (Helm values on Kubernetes, host settings on Desktop) + `components[]` in the manifest |
+| 4 | **Host / component**: guest memory budget, heap, warm pool | the host's memory settings (Helm values on Kubernetes, host settings on Desktop) + `components[]` in the manifest |
 
 ### The binding config keys
 
@@ -112,7 +113,7 @@ rate**. It is denominated in messages, so the protection it buys is
   `poolSize: 1` + `max-in-flight: "8"` measured clean at 1,000 msg/s on a
   512 Mi host; raise `max-in-flight` only alongside host memory sized for it
   (§5).
-- At ≥1 MB payloads the byte budget binds first - see §2.7's sizing rule; a
+- At ≥1 MB payloads the byte budget binds first (see §1 and §3); a
   single subscriber at 5 MB holds at most 6 undelivered messages at the
   default.
 - If losing a message matters, this is the wrong pattern; use
@@ -235,9 +236,13 @@ One inbound message becomes N outbound. Two rules, one for count and one for
 bytes:
 
 1. **Size capacity to the burst.** The in-host republish outruns any
-   consumer's buffer at stock settings. For a 25× fan-out of a 1,000-message
-   input (25,000 deliveries), `max-in-flight: "8192"` +
-   `subscription-capacity: "65536"` measured **clean at 50,000/50,000**.
+   consumer's buffer at stock settings. For a 25× fan-out of a 2,000-message
+   input (50,000 deliveries), `max-in-flight: "8192"` +
+   `subscription-capacity: "65536"` measured **clean at 50,000/50,000** in
+   Rust; in Go the amplifier's own input subscription also needs capacity
+   sized to the burst (see §7). On Cosmonic Desktop, keep `max-in-flight` at
+   or below 1000, because Desktop admits at most 1,000 concurrent instances and
+   fails deliveries past that rather than queuing them.
    Each in-flight delivery beyond the warm pool occupies its own instance, so
    a large `max-in-flight` must be paired with host memory sized for it - on
    a small host, bound `max-in-flight` (8 measured clean at 512 Mi) and let
@@ -323,7 +328,7 @@ Two operational cautions:
 
 | Payload | NATS pod memory | `max_payload` | `max_pending` | stream `max_msg_size` |
 |---|---|---|---|---|
-| ≤ 16 KiB | 768 Mi (default) | default (1 MB) | default | unset |
+| ≤ 16 KiB | 768 Mi (the measured chart's default) | default (1 MB) | default | unset |
 | 1-5 MB | **4 Gi** | 8388608 | 83886080 | 8388608 |
 
 ### Helm values baseline for any payload ≥ 1 MB (Kubernetes)
@@ -362,7 +367,7 @@ manifests carry this guidance inline.
 - The floor exists regardless: any Go component needs ~2.3 MiB of linear
   memory per instance (Rust ~1 MiB), so the default heap must be ≥4 MiB.
 - **A warm set does not cap concurrency.** A delivery the pool cannot take is
-  served from a fresh ephemeral store, so `poolSize` alone leaves a burst free
+  served from a fresh ephemeral Wasmtime store, so `poolSize` alone leaves a burst free
   to spawn up to `max-in-flight` instances anyway. Pair `poolSize` with a
   bounded `max-in-flight` on push-delivery patterns: `poolSize: 1` +
   `max-in-flight: "8"` measured clean at 1,000 msg/s on a 512 Mi host.
@@ -380,7 +385,7 @@ about its own state.
   the point (connection pools, parsed configuration, lazily built runtimes
   stay warm) - so a handler must treat retained state as a cache: never as
   isolation, never as persistence, and never a place to leave per-message
-  secrets. The handlers these templates ship are reuse-safe.
+  secrets. The handlers the starter templates ship are reuse-safe.
 - **The declaration is enforced workload-wide.** A store holds every
   component linked into it, so the host pools an instance only when every one
   of those components opted in - a component that declared ephemeral state
@@ -415,7 +420,7 @@ from the pairing of signatures, not from the loudest one.
 | You see | It means | Do |
 |---|---|---|
 | A storm of `NATS client error err=nats: IO error`, `nats: timed out`, `disconnected from NATS`, consumers rebuilding, and **no shed lines** | A process is being OOM-killed and the connection is collateral damage. These name NATS, so they read as a network or server fault; the network is fine. | On Kubernetes, confirm: `kubectl get pod -o jsonpath='{..lastState.terminated.reason}'` → `OOMKilled` (there is no driver log line for the kill). Then: size the NATS pod (§4), reduce in-flight bytes (`max-ack-pending`, `max-in-flight`, capacity), or raise host memory. |
-| `DUPLICATES` - more receipts than messages sent | The guest cannot settle within ack-wait, so JetStream redelivers. Not loss - the opposite. | Raise drain rate (`poolSize`, `max-in-flight`) or lower delivery rate. Raising `max-ack-pending` alone makes it worse. |
+| Duplicate deliveries: more messages received than sent | The guest cannot settle within ack-wait, so JetStream redelivers. Not loss - the opposite. | Raise drain rate (`poolSize`, `max-in-flight`) or lower delivery rate. Raising `max-ack-pending` alone makes it worse. |
 | Delivery stops mid-run, no error; consumer count drops (`cons=N→0`) | An **ephemeral** push consumer idled >120 s and the server reclaimed it. | Use a queue group (durable): `jetstream-subscriptions: STREAM:filter:new:group`. |
 | Loss and memory worsen run over run for no config reason; `nats consumer ls` shows several random-named consumers | Orphaned ephemeral consumers from prior crashes - each receives every message. | Delete them, then bounce the workload (an orphan cannot be told from the live one by name). A queue group avoids the whole class. |
 
@@ -423,8 +428,8 @@ from the pairing of signatures, not from the loudest one.
 
 | You see | It means | Do |
 |---|---|---|
-| `the component needs 2.3MiB of linear memory but --default-heap-memory is 1MiB` | Heap floor: a Go component needs ~2.3-2.4 MiB, Rust ~1 MiB. Appears in the host log and the replica's `Sync` condition, not on the deployment. | Set default heap ≥ 4 MiB for Go. |
-| `unexpected argument '--insecure-registry' found` | The flag was renamed and reshaped (host-wide boolean). | `--allow-insecure-registries`; prefer `--oci-ca-path` where a CA bundle exists. |
+| `the component needs 2.3MiB of linear memory but --default-heap-memory is 1MiB` | Heap floor: a Go component needs ~2.3-2.4 MiB, Rust ~1 MiB. Appears in the host log (and on Kubernetes, in the replica's `Sync` condition), not on the deployment. | Set default heap ≥ 4 MiB for Go. |
+| `unexpected argument '--insecure-registry' found` | Current hosts take a host-wide boolean flag instead. | `--allow-insecure-registries`; prefer `--oci-ca-path` where a CA bundle exists. |
 | A config key the plugin does not read | Fails host startup rather than being silently ignored. | Check the key against the list in §1 - including its spelling. |
 | Deployment refused for a config key the operator owns | The host runs in deny mode (on Cosmonic Control, the hostgroup's `workloadConfig: deny`, which is the default there; on Desktop, `workload_config: deny` in `nats.yaml`): a workload cannot set host-owned keys or widen a grant. | Take it to the operator; the grant lives in the host's plugin config (the hostgroup's plugin entry, or `nats.yaml` on Desktop), not the workload manifest. |
 
@@ -476,8 +481,8 @@ fails is what tells you which knob to reach for. Read them with the caveats in
 not.
 
 **Guest baselines.** Resident memory before any load was about 98 Mi for Rust
-and about 315 Mi for Go on the same host, so the guest baseline in the §3
-sizing rules is not a driver constant. Measure your own component. A
+and about 315 Mi for Go on the same host, so idle memory adds to the §3
+load estimates and is not a driver constant. Measure your own component. A
 garbage-collected guest's residency is also elastic, so a peak observed under
 one budget cannot be used to size that budget.
 
@@ -527,7 +532,7 @@ touches, so capacity has to be sized at every hop a burst traverses.
 | load | core push | **JetStream push** |
 |---|---|---|
 | 50,000 msgs, stock knobs | LOSS 15,785 (68% lost) | **CLEAN 50,000/50,000** |
-| 50,000 msgs, `mif=8192` | LOSS 15,551 | **CLEAN 50,000/50,000** |
+| 50,000 msgs, `max-in-flight=8192` | LOSS 15,551 | **CLEAN 50,000/50,000** |
 | 2,000 msgs @ 36 KiB | (not run) | **CLEAN 2,000/2,000** |
 
 All 12 JetStream cells in the burst stress tests were CLEAN. The reason is

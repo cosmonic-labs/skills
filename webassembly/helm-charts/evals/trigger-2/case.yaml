@@ -1,6 +1,6 @@
 schema_version: '1.1'
 name: helm-skills-trigger-2
-description: Trigger case drawn from the skill playbook.
+description: Checks that a typical helm-charts task loads the helm-charts skill.
 runs: 1
 tags:
 - trigger

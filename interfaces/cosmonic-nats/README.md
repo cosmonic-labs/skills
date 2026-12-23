@@ -29,15 +29,15 @@ cosmonic-nats/
 ## Provenance
 
 - The seven patterns, their manifests, the build facts, and every measured number come
-  from a measured test matrix: 186 cells at 16 KiB payloads on a 512 MiB host running
+  from a measured test matrix: 186 measured configurations at 16 KiB payloads on a 512 MiB host running
   NATS 2.12 with JetStream, then sizing runs at 1 MB, 2 MB, and 5 MB, in Rust and Go.
   The same templates ship as Cosmonic Desktop's `rust-nats-*` and `go-nats-*` starters
   and are published in
   [awesome-cosmonic](https://github.com/cosmonic-labs/awesome-cosmonic/tree/main/components/nats).
 - `references/nats-*.md` are adapted from
   [kaustavdm/nats-skill](https://github.com/kaustavdm/nats-skill) @ `cbdda37` (MIT,
-  `LICENSE-MIT`), repointed at this directory's file names and prefaced with the one
-  correction that matters here: with this driver the guest never holds a NATS connection, so
+  `LICENSE-MIT`), with cross-references updated to this directory and prefaced with the
+  driver-specific corrections, the most important being that with this driver the guest never holds a NATS connection, so
   the `nats.go` snippets are the operator and tooling side.
 
 ## Design invariants
@@ -47,5 +47,5 @@ cosmonic-nats/
 - **Grants are deny-by-default and separate**, and lifecycle (streams, consumers,
   buckets) is out-of-band. A "can't reach X" is provisioning or a grant, not code.
 - **Prefer the JetStream consumer when unsure.** It paces delivery by ack.
-- **No numbers without a measurement.** Capacities, latencies, and memory peaks quoted
-  here come from that test matrix; anything else says so.
+- **Numbers are measured.** Capacities, latencies, and memory peaks quoted here come from
+  that test matrix; an estimate is labeled as one.

@@ -1,6 +1,6 @@
 schema_version: '1.1'
 name: wasmcloud-skills-trigger-1
-description: Trigger case drawn from the skill playbook.
+description: Checks that a typical wash task loads the wash skill.
 runs: 1
 tags:
 - trigger
