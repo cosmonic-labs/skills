@@ -11,15 +11,15 @@ pass=0; fail=0
 check() { # check "<desc>" "<expected-substr>" <curl-args...>
   local desc="$1" want="$2"; shift 2
   local got; got="$(curl -s ${HDR[@]+"${HDR[@]}"} "$@" || true)"
-  if [[ "$got" == *"$want"* ]]; then echo "ok   $desc"; ((pass++))
-  else echo "FAIL $desc (wanted '$want')"; ((fail++)); fi
+  if [[ "$got" == *"$want"* ]]; then echo "ok   $desc"; ((++pass))
+  else echo "FAIL $desc (wanted '$want')"; ((++fail)); fi
 }
 
 code() { # code "<desc>" <expected> "<url>"
   local desc="$1" want="$2" url="$3"
   local got; got="$(curl -s ${HDR[@]+"${HDR[@]}"} -o /dev/null -w '%{http_code}' "$url" || true)"
-  if [[ "$got" == "$want" ]]; then echo "ok   $desc ($got)"; ((pass++))
-  else echo "FAIL $desc (got $got want $want)"; ((fail++)); fi
+  if [[ "$got" == "$want" ]]; then echo "ok   $desc ($got)"; ((++pass))
+  else echo "FAIL $desc (got $got want $want)"; ((++fail)); fi
 }
 
 code "home 200"        200 "$H/"
