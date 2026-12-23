@@ -78,10 +78,9 @@ p2 (see `references/templates.md`).
 ## Environment check (every time, before step 1)
 
 0. **Is Cosmonic Desktop installed and running?** If the `cosmonic` tools are absent and nothing
-   listens on `127.0.0.1:8200`, Desktop is either not running or not installed (`cosmonicd` ships
-   inside the app, so it is never on PATH). Ask the user to start Desktop if they have it; if they
-   don't, point them at <https://learn.cosmonic.com/cosmonic-desktop-beta>. Stop either way; do not
-   fall back to running generated code on the host.
+   listens on `127.0.0.1:8200`, Desktop is not running or not installed. Ask the user to start it, or
+   point them at <https://learn.cosmonic.com/cosmonic-desktop-beta>. Stop either way; do not fall
+   back to running generated code on the host.
 
 1. **Are the `cosmonic` MCP tools loaded?** Every harness prefixes them differently; look for the
    tool *suffix* before concluding a tool is missing:
@@ -372,9 +371,8 @@ into `~/.local/bin` carrying the offline Go environment (`GOROOT`, `GOPROXY=off`
 so a build you run yourself in a terminal is offline too — and it never overwrites a
 `componentize-go` the user installed. Install nothing there; the **cosmonic-go** skill describes
 the module and the wrapper. The patched Go exists for macOS arm64, Linux x64/arm64, and Windows
-x64 only: on Intel Mac and Windows-on-ARM, and on any online (non-airgap) install, offline builds
-are Rust only. Registry and apply are local. On a Windows release before 10 1709 the offline registry name is the public
-`oci.localhost.cosmonic.sh` alias, which needs DNS; `curl -H 'Host: oci' http://127.0.0.1:8200/...`
+x64 only: on Intel Mac, Windows-on-ARM, and any online install, offline builds are Rust only.
+Registry and apply are local. Before Windows 10 1709, the offline registry name is the public `oci.localhost.cosmonic.sh` alias, which needs DNS; `curl -H 'Host: oci' http://127.0.0.1:8200/...`
 still probes it.
 
 ## MCP tool cheat sheet
@@ -409,10 +407,8 @@ Names are shown unprefixed; use the prefixed form your harness shows (environmen
 Resources: `cosmonic://schema/workload` (read before hand-authoring a Workload),
 `cosmonic://capabilities` (which HTTP worlds THIS host runs and the exact `hostInterfaces` binding
 each needs — the p2/p3 call), `cosmonic://host`, `cosmonic://workloads`, `cosmonic://templates`.
-`cosmonic://catalog` is listed only when the `catalog` Labs flag is on.
-
-Prompts: the server's `build-and-deploy-api` prompt scripts the same loop; where a prompt and this
-file disagree, this file and `cosmonic_image_inspect` win.
+`cosmonic://catalog` is listed only when the `catalog` Labs flag is on. Prompts: `build-and-deploy-api`
+scripts the same loop; where it and this file disagree, this file and `cosmonic_image_inspect` win.
 
 ## Gotchas
 
@@ -433,9 +429,8 @@ file disagree, this file and `cosmonic_image_inspect` win.
 - **500 on every request while `running`** → a panic (`unwrap`/`[]`) or an egress denial; both are
   in `cosmonic_logs_query`.
 - **`feature_disabled` from `cosmonic_template_list`** → the `projects` Labs flag is off; Path B.
-- **A standalone skill named `cosmonic-desktop`** (a skill, distinct from the `cosmonic-desktop`
-  plugin this skill ships in) may be installed beside this one from an earlier Desktop release.
-  Where they disagree, follow this one.
+- **A standalone skill named `cosmonic-desktop`** (distinct from the `cosmonic-desktop` plugin) may be
+  installed beside this one from an earlier Desktop release. Where they disagree, follow this one.
 
 ## References
 
@@ -454,12 +449,10 @@ file disagree, this file and `cosmonic_image_inspect` win.
   with `wac` (compose-then-deploy) for cross-component streaming, and when `hostInterfaces` is the
   answer instead.
 - `references/http-trigger.md`: Cosmonic HTTP Trigger (Cosmonic Control) vs the Desktop equivalent.
-- `references/agents-and-tools.md`: agent harnesses and typed tools on the Cosmonic Agent SDK, and
-  the add requests the person approves in Desktop.
-- `references/upgrading-p3-async-runtime.md`: a Rust component that pins an older p3 async runtime.
+- `references/agents-and-tools.md`: agent harnesses, typed tools, and their add requests.
+- `references/upgrading-p3-async-runtime.md`: a Rust component pinning an older p3 async runtime.
 - `references/oci-registry.md`: the built-in registry, push commands, tag bumping.
 - `assets/skeletons/rust-http/`: a builds-clean p3 Rust HTTP component to `cp -r` and edit.
 
 Related skills shipped beside this one: **cosmonic-go**, **cosmonic-nats**, **cosmonic-nats-tuning**, and
-**cosmonic-kafka**. Others that
-help when present: **wash**, **webassembly-component-development**, **rust-development**.
+**cosmonic-kafka**. Others that help when present: **wash**, **webassembly-component-development**, **rust-development**.
