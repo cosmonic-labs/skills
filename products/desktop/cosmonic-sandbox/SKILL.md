@@ -35,7 +35,7 @@ When a related skill is disabled or replaced, use the user's chosen skill for th
 | …that uses a **local AI model** (Ollama, LM Studio, llama.cpp) | same + `allowedHostLoopbackPorts` | `references/local-ai.md` |
 | Anything on **NATS / JetStream** (subscribe, request/reply, durable consumer, KV, fan-out) | `rust-nats-<pattern>` / `go-nats-<pattern>` — never `rust-http` with `wasmcloud:nats` bolted on; the starters carry the world, the grants, and a working manifest | the **cosmonic-nats** skill (and **cosmonic-nats-tuning** before touching capacity) |
 | Anything on **Kafka** (produce to a topic, webhook → Kafka, consume/filter/notify per record, consume→transform→produce, seek/pause/rebalance control, exactly-once) | `rust-kafka-<pattern>`, never `rust-http` with `cosmonic:kafka` bolted on; the four starters carry the world, the topic grant, the handler keys, and a working manifest (Rust only: the interface is async-only p3; `rust-kafka-handler-consumer` is the default, and it can produce too) | the **cosmonic-kafka** skill. Desktop includes the same `cosmonic:kafka@0.5.0` host plugin as Cosmonic Control. The host owns every client, so the binding (not the code) names the broker, group, and topics, and it needs a reachable broker with the topics created |
-| …**in Go** (the user asks for Go: `go-http`, `go-nats-*`) | the same starters, built by componentize-go on async WASI p3 | the **cosmonic-go** skill — the toolchain: known-good versions, install per OS (Windows-on-ARM64 included), the two kinds of Go project (SDK and WIT-first), the gotchas |
+| …**in Go** (the user asks for Go: `go-http`, `go-nats-*`) | the same starters, built by componentize-go on async WASI p3 | the **cosmonic-go** skill, which covers the toolchain: known-good versions, install per OS (Windows-on-ARM64 included), the two kinds of Go project (SDK and WIT-first), and the gotchas |
 | **An agent** itself ("build me an agent that answers like a ship's navigator", using the Cosmonic Agent SDK) or **one tool an agent calls** ("build a tool that converts temperatures") | `rust-agent` (an agent harness) / `rust-tool` (a typed tool). **Not workloads**: no dev loop, no apply, no URL; build, push, then ask the person to add it (`cosmonic_agent_add_request` / `cosmonic_tool_add_request`; they select Add in Desktop) | `references/agents-and-tools.md`: required; it has the WIT rules, build, push, and the add request |
 | Deploy an existing component image or repo | `cosmonic_workload_draft` → `cosmonic_workload_apply` | `references/crds.md` |
 | Persistent state, blob storage, background workers, raw TCP | an upstream `wash new` template + `hostInterfaces` | `references/templates.md` §B/§C, `references/crds.md` |
@@ -434,7 +434,7 @@ scripts the same loop; where it and this file disagree, this file and `cosmonic_
 
 ## References
 
-- `references/mcp-servers.md`: **MCP servers** — the rmcp tool pattern, the three kinds of server (pure
+- `references/mcp-servers.md`: **MCP servers**: the rmcp tool pattern, the three kinds of server (pure
   compute, outbound API, and desktop-app bridge), the full Workload with `mcp.ai/*` labels, verification, and client registration.
 - `references/local-ai.md`: apps that call a **local model** (Ollama, LM Studio, llama.cpp) through
   `allowedHostLoopbackPorts` + `host.wasmcloud.internal`.
