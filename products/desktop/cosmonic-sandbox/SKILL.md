@@ -12,7 +12,7 @@ metadata:
 
 Turn a plain-language request ("build me an MCP server for Illustrator", "a webhook receiver",
 "a URL shortener") into a **running, reachable workload** on the user's local **Cosmonic Desktop**
-in one pass. This file is the playbook; `references/` hold the copy-paste detail. Read only the
+in one pass. This file is the procedure; `references/` hold the copy-paste detail. Read only the
 reference the request needs.
 
 **The sandbox is where generated code runs.** When code you wrote (or code the user handed you)
@@ -25,7 +25,7 @@ a host-native process (an npm `@modelcontextprotocol/sdk` stdio server, a Python
 
 ## Route the request
 
-When a companion skill is disabled or replaced, use the user's chosen skill for that interface, and do not reinstall or enable a skill the user turned off.
+When a related skill is disabled or replaced, use the user's chosen skill for that interface, and do not reinstall or enable a skill the user turned off.
 
 | The user asks for… | Build | Read |
 |---|---|---|

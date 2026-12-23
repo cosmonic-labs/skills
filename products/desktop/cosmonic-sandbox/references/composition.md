@@ -51,7 +51,7 @@ you install it from Settings → Toolchain. If `wac` still isn't on PATH, instal
 (the crate; the binary is `wac`) or a release binary from the wac repo.
 
 Confirm the exact flags on your version with `wac plug --help` / `wac compose --help`;
-the surface below matches `wac` 0.8+. wac 0.11 added parser support for the WASI 0.3 WIT
+the commands below match `wac` 0.8+. wac 0.11 added parser support for the WASI 0.3 WIT
 changes, and Desktop's toolchain setup currently provisions 0.10.1. If `wac` rejects a p3 component, install a
 newer one with `cargo install wac-cli`.
 
@@ -105,7 +105,7 @@ newer one with `cargo install wac-cli`.
   single component.
 - **Grant capabilities on the composed component, not the parts.** Because only the
   composed artifact is deployed, its `hostInterfaces` + `allowedHosts` are the whole
-  capability surface. Don't over-grant to "make the plug work" — a plug needing no
+  set of capabilities it gets. Don't over-grant to "make the plug work" — a plug needing no
   network shouldn't drag an allowlist entry into the deployment.
 - **Local unsigned image:** for local dev the same
   `desktop.cosmonic.com/unsafe-allow-unsigned: "true"` annotation applies; never carry

@@ -14,7 +14,7 @@ This README describes how the skill is *organized*. For the actual procedure, th
 
 ```
 cosmonic-sandbox/
-├── SKILL.md                              # orchestration playbook: the entry point the agent follows
+├── SKILL.md                              # the step-by-step procedure: the entry point the agent follows
 ├── README.md                             # this file: architecture overview
 ├── evals/
 │   ├── trigger-queries.json              # should/should-not-trigger prompts (agentskills.io description eval)
@@ -97,25 +97,23 @@ the generated app stays idiomatic.
 in the skill-creator format: run `/plugin install skill-creator@claude-plugins-official`, then ask
 Claude Code to "evaluate the cosmonic-sandbox skill".
 
-## Companion skills (this repo)
+## Related skills
 
 Four skills in this repository work alongside `cosmonic-sandbox`: `cosmonic-go` in the
-`webassembly/` shelf, and three interface skills in the `interfaces/` shelf:
+`webassembly/` folder, and three interface skills in the `interfaces/` folder:
 
 - **`cosmonic-go`**: the Go toolchain (componentize-go on async WASI p3: verified versions, install
   per OS, the two build shapes, the gotchas, and the air-gap Go module and its wrapper). The
   sandbox skill hands off to it for any Go build.
-- **`cosmonic-nats`**: NATS-driven components on the `wasmcloud:nats@0.1.0` driver (the seven
-  golden patterns with their trigger keywords, the async WIT surface, grants and subscriptions,
+- **`cosmonic-nats`**: NATS-driven components on the `wasmcloud:nats@0.1.0` interface (the seven
+  patterns with their trigger keywords, the async WIT interface, grants and subscriptions,
   and the `rust-nats-*` and `go-nats-*` starters).
 - **`cosmonic-nats-tuning`**: the measured sizing guide and error catalogue.
-- **`cosmonic-kafka`**: Kafka-driven components on the `cosmonic:kafka@0.5.0` driver (the four
-  golden patterns behind the `rust-kafka-*` starters, the async WIT surface, the binding keys,
+- **`cosmonic-kafka`**: Kafka-driven components on the `cosmonic:kafka@0.5.0` interface (the four
+  patterns behind the `rust-kafka-*` starters, the async WIT interface, the binding keys,
   and troubleshooting).
 
 The sandbox skill hands off to them in step 2 (scaffold) whenever the ask is NATS- or
 Kafka-shaped.
 
-## Related skills
-
-**wash** (build/CLI) · **webassembly-component-development** · **rust-development**
+Also related: **wash** (build/CLI) · **webassembly-component-development** · **rust-development**

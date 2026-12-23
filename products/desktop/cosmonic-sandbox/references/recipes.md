@@ -429,7 +429,7 @@ not this skeleton.
 that opens its own sockets or spawns threads usually does not (use the WASI equivalent — e.g.
 `wasip3::http::client` for outbound HTTP, §4).
 
-**Verified working in Desktop apps:** `wasip3` (the p3 HTTP surface this skill uses), `serde` /
+**Verified working in Desktop apps:** `wasip3` (the p3 HTTP API this skill uses), `serde` /
 `serde_json`, `urlencoding`, `qrcode` (`default-features = false, features = ["svg"]`),
 `http-body-util` + `http` (for §4 outbound), `wit-bindgen`, and — for **p2** components — `wstd` and
 `axum` + `wstd-axum` (from the `http-handler` template).

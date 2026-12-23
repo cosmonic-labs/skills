@@ -33,13 +33,13 @@ Serialization, parsing, math, codecs, templating, and rendering crates (`serde`/
 
 | Crate | Status | Notes |
 |---|---|---|
-| `wasip3` | ✅ | the **p3** HTTP surface this skill uses (`handler` inbound + `client` outbound); start here |
+| `wasip3` | ✅ | the **p3** HTTP API this skill uses (`handler` inbound + `client` outbound); start here |
 | `http`, `http-body-util` | ✅ | build/read requests for p3 outbound (`recipes.md` §4) |
 | `serde`, `serde_json` | ✅ | core JSON |
 | `urlencoding` | ✅ | query/URL decode |
 | `qrcode` | ✅ | use `default-features = false, features = ["svg"]` to drop the `image` dep |
 | `wit-bindgen` | ✅ | raw bindings (the `http-kv-handler` template) |
-| `wstd` (+ `axum`/`wstd-axum`) | ✅ | the **p2** HTTP surface (upstream `wash` templates); not for the p3 skeleton |
+| `wstd` (+ `axum`/`wstd-axum`) | ✅ | the **p2** HTTP API (upstream `wash` templates); not for the p3 skeleton |
 | `chrono` | ⚠️ avoid | unnecessary; use the date helpers in `recipes.md` §5 |
 | `tokio` (net/rt) | ❌ | no sockets/threads on wasip2; use the p3 `wasip3::http::client` |
 | `reqwest` (default) | ❌ | pulls a native TLS/socket stack; use the p3 `wasip3::http::client` (recipes §4) |
