@@ -17,8 +17,8 @@ There are **no** `Link`, `Provider`, `Config`, or `HostGroup` CRDs; those are v1
 - The `cosmonic_workload_draft` **MCP tool** drafts a `Workload` from an **OCI image ref or a git repo
   URL only** (its single `source` argument); it does **not** accept an `HTTPTrigger`/`WorkloadDeployment`
   manifest as input. So through the MCP tools there is no path that applies an `HTTPTrigger` on
-  Desktop: author the flat `Workload` directly. Use `synthesize` to draft a `Workload` for an
-  existing published component you have no local source for.
+  Desktop: author the flat `Workload` directly. Use `cosmonic_workload_draft` to draft a `Workload`
+  for an existing published component you have no local source for.
 - The `projects` MCP tools (`cosmonic_template_list`, `cosmonic_project_create`, `cosmonic_dev_start`,
   `cosmonic_project_publish`) are gated behind a **Labs feature flag**; if disabled they return
   `feature_disabled`: enable in Settings → Labs or relaunch with `COSMONIC_FLAG_PROJECTS=1`. The
@@ -38,7 +38,7 @@ There are **no** `Link`, `Provider`, `Config`, or `HostGroup` CRDs; those are v1
 |---|---|
 | Single app, no scaling controls | `Workload` |
 | App with replicas / rolling updates / `kubectl scale` / HPA / KEDA | `WorkloadDeployment` |
-| HTTP app you want exposed at a hostname (the common case) | `HTTPTrigger` (see `http-trigger.md`): derives the HTTP ingress for you |
+| HTTP app you want exposed at a hostname (the common case) | On Desktop, a `Workload` with an http `hostInterfaces` entry (below). On Cosmonic Control, an `HTTPTrigger` (see `http-trigger.md`), which derives the HTTP ingress for you |
 | Operator-watched OCI image with auto rolling updates on new tags | `Artifact` + reference it from a `WorkloadDeployment` |
 | Manual replica-set control | `WorkloadReplicaSet` |
 

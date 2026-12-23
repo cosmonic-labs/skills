@@ -5,7 +5,7 @@
 #   2) wash oci push --insecure \
 #        oci.localhost:8200/apps/rust-http-skeleton:0.1.0 \
 #        target/wasm32-wasip2/release/rust_http_skeleton.wasm
-#   3) apply this file with cosmonic_workload_apply (MCP) or `wash`.
+#   3) apply this file with cosmonic_workload_apply (the cosmonic MCP server).
 #
 # Rename `rust-http-skeleton` throughout to your project name — it becomes the
 # app's hostname (the `config.host` below). Reachable at:

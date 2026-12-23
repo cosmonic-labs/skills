@@ -38,7 +38,7 @@ form); the daemon digest-pins it on apply.
 The registry is itself a wasmCloud component, but it ships **inside Cosmonic Desktop** as a
 read-only system workload (namespace `cosmonic-system`) that the Desktop seeds and upgrades —
 it never appears in your workload list, and you cannot apply, modify, or delete it through the
-API. It's a reactor that scales to zero and persists blobs/manifests to a host disk volume, so
+API. It scales to zero when idle and persists blobs and manifests to a host disk volume, so
 pushed images survive restarts.
 
 ## Pushing

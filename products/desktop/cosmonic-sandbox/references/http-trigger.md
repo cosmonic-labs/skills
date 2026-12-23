@@ -1,6 +1,6 @@
 # Cosmonic HTTP Trigger
 
-The **HTTP Trigger** is the preferred way to expose a component over HTTP. It bundles the
+On **Cosmonic Control**, the **HTTP Trigger** is the preferred way to expose a component over HTTP. It bundles the
 component(s) + ingress host/paths into one resource and **derives the `wasi:http/incoming-handler`
 host interface for you** from `spec.ingress.host`, so you don't hand-write the http `hostInterfaces`
 block.
@@ -8,7 +8,7 @@ block.
 - **apiVersion:** `control.cosmonic.io/v1alpha1`
 - **kind:** `HTTPTrigger`
 
-It works in two places:
+Where it applies:
 
 1. **Cosmonic Desktop (local)**: the MCP tools have **no path that applies an `HTTPTrigger`**.
    `cosmonic_workload_apply` accepts a **flat `Workload`** or a `WorkloadDeployment` (which it
@@ -125,8 +125,9 @@ install must also know the host (`--set 'ingress.hosts[0].host=my-app.localhost'
 
 ## Choosing: HTTPTrigger vs raw Workload/WorkloadDeployment
 
-- **HTTP app, want it at a hostname?** → `HTTPTrigger` (cleanest; derives ingress).
-- **Need replicas/scaling but still HTTP?** → `HTTPTrigger` with `replicas`, or a
+- **HTTP app, want it at a hostname?** → on Control, `HTTPTrigger` (cleanest; derives ingress); on
+  Desktop, a flat `Workload` with an http `hostInterfaces` block.
+- **Need replicas/scaling but still HTTP?** → on Control, `HTTPTrigger` with `replicas`, or a
   `WorkloadDeployment` with an explicit http `hostInterfaces` block.
 - **Non-HTTP (messaging-only, TCP service, batch)?** → `Workload` / `WorkloadDeployment`
   (see `crds.md`).

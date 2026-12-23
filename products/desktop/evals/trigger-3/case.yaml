@@ -1,6 +1,6 @@
 schema_version: '1.1'
 name: cosmonic-desktop-trigger-3
-description: Released cosmonic-sandbox trigger query 14.
+description: Should not trigger cosmonic-sandbox on an explain-only question (zero-based entry 14 in cosmonic-sandbox/evals/trigger-queries.json).
 runs: 1
 tags:
 - trigger

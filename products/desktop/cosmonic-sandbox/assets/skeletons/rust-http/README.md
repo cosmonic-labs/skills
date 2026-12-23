@@ -10,7 +10,7 @@ cp -r assets/skeletons/rust-http /abs/path/<your-project>
 cd /abs/path/<your-project>
 # rename the crate in Cargo.toml + the .wasm name in .wash/config.yaml, then:
 wash build
-# (Windows: use oci.localhost.cosmonic.sh:8200 — bare .localhost subdomains don't resolve there)
+# (Windows before 10 1709: use oci.localhost.cosmonic.sh:8200; bare .localhost names don't resolve there)
 wash oci push --insecure oci.localhost:8200/apps/<your-project>:0.1.0 \
   ./target/wasm32-wasip2/release/<your_crate>.wasm
 # then apply the bundled manifest (edit the name first) and you're live:

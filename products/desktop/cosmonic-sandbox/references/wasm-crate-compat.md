@@ -43,7 +43,3 @@ Serialization, parsing, math, codecs, templating, and rendering crates (`serde`/
 | `chrono` | ⚠️ avoid | unnecessary; use the date helpers in `recipes.md` §5 |
 | `tokio` (net/rt) | ❌ | no sockets/threads on wasip2; use the p3 `wasip3::http::client` |
 | `reqwest` (default) | ❌ | pulls a native TLS/socket stack; use the p3 `wasip3::http::client` (recipes §4) |
-
-> **Note for contributors:** the seed table above is hand-curated. The plan to auto-generate a
-> top-~200-crate compatibility table by CI compile-probing is in the skill's `README.md` under
-> "Roadmap"; this file stays agent-facing.

@@ -1,6 +1,6 @@
 schema_version: '1.1'
 name: cosmonic-desktop-trigger-2
-description: Released cosmonic-sandbox trigger query 3.
+description: Should trigger cosmonic-sandbox on a build-and-deploy HTTP request (zero-based entry 3 in cosmonic-sandbox/evals/trigger-queries.json).
 runs: 1
 tags:
 - trigger

@@ -1,7 +1,7 @@
 # Recipes: copy-paste skeletons for a Rust HTTP component
 
-Everything here builds clean to `wasm32-wasip2` and matches the conventions used across the existing
-Desktop apps. **Copy these instead of reading an existing project to re-derive the idioms.** For a
+Everything here builds clean to `wasm32-wasip2` and matches the conventions Cosmonic's own Desktop
+apps use. **Copy these instead of reading an existing project to re-derive the idioms.** For a
 ready-made starting point, `cp -r assets/skeletons/rust-http <abs>/<project-name>` and edit.
 
 Jump to: [project files](#1-project-files) · [strict lints](#2-the-strict-lints-read-before-writing-code)
@@ -366,8 +366,8 @@ The `assets/skeletons/rust-http/` starter ships this manifest ready to apply at
 }
 ```
 
-`interfaces: ["handler"]` is p3 (the skeleton and the `rust-http`/`rust-mcp` templates, and now
-`go-http`); a p2 `ts-http` or upstream `wash` component uses `["incoming-handler"]` and should drop `poolSize`.
+`interfaces: ["handler"]` is p3 (the skeleton and the `rust-http`, `rust-mcp`, and `go-http`
+templates); a p2 `ts-http` or upstream `wash` component uses `["incoming-handler"]` and should drop `poolSize`.
 
 ### b) With egress (calls external APIs)
 

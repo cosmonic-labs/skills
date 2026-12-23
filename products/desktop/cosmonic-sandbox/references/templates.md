@@ -18,13 +18,14 @@ The daemon's built-in scaffolder. **Gated behind a Labs flag:** if `cosmonic_tem
 
 | Template id | Language | Use when |
 |---|---|---|
-| `rust-http` | Rust | **Default.** Any HTTP API/endpoint in Rust. Now a WASI **p3** component exporting `wasi:http/handler@0.3.0` (warm-pool capable — see "Warm instance pool" in `crds.md`), not the p2 `incoming-handler`. |
+| `rust-http` | Rust | **Default.** Any HTTP API/endpoint in Rust. A WASI **p3** component exporting `wasi:http/handler@0.3.0` (warm-pool capable; see "Warm instance pool" in `crds.md`), not the p2 `incoming-handler`. |
 | `go-http`   | Go   | The user explicitly wants Go. A **componentize-go** component on the wasmCloud Go SDK (`go.wasmcloud.dev/component`) exporting the **p3** `wasi:http/handler@0.3.0` — warm-pool capable, ordinary `net/http` types, streaming bodies. Needs Go 1.25+ and `componentize-go` (the **cosmonic-go** skill) — see "Building Go components" below. |
-| `ts-http`   | TypeScript | The user explicitly wants TypeScript. A **p2** component (`wasi:http/incoming-handler` via `jco`), so not warm-pool-capable yet. |
-| `rust-nats-<pattern>` / `go-nats-<pattern>` | Rust / Go | The user wants a **NATS-driven component** on the `wasmcloud:nats@0.1.0` driver. Seven patterns, each in both languages: `core-subscriber` (fire-and-forget subject consumption), `request-reply` (an RPC endpoint on NATS), `jetstream-consumer` (durable at-least-once push delivery — the default when unsure), `jetstream-worker` (guest-paced pull batches), `kv-store` (get/put/CAS/history on a bucket), `kv-watcher` (a handler per key change), `fan-out` (one message → many). Extracted from Cosmonic's measured NATS 2.8 test campaign and published in [`cosmonic-labs/awesome-cosmonic`](https://github.com/cosmonic-labs/awesome-cosmonic/tree/main/components/nats); each scaffold carries its `wasmcloud:nats` binding in `.wash/config.yaml` **and** `deploy/workload.yaml`, the pattern's own `skills/<pattern>/SKILL.md`, `docs/nats-tuning.md`, and a local-`nats`-CLI `scripts/e2e.sh`. Rust builds for `wasm32-wasip2` (the target the Preflight doctor provisions; async WIT via wit-bindgen 0.60); Go uses componentize-go. **Follow the `cosmonic-nats` skill** (pattern choice, surface, grants) and `cosmonic-nats-tuning` (sizing). Older daemons (< 0.5.27) do not have these ids. |
+| `ts-http`   | TypeScript | The user explicitly wants TypeScript. A **p2** component (`wasi:http/incoming-handler` via `jco`), so not warm-pool capable. |
+| `rust-nats-<pattern>` / `go-nats-<pattern>` | Rust / Go | The user wants a **NATS-driven component** on the `wasmcloud:nats@0.1.0` driver. Seven patterns, each in both languages: `core-subscriber` (fire-and-forget subject consumption), `request-reply` (an RPC endpoint on NATS), `jetstream-consumer` (durable at-least-once push delivery, and the default when unsure), `jetstream-worker` (guest-paced pull batches), `kv-store` (get/put/CAS/history on a bucket), `kv-watcher` (a handler per key change), `fan-out` (one message → many). Published in [`cosmonic-labs/awesome-cosmonic`](https://github.com/cosmonic-labs/awesome-cosmonic/tree/main/components/nats); each scaffold carries its `wasmcloud:nats` binding in `.wash/config.yaml` **and** `deploy/workload.yaml`, the pattern's own `skills/<pattern>/SKILL.md`, `docs/nats-tuning.md`, and a local-`nats`-CLI `scripts/e2e.sh`. Rust builds for `wasm32-wasip2` (the target Desktop's toolchain setup provisions; async WIT via wit-bindgen 0.60); Go uses componentize-go. **Follow the `cosmonic-nats` skill** (pattern choice, surface, grants) and `cosmonic-nats-tuning` (sizing). Older daemons (< 0.5.27) do not have these ids. |
+| `rust-kafka-<pattern>` | Rust | The user wants a **Kafka-driven component** on the `cosmonic:kafka@0.5.0` interface. Four patterns: `handler-consumer` (the host pushes record batches to a handler; the default, and it can produce too), `http-producer` (an HTTP request writes to a topic), `pull-service` (a long-running service that owns its consumer session for seek, pause, rebalance, and explicit commits), and `transactional` (exactly-once read-process-write). The host owns every Kafka client: the binding in `.wash/config.yaml` names the broker, group, and topics, and needs a reachable broker with the topics created. Rust only. **Follow the `cosmonic-kafka` skill.** |
 | `rust-mcp`  | Rust | The user wants an **MCP server** (tools over the Model Context Protocol). The complete [cosmonic-labs/mcp-server-template-rs](https://github.com/cosmonic-labs/mcp-server-template-rs) project: official `rmcp` SDK, streamable HTTP, MCP spec 2026-07-28, exporting the WASI p3 `wasi:http@0.3.0` **`handler`** interface (not the p2 `incoming-handler`). Ships `workload.yaml` + `deploy/workload.yaml` with the `mcp.ai/*` catalog labels, an e2e conformance harness (`scripts/e2e.sh`), and a bundled `building-mcp-servers` skill. Older daemons (< 0.5.23) do not have this id; fall back to cloning the template repo. |
-| `rust-agent` | Rust | The user wants **an agent** (an agent harness: the loop that calls a model and its tools) on the Cosmonic Agent SDK, `cosmonic:agent@0.4.2`. Vendored from agent-sdk `components/minimal-agent`; ships `wit/deps/` and its own `wkg-registries.toml`, so it builds offline. **Not a workload**: the dev loop refuses it, and it ends with a request (`cosmonic_agent_add_request`) the person approves in Desktop. Read `references/agents-and-tools.md`. Older daemons do not have this id. |
-| `rust-tool` | Rust | The user wants **one tool an agent calls** (a typed tool: a component exporting its own WIT interface, one tool per function). Vendored from agent-sdk `components/units-tool`. **Not a workload**: it ends with a request (`cosmonic_tool_add_request`) the person approves in Desktop. Read `references/agents-and-tools.md`. Older daemons do not have this id. |
+| `rust-agent` | Rust | The user wants **an agent** (an agent harness: the loop that calls a model and its tools) on the Cosmonic Agent SDK, `cosmonic:agent@0.4.2`. Based on `components/minimal-agent` in the public [agent-sdk](https://github.com/cosmonic-labs/agent-sdk) repo; ships `wit/deps/` and its own `wkg-registries.toml`, so it builds offline. **Not a workload**: the dev loop refuses it, and it ends with a request (`cosmonic_agent_add_request`) the person approves in Desktop. Read `references/agents-and-tools.md`. Older daemons do not have this id. |
+| `rust-tool` | Rust | The user wants **one tool an agent calls** (a typed tool: a component exporting its own WIT interface, one tool per function). Based on `components/units-tool` in agent-sdk. **Not a workload**: it ends with a request (`cosmonic_tool_add_request`) the person approves in Desktop. Read `references/agents-and-tools.md`. Older daemons do not have this id. |
 
 For `rust-mcp`: **read `references/mcp-servers.md`** (tool pattern, the desktop-app bridge, the full
 manifest, verify + register). Add tools in `src/server.rs` (async methods with `Parameters<T>`).
@@ -40,8 +41,8 @@ and the files to edit. **This is the preferred path for the one-shot Desktop wor
 project id flows straight into `cosmonic_dev_start` and `cosmonic_project_publish`.
 
 The `*-http` templates are single HTTP components; for richer capability shapes (kv, messaging, TCP,
-multi-component), start from a `wash` template below and wire `hostInterfaces` yourself — except
-NATS, which has its own starters above and its own skill.
+multi-component), start from a `wash` template below and wire `hostInterfaces` yourself. NATS and
+Kafka are the exceptions: each has its own starters and its own skill.
 
 ### NATS starters: what is different
 
@@ -54,13 +55,13 @@ NATS, which has its own starters above and its own skill.
   subscriptions, `ack-mode`, capacity keys) and Desktop lays it over the world-inferred
   interfaces for `cosmonic_dev_start` and the `cosmonic_project_publish` draft, so Path A works as-is. Never
   put connection keys (`servers`, credentials, TLS) in it — the host owns those and refuses them.
-- Rust builds for `wasm32-wasip2`, the target the Preflight doctor already provisions — nothing to
-  install. Go needs `componentize-go` (Desktop pins **v0.4.1**, which carries the async
+- Rust builds for `wasm32-wasip2`, the target Desktop's toolchain setup already provisions, so there is
+  nothing to install. Go needs `componentize-go` (Desktop pins **v0.4.1**, which carries the async
   wit-bindgen-go compiled in), which downloads a patched Go for async worlds on first build.
 - Read `skills/<pattern>/SKILL.md` inside the scaffold before writing code — its "dial it in"
   questions change configuration, not code.
 - **Prefer the Rust starter unless the user asks for Go.** The Go seven need `componentize-go` (not
-  doctor-provisioned; it downloads a patched Go on first build), so say so *before* the build error,
+  provisioned by Desktop's toolchain setup; it downloads a patched Go on first build), so say so *before* the build error,
   and point at the scaffold's `docs/building.md`.
 - **Do not "fix" a build by deleting the `wkg.toml` override.** It pins `wasmcloud:nats` to the
   scaffold's vendored `wit-vendor/`, which is what makes the build fetch nothing from a registry and
@@ -75,9 +76,9 @@ and the workload **is** warm-pool capable (`poolSize` does something — see the
 `crds.md`). `cosmonic_dev_start` / `wash build` drive componentize-go.
 
 The whole toolchain is **Go 1.25+ and `componentize-go`**: the WIT comes from the SDK module and
-componentize-go carries its own bindings generator, so nothing else is installed. (An older p2
-`go-http` used a different Go compiler; a project still on that shape predates the rebuild —
-rescaffold it.) The **cosmonic-go** skill is the toolchain reference: the known-good versions
+componentize-go carries its own bindings generator, so nothing else is installed. (A Go project
+that exports the p2 `incoming-handler` and builds with a different Go compiler is not this shape;
+rescaffold it from `go-http`.) The **cosmonic-go** skill is the toolchain reference: the known-good versions
 (componentize-go v0.4.1, SDK component/v0.1.3, the patched Go), install per OS, the gotchas.
 
 Two build details the template already encodes, worth knowing when a build fails:
@@ -91,7 +92,7 @@ Two build details the template already encodes, worth knowing when a build fails
   the unhelpful `failed to resolve import wasi:http/types@0.2.8` (wasihttp's P2 code compiled
   against a P3 world).
 
-**Installing componentize-go.** It is **not** doctor-provisioned (only the `-airgap` installer's Go
+**Installing componentize-go.** It is **not** provisioned by Desktop's toolchain setup (only the `-airgap` installer's Go
 module bundles it), so on a normal install the user needs it on PATH — the **cosmonic-go** skill
 has the per-OS table. In short: take the release archive for the platform from
 [componentize-go releases](https://github.com/bytecodealliance/componentize-go/releases). Prefer

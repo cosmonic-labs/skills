@@ -104,7 +104,7 @@ them):
   tool is added. Import only what the tool needs.
 - Functions that take or return resources, streams or futures have no JSON form and are not
   offered as tools. Export nothing from `cosmonic:agent`, and do not name the interface `tool`
-  (that is an older shape Desktop refuses).
+  (Desktop refuses an interface by that name).
 
 **Build the component and its WIT package.** A built component keeps its types but not its doc
 comments, so the descriptions travel in a separate WIT package built from the same `wit/`:

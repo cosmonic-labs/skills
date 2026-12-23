@@ -265,7 +265,7 @@ detected coding agent from its UI.
 The `http://<NAME>.localhost:8200/` URL and the `claude mcp add` line above are for clients that run
 outside Desktop, such as Claude Code, Claude Desktop, and Cursor. They are not the way for an agent
 session inside Cosmonic Desktop to reach the server. An agent session's tools run sandboxed and
-cannot reach ports on this machine, and a later runtime refuses requests to local addresses even
+cannot reach ports on this machine, and the runtime can refuse requests to local addresses even
 when `allowedHosts` names `localhost`.
 
 Add the server's component as a tool instead. Desktop sees that the component exports
@@ -290,7 +290,7 @@ local port.
 - [ ] Tools replaced; params documented; errors follow the invalid-params vs tool-error rule; no panics.
 - [ ] `allowedHosts` lists exactly the upstream hosts; keys via `secretFrom`.
 - [ ] Workload carries `mcp.ai/*` labels, `desktop.cosmonic.com/source: mcp`, `interfaces: ["handler"]`,
-      `MCP_ALLOWED_HOSTS` with both ingress names (+ `wasi:keyvalue` and `poolSize: 4` for C).
+      `MCP_ALLOWED_HOSTS` with the ingress host (+ `wasi:keyvalue` and `poolSize: 4` for C).
 - [ ] `initialize` returns `2026-07-28` through the ingress; `tools/list` shows your tools.
 - [ ] User given the URL and the `claude mcp add --transport http …` line for outside clients; for
       a Desktop agent session, the server is added as a tool by its pinned image instead.

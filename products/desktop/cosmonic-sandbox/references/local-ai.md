@@ -87,12 +87,12 @@ An egress denial for `host.wasmcloud.internal` in `cosmonic_logs_query` → the 
 or `allowedHostLoopbackPorts` is missing; a connection refused → the model server is not running on
 that port.
 
-## Not yet: the `cosmonic:llm` host interface
+## No model interface for ordinary workloads
 
-The daemon carries a draft `cosmonic:llm@0.1.0` interface (OpenAI-shaped `inference` + `embeddings`,
-proxied by the host to Ollama or any OpenAI-compatible endpoint) that would let a component import
-the model as a capability with no egress at all. It is **feature-gated off** in Desktop 0.5.x — do
-not build on it or tell the user it is available. Use the loopback door above.
+An ordinary workload reaches a local model only through the loopback door above. Desktop does not
+serve a `cosmonic:llm` interface to workloads, so do not import one or tell the user one is
+available. An agent harness is different: it gets its model from the session through the
+`cosmonic:agent` interfaces (see `agents-and-tools.md`).
 
 ## Running the coding agent itself on a local model
 

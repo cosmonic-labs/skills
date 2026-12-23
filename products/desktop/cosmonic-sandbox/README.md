@@ -76,8 +76,8 @@ name ──► scaffold ──► implement ──► build ──► push ─�
 
 ## Design invariants
 
-The load-bearing rules are the single source of truth in `SKILL.md` → **Hard rules** and
-**Trust & safety**: kept there, not duplicated here, to avoid drift. The three that bite hardest:
+The full rules are in `SKILL.md` under **Hard rules** and **Trust & safety**. The three that bite
+hardest:
 
 - **A `Workload` or a `WorkloadDeployment`** for `cosmonic_workload_apply`. A `WorkloadDeployment` is unwrapped and applied as the workload it wraps; an `HTTPTrigger` is not accepted, so translate it to a flat `Workload` (`recipes.md` §6).
 - **Egress is deny-by-default**: outbound calls just need the host in `localResources.allowedHosts` (the outbound `wasi:http` interface is implicit, not a declared `hostInterface`).
@@ -97,11 +97,13 @@ the generated app stays idiomatic.
   `wasm32-wasip2` (default + `--all-features`), buckets each ✅/⚠️/❌ with the first error line, and
   emits a dated, generated table on a schedule / toolchain bump. Compile-probing alone removes most of
   the guesswork; a runtime smoke layer is a possible phase 2.
-- **Evaluations.** `evals/trigger-queries.json` holds the trigger cases;
-  `python3 scripts/check-plugins.py eval` (repo root) runs the plugin trigger suite; `evals/evals.json` holds output-quality scenarios in the
-  skill-creator format (`/plugin install skill-creator@claude-plugins-official`, then "evaluate the
-  cosmonic-sandbox skill"). Next: run the output evals per release and wire `skills-ref validate`
-  into CI.
+
+## Evaluations
+
+`evals/trigger-queries.json` holds the trigger cases, and `python3 scripts/check-plugins.py eval`
+(from the repo root) runs the plugin trigger suite. `evals/evals.json` holds output-quality scenarios
+in the skill-creator format: run `/plugin install skill-creator@claude-plugins-official`, then ask
+Claude Code to "evaluate the cosmonic-sandbox skill".
 
 ## Companion skills (this repo)
 

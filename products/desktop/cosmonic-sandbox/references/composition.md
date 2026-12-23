@@ -43,16 +43,16 @@ have supplied only makes the artifact bigger and the graph harder to reason abou
   explicit wiring (renaming interfaces, fan-in/out, re-exporting a subset). Reach for
   it when `wac plug` can't express the graph.
 
-**Availability: check `wac --version` first.** The Preflight doctor provisions `wac` as a
-signed OCI tool, the same way it provisions `wash` and `wkg`: pulled from the signed registry when
-online, or imported from the in-app toolchain bundle when offline. Like `wasm-tools`, `wac` is
+**Availability: check `wac --version` first.** Desktop's toolchain setup (Settings → Toolchain) provisions `wac` the same way it
+provisions `wash` and `wkg`: a signed download when online, or from the toolchain bundle inside the
+app when offline. Like `wasm-tools`, `wac` is
 **advisory**: a missing `wac` never blocks a Rust or JS build, so it may not be installed until
-you run the doctor (Settings → Doctor). If `wac` still isn't on PATH, install it yourself: `cargo install wac-cli`
+you install it from Settings → Toolchain. If `wac` still isn't on PATH, install it yourself: `cargo install wac-cli`
 (the crate; the binary is `wac`) or a release binary from the wac repo.
 
 Confirm the exact flags on your version with `wac plug --help` / `wac compose --help`;
 the surface below matches `wac` 0.8+. wac 0.11 added parser support for the WASI 0.3 WIT
-changes, and the doctor currently provisions 0.10.1. If `wac` rejects a p3 component, install a
+changes, and Desktop's toolchain setup currently provisions 0.10.1. If `wac` rejects a p3 component, install a
 newer one with `cargo install wac-cli`.
 
 ## Compose-then-deploy recipe
@@ -109,7 +109,7 @@ newer one with `cargo install wac-cli`.
   network shouldn't drag an allowlist entry into the deployment.
 - **Local unsigned image:** for local dev the same
   `desktop.cosmonic.com/unsafe-allow-unsigned: "true"` annotation applies; never carry
-  it into a published/Control deployment.
+  it into a published or Cosmonic Control deployment.
 
 ## Quick reference
 
