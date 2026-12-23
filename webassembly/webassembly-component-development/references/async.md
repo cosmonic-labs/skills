@@ -45,6 +45,9 @@ impl wasip3::exports::http::handler::Guest for Example {
         // Write the body in the background; the response is returned immediately.
         wit_bindgen::spawn_local(async move {
             let remaining = body_tx.write_all(b"Hello, WASI!".to_vec()).await;
+            // Close the body first: a host can wait for the end of the stream
+            // before it reads the completion future, so writing it first can hang.
+            drop(body_tx);
             // A non-empty remainder means the reader went away early. Report it
             // through the completion future instead of panicking in the task.
             let result = if remaining.is_empty() {
@@ -64,7 +67,7 @@ impl wasip3::exports::http::handler::Guest for Example {
 Points to notice:
 
 - The handler is a plain `async fn`; the host drives it.
-- The body is a `stream<u8>` plus a completion `future`, so the caller learns whether the transfer succeeded after the stream closes. The task writes an error into that future when the body is cut short.
+- The body is a `stream<u8>` plus a completion `future`, so the caller learns whether the transfer succeeded after the stream closes. The task closes the stream before writing the future, and writes an error into it when the body is cut short.
 - Work that must outlive the handler's return goes in `spawn_local`.
 
 ## Concurrency model

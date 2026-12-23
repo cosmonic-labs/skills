@@ -48,11 +48,10 @@ wash dev                # Build once and serve on http://localhost:8000
 
 `wash dev` builds once and serves. It doesn't watch files or reload, so stop it and run it again after a change.
 
-For projects without `wash`, target wasip3 (or wasip2 as a fallback):
+For projects without `wash`, build for wasip3, unless the project already configures a target:
 
 ```bash
 cargo build --target wasm32-wasip3 --release
-cargo build --target wasm32-wasip2 --release   # fallback
 ```
 
 ## Composition Tools
