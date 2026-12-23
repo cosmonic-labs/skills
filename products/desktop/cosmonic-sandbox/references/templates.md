@@ -12,7 +12,7 @@ Two scaffolding systems exist. Pick based on how you're starting the project.
 
 The daemon's built-in scaffolder. **Gated behind a Labs flag:** if `cosmonic_template_list` returns
 `feature_disabled`, enable it in Settings → Labs or relaunch the daemon with
-`COSMONIC_FLAG_PROJECTS=1`. Otherwise use path B (`wash new`), which needs no flag.
+`COSMONIC_FLAG_PROJECTS=1`. Otherwise use the `wash new` templates (section B), which need no flag.
 
 `cosmonic_template_list` returns these ids:
 
@@ -53,7 +53,7 @@ Kafka are the exceptions: each has its own starters and its own skill.
   **fails at start with the reason**; nothing retries silently.
 - The binding lives in `.wash/config.yaml` under `workload.hostInterfaces` (grants,
   subscriptions, `ack-mode`, capacity keys) and Desktop lays it over the world-inferred
-  interfaces for `cosmonic_dev_start` and the `cosmonic_project_publish` draft, so Path A works as-is. Never
+  interfaces for `cosmonic_dev_start` and the `cosmonic_project_publish` draft, so the project tools work as-is. Never
   put connection keys (`servers`, credentials, TLS) in it — the host owns those and refuses them.
 - Rust builds for `wasm32-wasip2`, the target Desktop's toolchain setup already provisions, so there is
   nothing to install. Go needs `componentize-go` (use **v0.4.1**, the version Desktop's air-gap bundle ships, which carries the async
@@ -160,8 +160,9 @@ capability providers): start from the closest HTTP template and add the needed `
 The p3 `rust-http` template carries its WIT in the `wasip3` crate, so there is **no** vendored
 `wit/` dir; the workload manifest is synthesized on `cosmonic_dev_start`/`cosmonic_project_publish` (the daemon
 infers `interfaces: ["handler"]` from the export), so there is no `manifests/` dir either. (The
-Path-B `assets/skeletons/rust-http/` starter has the **same p3 shape** — it exports
-`wasi:http/handler@0.3.0` via the `wasip3` crate and vendors no `wit/`; see `recipes.md`.)
+bundled `assets/skeletons/rust-http/` starter, built with `wash build`, is the **same kind of p3
+component**: it exports `wasi:http/handler@0.3.0` via the `wasip3` crate and vendors no `wit/`; see
+`recipes.md`.)
 
 `.wash/config.yaml` example:
 ```yaml

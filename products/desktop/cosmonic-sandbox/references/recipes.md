@@ -13,7 +13,7 @@ Jump to: [project files](#1-project-files) · [strict lints](#2-the-strict-lints
 
 ## 1. Project files
 
-A Path-B Rust HTTP project is these files (the bundled `assets/skeletons/rust-http/` shape; a
+A Rust HTTP project built with `wash build` is these files (the bundled `assets/skeletons/rust-http/` shape; a
 `Cargo.lock` is committed for reproducible/offline builds):
 
 ```

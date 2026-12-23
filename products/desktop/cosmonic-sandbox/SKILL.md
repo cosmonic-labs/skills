@@ -128,7 +128,7 @@ again, do not create a nested directory. The daemon already registered it: call
 basename — `illustrator-mcp` for `~/cosmonic-projects/illustrator-mcp` — with a `-2` suffix only on
 collision; on a daemon without that tool, use the basename). Confirm with
 `cosmonic_dev_status(project_id="<id>")` and skip to step 3. If the project is not
-registered, use Path B below (`wash build` + `wash oci push` + `cosmonic_workload_apply`), which
+registered, use the wash CLI path below (`wash build`, `wash oci push`, and `cosmonic_workload_apply`), which
 needs no project id. A `rust-mcp` scaffold also carries
 `skills/building-mcp-servers/SKILL.md` — read it for the rmcp specifics.
 
@@ -140,11 +140,11 @@ request → name → scaffold → implement → build → push → apply (Worklo
 
 **Two build paths**, chosen by whether the daemon's `projects` feature is on:
 
-- **Path A — MCP projects (preferred).** `cosmonic_project_create` → `cosmonic_dev_start` →
+- **Project tools path (preferred):** `cosmonic_project_create` → `cosmonic_dev_start` →
   `cosmonic_project_publish` → `cosmonic_workload_apply`. If `cosmonic_template_list` returns
   `feature_disabled`, tell the user to enable it (Settings → Labs, or `COSMONIC_FLAG_PROJECTS=1`)
-  or use Path B.
-- **Path B — wash + apply (always works).** `cp -r assets/skeletons/rust-http <abs>/<NAME>` (or
+  or use the wash CLI path.
+- **wash CLI path (always works):** `cp -r assets/skeletons/rust-http <abs>/<NAME>` (or
   `wash new`) → edit → `wash build` → `wash oci push --insecure oci.localhost:8200/apps/<NAME>:<tag>`
   → author a `Workload` → `cosmonic_workload_apply`. See `references/recipes.md`.
 
@@ -183,12 +183,12 @@ that does not special-case `.localhost`.
 
 ### 2. Scaffold
 
-- **Path A:** `cosmonic_project_create(template="rust-http" | "rust-mcp" | …, path="<abs>/<NAME>",
+- **Project tools path:** `cosmonic_project_create(template="rust-http" | "rust-mcp" | …, path="<abs>/<NAME>",
   name="<NAME>")`. The path must not exist. Returns the **project id** taken by `cosmonic_dev_start` and
   `cosmonic_project_publish`. Pick the template from the routing table above; the NATS starters carry their
   `wasmcloud:nats` binding in `.wash/config.yaml` and need a reachable NATS server; the Kafka starters
   carry their `cosmonic:kafka` binding the same way and need a broker with the topics created.
-- **Path B:** `cp -r assets/skeletons/rust-http <abs>/<NAME>`, then rename `rust-http-skeleton` →
+- **wash CLI path:** `cp -r assets/skeletons/rust-http <abs>/<NAME>`, then rename `rust-http-skeleton` →
   `<NAME>` in `Cargo.toml` and `deploy/deploy.yaml` (component name, image, `config.host`), and
   `rust_http_skeleton` → `<NAME>` with underscores in `.wash/config.yaml` (`component_path`). For other capability shapes use `wash new` (`references/templates.md`).
 
@@ -213,19 +213,19 @@ compose-then-deploy recipe and, more importantly, when *not* to compose.
 If the project's `Cargo.toml` (or `Cargo.lock`) has `wasip3` 0.7.x, or `wit-bindgen` 0.58 or older
 with `inter-task-wakeup`, read `references/upgrading-p3-async-runtime.md` before building.
 
-- **Path A:** `cosmonic_dev_start(project_id="<id>")` builds, runs locally, watches for changes, and returns a
+- **Project tools path:** `cosmonic_dev_start(project_id="<id>")` builds, runs locally, watches for changes, and returns a
   local dev URL. Tail failures with `cosmonic_dev_logs`. Iterate until it serves.
-- **Path B:** `wash build` writes the component to the path in `.wash/config.yaml`.
+- **wash CLI path:** `wash build` writes the component to the path in `.wash/config.yaml`.
 
 `wash build` runs `cargo build`, which enforces `warnings = "deny"` but **not** the clippy lints —
 run `cargo clippy --target wasm32-wasip2` to catch a stray `.unwrap()` before it faults at runtime.
 
 ### 5. Push
 
-- **Path A:** `cosmonic_project_publish(project_id, reference="<NAME>:0.1.0", confirm=true)` — a ref with no
+- **Project tools path:** `cosmonic_project_publish(project_id, reference="<NAME>:0.1.0", confirm=true)`. A ref with no
   registry goes to the built-in local registry (it is *not* Docker Hub); pass `rebuild=true` after
   editing source. Returns a **digest-pinned Workload draft**.
-- **Path B:** `wash oci push --insecure oci.localhost:8200/apps/<NAME>:0.1.0 <path>.wasm`.
+- **wash CLI path:** `wash oci push --insecure oci.localhost:8200/apps/<NAME>:0.1.0 <path>.wasm`.
 
 Publishing anywhere but the built-in registry authenticates. `cosmonic_registry_list` shows what
 this host knows — the `~/.docker/config.json` credentials it inherited, registries added here, and
@@ -359,7 +359,7 @@ so read the current one first if you mean to add a key. Secret values never go h
 ## Air-gapped installations
 
 The loop is local except `wash new` (clones over the network) and crate fetches. Offline: use the
-Path A templates (compiled into the daemon) or the bundled `assets/skeletons/rust-http/`; never
+templates compiled into the daemon (`cosmonic_project_create`) or the bundled `assets/skeletons/rust-http/`; never
 `wash new https://…`. Desktop's toolchain setup installs the Rust toolchain from bundled signed artifacts, so
 Rust builds work offline once crates are cached or vendored (`Cargo.lock` pins versions but not
 sources — a build hanging on "Updating crates.io index" is a missing mirror, not broken code).
@@ -428,7 +428,7 @@ scripts the same loop; where it and this file disagree, this file and `cosmonic_
 - **`poolSize` did nothing** → the component is p2 (`incoming-handler`); only p3 pools.
 - **500 on every request while `running`** → a panic (`unwrap`/`[]`) or an egress denial; both are
   in `cosmonic_logs_query`.
-- **`feature_disabled` from `cosmonic_template_list`** → the `projects` Labs flag is off; Path B.
+- **`feature_disabled` from `cosmonic_template_list`** → the `projects` Labs flag is off; use the wash CLI path.
 - **A standalone skill named `cosmonic-desktop`** (distinct from the `cosmonic-desktop` plugin) may be
   installed beside this one from an earlier Desktop release. Where they disagree, follow this one.
 

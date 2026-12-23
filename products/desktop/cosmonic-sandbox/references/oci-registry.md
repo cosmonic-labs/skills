@@ -78,7 +78,7 @@ wash oci push --insecure oci.localhost:8200/apps/<name>:0.1.1 ./component.wasm  
 Increment the tag each iteration (`:0.1.0` → `:0.1.1` → …); a new image ref forces the daemon to
 resolve fresh content. Reusing a tag is the usual cause of "I pushed a fix but Desktop still runs the
 old code," and a status-only smoke test won't catch it, so when you re-verify, assert the thing that
-changed (a new field or body), not just the status code. Path A sidesteps the whole issue:
+changed (a new field or body), not just the status code. The project tools path avoids the whole issue:
 `cosmonic_dev_start` rebuilds and runs locally without a registry push, and `cosmonic_project_publish` returns a
 **digest-pinned** draft each time, so applying that fresh draft targets the exact content it just
 pushed rather than a reused tag.
