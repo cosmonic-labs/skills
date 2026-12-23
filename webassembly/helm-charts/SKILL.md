@@ -52,15 +52,12 @@ prometheus:
 
 ### Templating Pattern for Registry Override
 
-Use a registry value at the top of the template. This pattern ensures ability to use internal registries (e.g., `registry.mycompany.com`) for air-gapped environments or mirrored image sources:
+Resolve the registry at the top of the template. A `global.image.registry` value, when set, overrides each image's own registry, so one setting points every image at an internal registry (for example, `registry.mycompany.com`) for air-gapped environments or mirrored image sources. Kubernetes expects `image` as a single string, with `imagePullPolicy` beside it:
 
 ```gotmpl
-{{- $registry := .Values.prometheus.image.registry | default .Values.global.image.registry | default "docker.io" -}}
-image:
-  registry: {{ $registry }}
-  repository: {{ .Values.prometheus.image.repository }}
-  tag: {{ .Values.prometheus.image.tag }}
-  pullPolicy: {{ .Values.prometheus.image.pullPolicy }}
+{{- $registry := dig "image" "registry" "" (.Values.global | default dict) | default .Values.prometheus.image.registry -}}
+image: "{{ $registry }}/{{ .Values.prometheus.image.repository }}:{{ .Values.prometheus.image.tag }}"
+imagePullPolicy: {{ .Values.prometheus.image.pullPolicy }}
 ```
 
 ## Templating Conventions
