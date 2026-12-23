@@ -46,11 +46,20 @@ def frontmatter(path):
     return data
 
 
+SKIPPED_TOP = {".git", ".venv", "results", ".eval-results"}
+
+
 def files(root):
     for path in sorted(root.rglob("*")):
-        if not set(path.relative_to(root).parts) & {".git", ".venv", "__pycache__", "results", ".eval-results"}:
-            if path.is_file():
-                yield path
+        parts = path.relative_to(root).parts
+        if parts[0] in SKIPPED_TOP or "__pycache__" in parts:
+            continue
+        if path.is_symlink() or path.is_file():
+            yield path
+
+
+def regular_files(root):
+    return [path for path in files(root) if not path.is_symlink()]
 
 
 def lint(root=ROOT):
@@ -64,7 +73,9 @@ def lint(root=ROOT):
     check(bool(SEMVER.fullmatch(version)), root / "VERSION", "use a release version X.Y.Z")
     skills = {}
     names = set()
-    all_files = list(files(root))
+    for path in files(root):
+        check(not path.is_symlink(), path, "symlinks are not allowed")
+    all_files = regular_files(root)
     for path in [p for p in all_files if p.name == "SKILL.md"]:
         rel = path.relative_to(root)
         check(rel.parts[0] in SHELVES, path, "skill is outside a shelf")
@@ -123,6 +134,8 @@ def lint(root=ROOT):
         name, source = entry["name"], entry["source"]
         check(name not in plugin_names, market_path, f"duplicate plugin: {name}")
         plugin_names.add(name)
+        if "version" in entry:
+            check(entry["version"] == version, market_path, f"{name} version differs from VERSION")
         if not isinstance(source, str) or not source.startswith("./") or ".." in Path(source).parts:
             errors.append(f"{market_path.relative_to(root)}: {name} must use a local ./ source")
             continue
@@ -141,9 +154,12 @@ def lint(root=ROOT):
         refs = plugin.get("skills", [])
         check(isinstance(refs, list) and bool(refs), manifest, "list each skill directory explicitly")
         plugin_skills = set()
-        for ref in refs:
+        for ref in refs if isinstance(refs, list) else []:
+            if not isinstance(ref, str) or not ref.startswith("./") or ".." in Path(ref).parts:
+                check(False, manifest, f"skill path must be a local ./ path without ..: {ref}")
+                continue
             target = (directory / ref).resolve()
-            check(ref.startswith("./") and target.is_relative_to(directory), manifest, f"skill path escapes plugin: {ref}")
+            check(target.is_relative_to(directory), manifest, f"skill path escapes plugin: {ref}")
             check(target in skills, manifest, f"skill path has no canonical SKILL.md: {ref}")
             check(target not in plugin_skills, manifest, f"duplicate skill path: {ref}")
             plugin_skills.add(target)
@@ -155,8 +171,13 @@ def lint(root=ROOT):
         check(2 <= len(cases) <= 3, manifest, "provide two or three trigger cases")
         for case_path in cases:
             case = yaml.load(case_path.read_text(), Loader=UniqueLoader)
+            if not isinstance(case, dict):
+                check(False, case_path, "eval case must be a mapping")
+                continue
+            execution = case.get("execution")
             check(case.get("schema_version") == "1.1" and bool(case.get("name")), case_path, "invalid eval schema or name")
-            check(bool(case.get("execution", {}).get("prompt")) and bool(case.get("graders")), case_path, "eval needs a prompt and graders")
+            check(isinstance(execution, dict) and bool(execution.get("prompt")) and bool(case.get("graders")),
+                  case_path, "eval needs a prompt and graders")
 
     for manifest in manifests - listed:
         check(False, manifest, "plugin manifest is not in the marketplace")

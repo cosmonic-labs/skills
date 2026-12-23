@@ -80,7 +80,8 @@ python3 scripts/check-plugins.py validate
 ```
 
 The lint checks frontmatter fields and types, description length, names, shelf
-ownership, explicit plugin paths, eval presence, and shared versions. It scans
+ownership, explicit plugin paths, the absence of symlinks, eval presence, and
+shared versions. It scans
 all files in the `webassembly/`, `brand/`, and `interfaces/` shelves for product
 MCP tool names, including references and evals. Repository documentation and
 `contracts/` are outside that skill rule. Product tool names must exist in `contracts/mcp-tools.json`.
