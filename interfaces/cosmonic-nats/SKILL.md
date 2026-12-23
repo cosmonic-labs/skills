@@ -233,17 +233,17 @@ timer trap). It carries the measured numbers and the full error catalogue.
 
 ## References
 
-- `references/patterns.md` — the seven patterns in depth: dial-in questions, shipped
+- `references/patterns.md`: the seven patterns in depth, with dial-in questions, shipped
   manifest config, local NATS setup, pitfalls, and measured limits per pattern.
-- `references/wasmcloud-nats.md` — the interface: every WIT function and error variant,
-  binding config keys by layer, grants, Desktop's `nats.yaml`, Rust/Go idioms.
-- `references/nats-concepts.md` — NATS itself: subjects, core patterns, JetStream
+- `references/wasmcloud-nats.md`: the interface, with every WIT function and error variant,
+  binding config keys by layer, grants, Desktop's `nats.yaml`, and Rust and Go idioms.
+- `references/nats-concepts.md`: NATS itself, covering subjects, core patterns, JetStream
   streams/consumers/retention, KV and object store semantics, connection, security
   overview, server config, subject mapping, monitoring, the `nats` CLI, common
   mistakes. (Adapted from kaustavdm/nats-skill; its client snippets are `nats.go`,
   which is the operator/tooling side here, never the guest.)
 - `references/nats-jetstream.md`, `references/nats-security.md`,
-  `references/nats-server.md` — the deep NATS references (stream/consumer config
+  `references/nats-server.md`: the deep NATS references (stream/consumer config
   fields, NKey/JWT/TLS/auth callout, server config/clustering/leaf nodes/embedding).
 
 Related skills: **cosmonic-sandbox** (Desktop's scaffold, build, and deploy loop), **cosmonic-nats-tuning**

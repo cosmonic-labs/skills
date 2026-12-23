@@ -439,7 +439,7 @@ from the pairing of signatures, not from the loudest one.
 |---|---|---|
 | `could not create Stream: insufficient storage resources available (10047)` | Requested `max-bytes` exceeds `max_storage`, which the server auto-sizes **from free disk at startup** - a stale limit survives freeing space. | Free disk, then **restart NATS** so it re-detects. |
 | `could not purge Stream: … permission denied (10051)` | Aftermath of a full disk: the store directory was recreated root-owned. Reads as a permissions bug; it is a disk bug. | In the measured Kubernetes setup the store is an `emptyDir`: delete the NATS pod to clear it, re-create streams, and size runs so it does not recur. |
-| Loss with no host plugin warning at all | Stream `max-bytes` reached with `discard: old` - messages dropped before the consumer saw them. At 5 MB, a 1 GB stream holds ~200 messages. | `max_bytes ≥ burst × payload`. |
+| Loss with no host plugin warning at all | Stream `max-bytes` reached with `discard: old`: messages dropped before the consumer saw them. At 5 MB, a 1 GB stream holds ~200 messages. | `max_bytes ≥ burst × payload`. |
 | `kv put failed: ack error: timed out: didn't receive ack in time` | Publish-ack timeout, not memory. The dominant KV failure at ≥1 MB. | `request-timeout-ms: "10000"`. |
 
 ### Settlement

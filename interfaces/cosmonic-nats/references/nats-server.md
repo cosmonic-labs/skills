@@ -1,6 +1,6 @@
 # NATS server deployment reference (config, clustering, leaf nodes, embedding)
 
-> Adapted from [kaustavdm/nats-skill](https://github.com/kaustavdm/nats-skill) (`server-deployment.md`, MIT — see `../LICENSE-MIT`). NATS-general reference: the code snippets are `nats.go`, which with the `wasmcloud:nats` interface is the **operator and tooling** side (provisioning, the `nats` CLI, server config), never the guest — a component uses the `wasmcloud:nats` WIT interface in `wasmcloud-nats.md` instead.
+> Adapted from [kaustavdm/nats-skill](https://github.com/kaustavdm/nats-skill) (`server-deployment.md`, MIT; see `../LICENSE-MIT`). NATS-general reference: the code snippets are `nats.go`, which with the `wasmcloud:nats` interface is the **operator and tooling** side (provisioning, the `nats` CLI, server config), never the guest; a component uses the `wasmcloud:nats` WIT interface in `wasmcloud-nats.md` instead.
 
 Sources:
 - https://docs.nats.io/running-a-nats-service/configuration

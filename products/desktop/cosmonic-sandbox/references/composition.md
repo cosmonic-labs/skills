@@ -105,7 +105,7 @@ newer one with `cargo install wac-cli`.
   single component.
 - **Grant capabilities on the composed component, not the parts.** Because only the
   composed artifact is deployed, its `hostInterfaces` + `allowedHosts` are the whole
-  set of capabilities it gets. Don't over-grant to "make the plug work" — a plug needing no
+  set of capabilities it gets. Don't over-grant to "make the plug work"; a plug needing no
   network shouldn't drag an allowlist entry into the deployment.
 - **Local unsigned image:** for local dev the same
   `desktop.cosmonic.com/unsafe-allow-unsigned: "true"` annotation applies; never carry

@@ -302,12 +302,12 @@ wasm-tools print <out>.wasm | grep -qE 'async-lift|task-return'
 
 ## References
 
-- `references/patterns.md` — the four patterns in depth: the shipped manifest of each, the
+- `references/patterns.md`: the four patterns in depth, with the shipped manifest of each, the
   env contract of the services, the operational limits, and the pitfalls per pattern.
-- `references/cosmonic-kafka.md` — the interface: every WIT function, the `error` record and
+- `references/cosmonic-kafka.md`: the interface, with every WIT function, the `error` record and
   how to read it, the config keys by owner (host plugin, workload, refused, or bounded), the
   built-in limits, Desktop's `kafka.yaml`, and Rust idioms for streams and responses.
-- `references/troubleshooting.md` — symptom → cause → fix, including the failures with no
+- `references/troubleshooting.md`: symptom → cause → fix, including the failures with no
   log line at all.
 
 Related skills: **cosmonic-sandbox** (Desktop's build, push, and apply loop), **cosmonic-nats** (the same host-owned

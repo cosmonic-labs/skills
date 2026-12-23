@@ -1,6 +1,6 @@
 # NATS security reference (NKey, JWT/operator, permissions, TLS, auth callout)
 
-> Adapted from [kaustavdm/nats-skill](https://github.com/kaustavdm/nats-skill) (`security.md`, MIT — see `../LICENSE-MIT`). NATS-general reference: the code snippets are `nats.go`, which with the `wasmcloud:nats` interface is the **operator and tooling** side (provisioning, the `nats` CLI, server config), never the guest — a component uses the `wasmcloud:nats` WIT interface in `wasmcloud-nats.md` instead.
+> Adapted from [kaustavdm/nats-skill](https://github.com/kaustavdm/nats-skill) (`security.md`, MIT; see `../LICENSE-MIT`). NATS-general reference: the code snippets are `nats.go`, which with the `wasmcloud:nats` interface is the **operator and tooling** side (provisioning, the `nats` CLI, server config), never the guest; a component uses the `wasmcloud:nats` WIT interface in `wasmcloud-nats.md` instead.
 
 Source: https://docs.nats.io/nats-concepts/security
 
