@@ -53,7 +53,7 @@ enough. Versions are the ones the skill's table verifies (2026-09-01).
 - Prebuilt toolchains: <https://github.com/dicej/go/releases>, tag
   `go1.25.5-wasi-on-idle-v2` (the exact tag componentize-go v0.4.1 hardcodes):
   `go-{darwin-arm64,linux-amd64,linux-arm64,windows-amd64}-bootstrap.tbz`. No
-  darwin-amd64, no windows-arm64 (cosmonic/desktop#433).
+  darwin-amd64, no windows-arm64.
 
 ## WASI p3 / component model
 
@@ -65,10 +65,10 @@ enough. Versions are the ones the skill's table verifies (2026-09-01).
 
 ## Cosmonic Desktop
 
-- `docs/GO-TOOLCHAIN-AIRGAP.md` in <https://github.com/cosmonic/desktop>: the air-gapped
-  Go module (`go-mirror.tar`, `manifest.json`, the `bundle_go` / `go_wrapper` switches),
-  the `~/.local/bin/componentize-go` wrapper and its guarantees, the offline
-  environment, the RHEL 9 runbook.
-- `docs/INSTALL.md` "Windows on ARM64": the `windows-amd64` build under emulation.
-- The starters: `daemon/crates/cosmonicd/templates/go-http` (Shape A) and
-  `templates/go-nats-*` (Shape B; each ships `docs/building.md`).
+- The air-gap installer's Go module (Desktop 0.5.27 and later) bundles the patched Go,
+  componentize-go v0.4.1, and a seeded module cache. It writes a
+  `~/.local/bin/componentize-go` wrapper that carries the offline Go environment and
+  never replaces a componentize-go the user installed. It works on RHEL 9 and newer.
+- Windows on ARM64: Desktop uses the `windows-amd64` build under emulation.
+- The starters Desktop compiles in: `go-http` (Shape A) and the `go-nats-*` set
+  (Shape B; each ships `docs/building.md`).

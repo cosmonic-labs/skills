@@ -364,8 +364,8 @@ Path A templates (compiled into the daemon) or the bundled `assets/skeletons/rus
 Rust builds work offline once crates are cached or vendored (`Cargo.lock` pins versions but not
 sources — a build hanging on "Updating crates.io index" is a missing mirror, not broken code).
 `ts-http` needs Node and fetches WIT deps, so it does not build offline. **Go does**, on the
-comprehensive `-airgap` installer's **Go module** (on by default in that build; cosmonic/desktop
-#434/#447): a pinned patched Go and `componentize-go` v0.4.1 with a seeded module cache covering
+comprehensive `-airgap` installer's **Go module** (on by default in that build, in Desktop
+0.5.27 and later): a pinned patched Go and `componentize-go` v0.4.1 with a seeded module cache covering
 both `go-nats-*` and `go-http`, plus `wac`. Such an install also writes a `componentize-go` wrapper
 into `~/.local/bin` carrying the offline Go environment (`GOROOT`, `GOPROXY=off`, `GOMODCACHE`),
 so a build you run yourself in a terminal is offline too — and it never overwrites a

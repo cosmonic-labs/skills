@@ -4,7 +4,7 @@ What the guest imports, what the host enforces, and the Rust idioms the template
 WIT is vendored into every scaffold at `wit/deps/cosmonic-kafka-0.5.0/package.wit` — read it
 for the full doc comments; this is the working summary. Served by Cosmonic Control's native
 `plugin-kafka` (librdkafka in the host process), which Cosmonic Desktop compiles into its
-daemon behind the default-on `kafka` feature (`daemon/docs/KAFKA.md` in cosmonic/desktop).
+daemon behind the default-on `kafka` feature.
 
 ## Design, in three sentences
 

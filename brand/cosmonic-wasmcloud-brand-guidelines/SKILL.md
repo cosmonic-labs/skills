@@ -134,14 +134,14 @@ When creating diagrams, use the official wasmCloud & Wasm Excalidraw library whi
 
 When drawing diagrams with the Excalidraw MCP server, always:
 
-1. **Use the wasmCloud library** — load components from the library above rather than drawing from scratch
+1. **Use the wasmCloud library.** Load components from the library above rather than drawing from scratch.
 2. **Use wasmCloud brand colors** in all diagram elements:
    - Primary: Green Aqua (`#00C389`) for main elements, connections, and accents
    - Backgrounds: Light blue (`#e5f2ff`), light gray (`#f4f7fa`, `#f8f9fa`)
    - Dark elements: Deep green (`#007054`), teal (`#00bc8e`)
    - Text/outlines: Gunmetal (`#253746`) or Space Blue (`#002E5D`)
    - Borders/dividers: Gainsboro (`#D9E1E2`)
-3. **Avoid default Excalidraw colors** — replace them with the brand palette above
+3. **Avoid default Excalidraw colors.** Replace them with the brand palette above.
 
 ## Usage Guidelines
 

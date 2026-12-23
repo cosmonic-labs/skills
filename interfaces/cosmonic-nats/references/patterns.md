@@ -2,10 +2,10 @@
 
 Fourteen templates — seven use cases × Rust and Go — compiled into Cosmonic Desktop as
 the `rust-nats-<pattern>` / `go-nats-<pattern>` starters (see `cosmonic-sandbox`
-for Desktop scaffolding, or use the upstream templates on other hosts). Every one
-is extracted from a component that ran in the `nats-2.8-testing` campaign (186 measured
-cells at 16 KiB, then 1/2/5 MB sizing, both languages), so the guidance is measurement,
-not opinion. All seven pass at every size tested once configured; the configuration is
+for Desktop scaffolding, or use the templates in `cosmonic-labs/awesome-cosmonic` on other
+hosts). Every one is extracted from a component that ran in Cosmonic's NATS 2.8 test
+campaign (186 measured cells at 16 KiB, then 1/2/5 MB sizing, both languages), so the
+guidance is measurement, not opinion. All seven pass at every size tested once configured; the configuration is
 the `cosmonic-nats-tuning` skill.
 
 Common layout of every scaffold: `.wash/config.yaml` (build + the binding under

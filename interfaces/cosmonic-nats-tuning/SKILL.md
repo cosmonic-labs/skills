@@ -2,11 +2,11 @@
 name: cosmonic-nats-tuning
 description: "Tune or debug NATS and JetStream components with dropped, duplicate, stalled, or disconnected messages, nats IO errors, throughput limits, large payloads, and capacity, ack, timeout, or poolSize changes. Applies to wasmcloud:nats on any wasmCloud v2 host that serves it, including nats.io and Synadia setups. Covers measured burst capacity, max-in-flight, ack windows, max-ack-pending, 1 to 5 MB payloads, instance reuse, fan-out memory, OOM, ephemeral consumers, KV timeouts, settlement and fetch errors, and the Go timer trap. Pair with cosmonic-nats for building and, on Desktop, cosmonic-sandbox for deployment."
 license: Apache-2.0
-compatibility: Applies to components on the wasmcloud:nats@0.1.0 driver (Cosmonic Desktop, wasmCloud v2.8+, Cosmonic Control). Numbers were measured in the nats-2.8-testing campaign on a 512 Mi host with NATS 2.12 and JetStream; treat them as calibrated starting points and re-measure on the target host.
+compatibility: Applies to components on the wasmcloud:nats@0.1.0 driver (Cosmonic Desktop, wasmCloud v2.8+, Cosmonic Control). Numbers were measured in Cosmonic's NATS 2.8 test campaign on a 512 Mi host with NATS 2.12 and JetStream; treat them as calibrated starting points and re-measure on the target host.
 metadata:
   version: "2.0.0"
   author: Cosmonic
-  upstream: "cosmonic-labs/nats-2.8-testing templates/nats-tuning.md @ 5a437ac"
+  upstream: "the tuning guide from Cosmonic's NATS 2.8 test campaign; per-pattern envelopes published in cosmonic-labs/awesome-cosmonic components/nats"
 ---
 
 # Cosmonic NATS tuning

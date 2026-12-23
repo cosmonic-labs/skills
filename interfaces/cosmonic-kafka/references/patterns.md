@@ -8,7 +8,7 @@ set, tested live against Cosmonic Control 0.11.0 on wasmCloud 2.9). There is no 
 interface is async-only WASI p3, which TinyGo cannot bind, and a template that does not
 compile is worse than one that does not exist.
 
-Where a number below is called *measured*, it comes from the `cosmonic/kafka-demos` campaign
+Where a number below is called *measured*, it comes from Cosmonic's Kafka test campaign
 on the 0.3.0 driver (a real broker on Kubernetes, single Redpanda, 8 cores) and is kept only
 where the mechanism did not change in 0.5.0 — handler dispatch, per-record broker round trips,
 DNS on client bootstrap, broker-restart recovery. Everything about opening a producer is gone

@@ -6,7 +6,7 @@ compatibility: "Requires a wasmCloud v2.8+ host serving wasmcloud:nats@0.1.0 and
 metadata:
   version: "2.0.0"
   author: Cosmonic
-  upstream: "NATS-general references adapted from kaustavdm/nats-skill @ cbdda37 (MIT); templates and tuning from cosmonic-labs/nats-2.8-testing @ 5a437ac"
+  upstream: "NATS-general references adapted from kaustavdm/nats-skill @ cbdda37 (MIT); templates and tuning from Cosmonic's NATS 2.8 test campaign (templates published in cosmonic-labs/awesome-cosmonic components/nats)"
 ---
 
 # Cosmonic NATS: `wasmcloud:nats` components
@@ -90,8 +90,9 @@ returns `ack-owned-by-host` (`in-progress` still works to extend ack-wait).
 
 ## 3. Scaffold and write the handler
 
-Start from a Rust or Go pattern in `cosmonic-labs/nats-2.8-testing`
-(`templates/`, revision `5a437ac`). On Desktop, use `cosmonic-sandbox` to
+Start from a Rust or Go pattern in
+[`cosmonic-labs/awesome-cosmonic`](https://github.com/cosmonic-labs/awesome-cosmonic/tree/main/components/nats)
+(`components/nats/`). On Desktop, use `cosmonic-sandbox` to
 scaffold the matching `rust-nats-<pattern>` or `go-nats-<pattern>` starter.
 Every scaffold has the same shape:
 
@@ -209,8 +210,8 @@ handler, same binding, and either target produces a component with the async exp
 
 **Go:** componentize-go **v0.4.1** — the version Cosmonic Desktop pins and its air-gap Go module
 ships, with the async wit-bindgen-go compiled in. Install per the **cosmonic-go** skill (release
-archive, never `go install` on Windows-on-ARM — use the `windows-amd64` build there;
-cosmonic/desktop#433); it downloads a patched Go for async worlds, and the note
+archive, never `go install` on Windows on ARM, where you use the `windows-amd64`
+build); it downloads a patched Go for async worlds, and the note
 `does not support async operation; will use downloaded version` is expected. Build: `componentize-go -d ./wit -w <world> bindings --format && go mod tidy
 && componentize-go -d ./wit -w <world> build -o <name>.wasm` (the scaffold's
 `.wash/config.yaml` does exactly this; `make build`/`make verify` too). Pass `-w`

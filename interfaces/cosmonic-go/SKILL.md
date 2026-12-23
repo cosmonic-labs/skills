@@ -2,7 +2,7 @@
 name: cosmonic-go
 description: "Build or debug Go and TinyGo WebAssembly components, componentize-go, wit-bindgen-go, go-http, and go-nats starters on async WASI p3. Covers verified toolchain versions, installs on macOS, Linux, Windows, and Windows on ARM64, SDK and WIT-first builds, world pins, async tags, empty bindings, go.mod rewrites, and offline builds. Works on wasmCloud v2 hosts serving the required interfaces. Includes Desktop air-gap module details. Pair with cosmonic-nats for NATS patterns and, on Desktop, cosmonic-sandbox for deployment."
 license: Apache-2.0
-compatibility: "Requires Go 1.25+, componentize-go, and a wasmCloud v2 host serving the component's async WASI p3 interfaces. Desktop 0.5.27+ provides the go-http and go-nats starters; its online install does not provision Go, while its air-gap Go module bundles it. Patched offline Go builds are unavailable for Intel macOS and Windows on ARM64 (cosmonic/desktop#433)."
+compatibility: "Requires Go 1.25+, componentize-go, and a wasmCloud v2 host serving the component's async WASI p3 interfaces. Desktop 0.5.27+ provides the go-http and go-nats starters; its online install does not provision Go, while its air-gap Go module bundles it. Patched offline Go builds are unavailable for Intel macOS and Windows on ARM64."
 metadata:
   version: "2.0.0"
   author: Cosmonic
@@ -85,7 +85,7 @@ whether that Go carries the async patch). You install:
 | Linux x64 / arm64 | `componentize-go-linux-amd64.tar.gz` / `-linux-arm64.tar.gz` → `~/.local/bin/`. glibc-dynamic; RHEL 9 (glibc 2.34) and newer are fine. |
 | Windows x64 | `componentize-go-windows-amd64.zip` → a directory on `PATH` (e.g. `%USERPROFILE%\bin`). |
 | **Windows on ARM64** | **The same `windows-amd64` zip** — there is no arm64 asset, and it runs under x64 emulation (verified on Windows 11 ARM64, build 10.0.26200: a `go-nats-core-subscriber` built, deployed and served traffic). **Do not `go install`** (its bootstrap 404s and the leftover launcher shadows the real binary). The patched Go componentize-go downloads is also the `windows-amd64` build, also fine under emulation. |
-| macOS (Intel) | No patched Go exists, so the **async build is unavailable** (cosmonic/desktop#433). Prefer Rust there. |
+| macOS (Intel) | No patched Go exists, so the **async build is unavailable**. Prefer Rust there. |
 
 `go install github.com/bytecodealliance/componentize-go@latest` works on the other
 hosts but leaves a self-bootstrapping launcher that needs network on its first run;

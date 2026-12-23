@@ -2,7 +2,7 @@
 
 Author and edit released skills in this repository. Keep each skill name stable,
 choose the shelf that matches its scope, and submit changes here. Do not edit
-agent-integrations, a mirror, or a product's vendored copy as a second skill source.
+a downstream packaging repository, a mirror, or a product's vendored copy as a second skill source.
 Work for unshipped features follows [EMBARGOED.md](EMBARGOED.md).
 
 ## Shelf and file layout
@@ -129,7 +129,7 @@ marketplace owner contact remains in its manifest.
 `VERSION` is the one repository version. Every `plugin.json`, the marketplace,
 and every existing `metadata.version` use it. The initial shelf migration bumps
 the marketplace from 1.0.0 to **2.0.0** because source paths change. The imported
-skill baseline is agent-integrations v1.3.1; that historical release number is not
+skill baseline is the v1.3.1 skill release; that historical release number is not
 a second version stream in this repository.
 
 For the next release, choose the appropriate semantic version and run, for example:

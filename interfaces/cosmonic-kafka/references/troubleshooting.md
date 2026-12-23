@@ -4,7 +4,7 @@ Symptom → cause → fix, for the messages you will see from the daemon's apply
 response, in the host log, in a component's response, or in broker tooling — organised by
 symptom, with the failures that produce **no message at all** last, because they look
 identical to "still running". The bind-time sentences are the plugin's and Desktop's own
-(`cosmonic:kafka@0.5.0`); the runtime symptoms are distilled from the `cosmonic/kafka-demos`
+(`cosmonic:kafka@0.5.0`); the runtime symptoms are distilled from Cosmonic's Kafka test
 campaign and the `awesome-cosmonic` template notes.
 
 **The rule that prevents most wasted time:** never declare a consumer stalled, done or healthy

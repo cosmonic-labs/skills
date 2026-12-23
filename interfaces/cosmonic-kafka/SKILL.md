@@ -6,7 +6,7 @@ compatibility: "Requires Rust with the wasm32-wasip2 target, a wasmCloud v2 host
 metadata:
   version: "2.0.0"
   author: Cosmonic
-  upstream: "templates from cosmonic-labs/awesome-cosmonic components/kafka @ f5326286 (the set Cosmonic Desktop vendors); binding rules from cosmonic/desktop daemon/docs/KAFKA.md and Control's plugin-kafka; the measured numbers from the cosmonic/kafka-demos campaign on the 0.3.0 driver, kept where the mechanism is unchanged"
+  upstream: "templates from cosmonic-labs/awesome-cosmonic components/kafka @ f5326286 (the set Cosmonic Desktop vendors); binding rules from Control's plugin-kafka, which Cosmonic Desktop compiles in; the measured numbers from Cosmonic's Kafka test campaign on the 0.3.0 driver, kept where the mechanism is unchanged"
 ---
 
 # Cosmonic Kafka: `cosmonic:kafka` components
