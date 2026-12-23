@@ -28,14 +28,14 @@ cosmonic-nats/
 
 ## Provenance
 
-- The seven patterns, their manifests, the build facts and every measured number come
+- The seven patterns, their manifests, the build facts, and every measured number come
   from the `cosmonic-labs/nats-2.8-testing` campaign (templates @ `5a437ac`), which is
   also where Cosmonic Desktop's `rust-nats-*` / `go-nats-*` starters are vendored from.
 - `references/nats-*.md` are adapted from
   [kaustavdm/nats-skill](https://github.com/kaustavdm/nats-skill) @ `cbdda37` (MIT,
   `LICENSE-MIT`), repointed at this directory's file names and prefaced with the one
-  correction that matters here: with this driver the guest never holds a NATS connection —
-  the `nats.go` snippets are the operator/tooling side.
+  correction that matters here: with this driver the guest never holds a NATS connection, so
+  the `nats.go` snippets are the operator and tooling side.
 
 ## Design invariants
 
@@ -43,6 +43,6 @@ cosmonic-nats/
   manifest that carries one is refused. Everything in this skill assumes it.
 - **Grants are deny-by-default and separate**, and lifecycle (streams, consumers,
   buckets) is out-of-band. A "can't reach X" is provisioning or a grant, not code.
-- **Prefer the JetStream consumer when unsure** — it paces delivery by ack.
-- **No numbers without a measurement.** Capacities, latencies and memory peaks quoted
+- **Prefer the JetStream consumer when unsure.** It paces delivery by ack.
+- **No numbers without a measurement.** Capacities, latencies, and memory peaks quoted
   here are the campaign's; anything else says so.

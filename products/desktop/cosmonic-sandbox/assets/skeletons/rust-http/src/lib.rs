@@ -2,7 +2,7 @@
 //!
 //! Starting point for a Path-B `wash build` + `cosmonic_workload_apply` project. It exports the p3
 //! `wasi:http/handler@0.3.0` interface (not the p2 `incoming-handler`), so the deployed workload
-//! lands on the host's **warm-instance pool** — set `poolSize` on the component for throughput (see
+//! lands on the host's **warm-instance pool**. Set `poolSize` on the component for throughput (see
 //! `deploy/deploy.yaml` and `references/crds.md`). It demonstrates the three things almost every app
 //! needs: serving a static HTML page (`/`), a JSON API endpoint with a URL-decoded query parameter
 //! (`/api/echo?msg=hi`), and panic-free error handling under the strict workspace lints. Edit the

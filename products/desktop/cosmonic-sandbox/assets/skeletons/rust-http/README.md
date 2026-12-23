@@ -2,7 +2,7 @@
 
 A minimal, **builds-clean** Rust HTTP component for Cosmonic Desktop (Path B). It exports the WASI
 **Preview 3** `wasi:http/handler@0.3.0` interface (via the `wasip3` crate), so a deployed workload is
-**warm-pool capable** — set `poolSize` in `deploy/deploy.yaml`. Use it as a starting point: `cp -r`
+**warm-pool capable**: set `poolSize` in `deploy/deploy.yaml`. Use it as a starting point: `cp -r`
 it and edit.
 
 ```bash
