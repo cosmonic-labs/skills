@@ -96,7 +96,7 @@ Runs and transpiles components for Node.js and browsers. Its starter templates d
 
 - Supports the async wasip3 worlds. Hosts may pin a specific 0.3.x (for example `wasi:http/handler@0.3.0`), so match the version your component imports.
 - Provides `wasmcloud:*` interfaces such as `wasmcloud:secrets`.
-- `wasmcloud:wash` is not published; build plugins with `wash build --skip-fetch`.
+- `wasmcloud:wash` is not published; build `wash` plugins with `wash build --skip-fetch`.
 
 ```bash
 wash build    # run the project's build command

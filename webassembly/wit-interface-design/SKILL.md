@@ -14,7 +14,7 @@ Every component's contract has four parts. Settle each one before writing WIT.
 
 | Area | Question | Where it lives in WIT |
 |------|----------|-----------------------|
-| **Triggers** | What events, requests or streams start the component's work? | **Exports** |
+| **Triggers** | What events, requests, or streams start the component's work? | **Exports** |
 | **Responses** | What does it return, and who owns the data? | Return types, `own` vs `borrow`, `stream` / `future` |
 | **Side-effects** | What can it change outside itself? | **Imports**, one per capability |
 | **Errors** | Which failures does it deliberately return? | `result<T, E>` with a typed `E` |
@@ -29,7 +29,7 @@ A good WIT API is strictly decoupled (names a capability, not a vendor), virtual
 
 **One singular thing = a labeled import.** To give a guest one secret, import `db-password: wasmcloud:secrets/secret` with `get: async func() -> secret`, not `get(key: string)`. There is no key to forge, and the runtime can check the binding before instantiation. Also in [capability-grants.md](references/capability-grants.md).
 
-**Import WASI; never reinvent it.** Clocks, random, filesystem, sockets, name lookup, HTTP and stdio already exist. Reuse its interfaces and types (`duration`, `ip-address`) so grants stay legible and components stay interoperable. See [capability-grants.md](references/capability-grants.md).
+**Import WASI; never reinvent it.** Clocks, random, filesystem, sockets, name lookup, HTTP, and stdio already exist. Reuse its interfaces and types (`duration`, `ip-address`) so grants stay legible and components stay interoperable. See [capability-grants.md](references/capability-grants.md).
 
 **Keep interfaces granular.** Split by independently grantable power (read vs write, lookup vs reveal, consumer vs producer). A guest that only needs one power shouldn't receive another.
 
@@ -45,11 +45,11 @@ A good WIT API is strictly decoupled (names a capability, not a vendor), virtual
 
 **Version for compatibility.** `@since` on every interface; `@deprecated` instead of deleting; break only on a minor bump at `0.x` or a major bump at `1.0+`. See [versioning.md](references/versioning.md).
 
-**Name consistently.** Kebab-case, verb-first functions, `get-` / `set-` on resource accessors, shared types in an interface named `types`, uppercase acronyms only when required (`DNS-error`). Details, worlds, types and documentation in [conventions.md](references/conventions.md).
+**Name consistently.** Kebab-case, verb-first functions, `get-` / `set-` on resource accessors, shared types in an interface named `types`, uppercase acronyms only when required (`DNS-error`). Details, worlds, types, and documentation in [conventions.md](references/conventions.md).
 
 ## Review checklist
 
-1. Can you state triggers (exports), responses and ownership, side-effects (imports) and errors in one sentence each?
+1. Can you state triggers (exports), responses and ownership, side-effects (imports), and errors in one sentence each?
 2. Does it reimplement something WASI already provides? Import it instead.
 3. Is every function `async` (except time-sensitive ones), and could another guest implement the interface?
 4. Can each import be read as "the guest may ___"? Does any interface grant more than one independent power?
@@ -57,7 +57,7 @@ A good WIT API is strictly decoupled (names a capability, not a vendor), virtual
 6. Are all resources singular nouns, with ownership and lifetimes documented?
 7. Could a single-value grant be a labeled import instead of a key parameter?
 8. Is `@since` on every interface, with retired items `@deprecated` rather than removed?
-9. Is every interface, type, case and function documented with `///`?
+9. Is every interface, type, case, and function documented with `///`?
 
 ## Reference files
 

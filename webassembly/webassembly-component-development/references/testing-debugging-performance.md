@@ -24,7 +24,7 @@ Test in the runtime you deploy to as early as possible. Behavior differs by runt
 
 ### 3. Host harness
 
-Embed Wasmtime in a Rust test to instantiate a component, call its exports and supply controlled imports (clocks, files, environment). Check the current `wasmtime` and `wasmtime-wasi` docs for the API; it changes between releases, and wasip3 async calls use the concurrent APIs (`call_concurrent`, `run_concurrent`).
+Embed Wasmtime in a Rust test to instantiate a component, call its exports, and supply controlled imports (clocks, files, environment). Check the current `wasmtime` and `wasmtime-wasi` docs for the API; it changes between releases, and wasip3 async calls use the concurrent APIs (`call_concurrent`, `run_concurrent`).
 
 ### 4. Native fallbacks for unit tests
 

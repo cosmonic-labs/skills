@@ -57,6 +57,6 @@
 Design each interface with the `wit-interface-design` skill. These describe the shape of the world, not the WIT.
 
 - **Gateway / microservices:** an HTTP `service` component imports narrow capabilities for each downstream service and exports `wasi:http/handler`.
-- **Plugin architecture:** the core component defines a small plugin interface and imports it; each plugin exports it. Because the interface is virtualizable, plugins can be swapped, wrapped or mocked.
+- **Plugin architecture:** the core component defines a small plugin interface and imports it; each plugin exports it. Because the interface is virtualizable, plugins can be swapped, wrapped, or mocked.
 - **Data pipeline:** stages import a source and export a sink with matching `stream<T>` types, so stages compose in sequence without adapters.
-- **Middleware chain:** components that import and export the same interface (such as `wasi:http/handler`), stacked for logging, auth and caching.
+- **Middleware chain:** components that import and export the same interface (such as `wasi:http/handler`), stacked for logging, auth, and caching.

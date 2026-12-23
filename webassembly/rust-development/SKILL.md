@@ -22,7 +22,7 @@ Run these before every commit, in the form the project defines them. The project
 
 ```bash
 cargo fmt                       # format (cargo +nightly fmt when rustfmt.toml uses unstable options)
-cargo clippy -- -D warnings     # lint with no warnings (for a component, add --target wasm32-wasip3)
+cargo clippy -- -D warnings     # lint with no warnings (for a WebAssembly component, add --target wasm32-wasip3)
 cargo test                      # tests pass
 cargo doc --no-deps             # docs build
 ```
@@ -56,7 +56,7 @@ These guidelines are based on:
 ## Code Review Checklist
 
 ### Required
-- [ ] Code passes `cargo clippy -- -D warnings` (for a component, `cargo clippy --target wasm32-wasip3 -- -D warnings`), and every check the project's CI runs
+- [ ] Code passes `cargo clippy -- -D warnings` (for a WebAssembly component, `cargo clippy --target wasm32-wasip3 -- -D warnings`), and every check the project's CI runs
 - [ ] Code is formatted with the project's rustfmt (`cargo fmt`, or `cargo +nightly fmt` when `rustfmt.toml` uses unstable options)
 - [ ] Tests pass with `cargo test`
 

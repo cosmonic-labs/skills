@@ -155,7 +155,7 @@ cargo fmt
 
 # Lint (required: must pass with no warnings)
 cargo clippy -- -D warnings
-# For a component, lint for its target
+# For a WebAssembly component, lint for its target
 cargo clippy --target wasm32-wasip3 -- -D warnings
 
 # Test (required)

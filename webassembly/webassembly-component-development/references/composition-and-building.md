@@ -28,7 +28,7 @@ Good boundaries:
 Anti-patterns:
 - Chatty interfaces: many small back-and-forth calls across the boundary. Batch, or return records and streams.
 - Wide catch-all interfaces that grant more than a caller needs
-- Components that assume who implements their imports (host, plugin or peer)
+- Components that assume who implements their imports (host, plugin, or peer)
 
 ## Building Components
 
@@ -73,7 +73,7 @@ wac compose composition.wac -o composed.wasm
 
 ### wasmCloud
 
-wasmCloud deploys components as workloads and wires their imports to hosts, plugins or other components. Deploy with `wash` and the wasmCloud docs at https://wasmcloud.com/docs/.
+wasmCloud deploys components as workloads and wires their imports to hosts, plugins, or other components. Deploy with `wash` and the wasmCloud docs at https://wasmcloud.com/docs/.
 
 ## Build Configuration with .wash/config.yaml
 
