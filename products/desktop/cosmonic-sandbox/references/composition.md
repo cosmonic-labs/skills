@@ -51,7 +51,9 @@ you run the doctor (Settings → Doctor). If `wac` still isn't on PATH, install 
 (the crate; the binary is `wac`) or a release binary from the wac repo.
 
 Confirm the exact flags on your version with `wac plug --help` / `wac compose --help`;
-the surface below matches `wac` 0.8+ (identical through 0.10).
+the surface below matches `wac` 0.8+. wac 0.11 added parser support for the WASI 0.3 WIT
+changes, and the doctor currently provisions 0.10.1. If `wac` rejects a p3 component, install a
+newer one with `cargo install wac-cli`.
 
 ## Compose-then-deploy recipe
 

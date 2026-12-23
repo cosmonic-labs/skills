@@ -111,13 +111,13 @@ p2 — see `references/templates.md`.
 
 4. **Build toolchain.** Desktop's Preflight doctor provisions `rustc` + the `wasm32-wasip2` target +
    `wash` + `wkg`. `cosmonic_template_list` notes still print `rustup target add wasm32-wasip2`; if a
-   build fails with "target may not be installed", run that command yourself (idempotent, safe) —
-   do not stop to hand the user an install step. `ToolchainNotReady` / "updating in the background"
+   build fails with "target may not be installed", run that command yourself (idempotent, safe).
+   Do not stop to hand the user an install step. `ToolchainNotReady` / "updating in the background"
    means provisioning is in progress: wait and retry, or point the user at Desktop's Doctor screen.
    Go, `componentize-go`, and Node are **not** provisioned. `wac` (composition) is advisory: if it's
-   missing, run the doctor or `cargo install wac-cli`. Go 1.25+ and `componentize-go` are the whole Go
-   toolchain; the **cosmonic-go** skill has the known-good versions, the install per OS and the
-   WASI p3 gotchas — read it before the first Go build. Offline machines: see "Air-gapped".
+   missing, run the doctor (Settings → Doctor); `cargo install wac-cli` is the fallback. Go 1.25+ and
+   `componentize-go` are the whole Go toolchain; the **cosmonic-go** skill has the known-good versions,
+   the install per OS, and the WASI p3 gotchas. Read it before the first Go build. Offline machines: see "Air-gapped".
 
 ## Step 0: are you already inside a project?
 
