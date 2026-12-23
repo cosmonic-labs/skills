@@ -29,6 +29,17 @@ skill lists and avoid symlinks or parent-directory paths. Bundles and alternativ
 use the same canonical files. Do not add an implicit `skills/` directory beside an
 explicit list; Claude loads it in addition to custom paths.
 
+When the marketplace comes from GitHub, Claude Code installs a plugin by copying
+its whole source root into the plugin cache (see the
+[plugin loading reference](https://code.claude.com/docs/en/plugins/loading.md)).
+A bundle whose root is a shelf therefore caches every folder in that shelf, not
+just the skills it lists. Installing `webassembly-skills` also copies
+`helm-charts`, `rust-development`, and `wash`, and `cosmonic-interfaces` copies
+each interface folder's own manifest and evals. Only the listed skills load, so
+the cost is disk space, not behavior. This is the trade-off for keeping one copy
+of each skill with no symlinks. Keep shelves small, and keep large assets inside
+the skill that uses them.
+
 Every interface skill belongs to exactly one interface bundle and its one
 single-skill alternative. Every product skill belongs to exactly one product
 plugin. The WebAssembly and brand plugins are exempt from that ownership rule
@@ -76,9 +87,11 @@ MCP tool names, including references and evals. Repository documentation and
 
 `check-plugins.py validate` runs `claude plugin validate --strict` on the
 marketplace and all eleven plugin roots and reports every exit code. The current
-baseline is Claude Code 2.1.349, pinned in the workflow. Schema findings and official
-reference links are in the migration report. `dependencies` is supported but
-unused, so users can disable the interface bundle and choose their own alternatives.
+baseline is Claude Code 2.1.349, pinned in the workflow. The schemas are documented
+in the [plugin manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference.md)
+and the [marketplace reference](https://code.claude.com/docs/en/plugins/marketplace-reference.md).
+`dependencies` is supported but unused, so users can disable the interface bundle
+and choose their own alternatives.
 
 Each plugin has two or three `evals/<case>/case.yaml` trigger cases in the current
 Claude plugin eval format. The original Desktop `evals.json` and
@@ -134,9 +147,7 @@ tag. No tag is created by these scripts. Claude reads `plugin.json` versions for
 updates; the tag gives downstream consumers a stable release to pin.
 
 Each Desktop release updates [contracts/mcp-tools.json](contracts/mcp-tools.json)
-here. agent-integrations will pin the public tag, commit, and tree hash, read the
-canonical shelves, and generate its catalog and platform builds without retaining
-an editable copy of the skill text. Desktop and cosmonic-mcp then update their
-pins. Claude installers must use the marketplace and preserve disabled plugins,
-user replacements, and project pins. The MCP skill off switch and installer scope
-conflict handling require downstream implementation before that migration is done.
+here. Downstream builds must pin the public tag, commit, and tree hash, read the
+canonical shelves, and generate their catalogs and platform packages without
+keeping an editable copy of the skill text. Claude installers must use the
+marketplace and preserve disabled plugins, user replacements, and project pins.

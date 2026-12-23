@@ -22,13 +22,15 @@ use their product's tools. The Desktop skill requires a running Desktop instance
 and its registered MCP server; installing the plugin provides the skill, not the
 application or server.
 
-Work for unshipped features stays in a private fork under the
-[embargo rule](EMBARGOED.md). No workflows skill or Desktop guide is published here.
+Work for unshipped features stays out of this repository under the
+[embargo rule](EMBARGOED.md).
 
 ## Marketplace
 
 The marketplace name remains `cosmonic-labs-skills`. Existing plugin names remain
-valid, so current installs keep the same plugin identifiers.
+valid, so marketplace installs keep the same plugin identifiers. If you installed
+skills by direct URL or from a local clone, see
+[Upgrade from 1.x](#upgrade-from-1x).
 
 | Plugin | Skills |
 | --- | --- |
@@ -69,13 +71,33 @@ claude plugin install wasmcloud-skills@cosmonic-labs-skills
 
 Use `--scope project` on install commands to select project scope. In a running
 Claude Code session, run `/reload-plugins` after shell commands, or restart the
-session. To try this local branch before publication, substitute the absolute
-path to this checkout for `cosmonic-labs/skills` in the marketplace-add command.
+session. To try an unpublished checkout, substitute its absolute path for
+`cosmonic-labs/skills` in the marketplace-add command.
 
 The current schema supports `dependencies`, including version constraints.
 These plugins leave it unset so users can choose and replace skills independently;
 a disabled required dependency can prevent its dependent plugin from loading.
 See the [dependency reference](https://code.claude.com/docs/en/plugins/dependencies.md).
+
+## Upgrade from 1.x
+
+Version 2.0.0 moves every skill from the repository root into a shelf folder. The
+marketplace name and plugin IDs are unchanged, so marketplace installs only need
+the usual update. Direct URLs and local-clone paths to the old root folders no
+longer resolve. Update each one to the new folder:
+
+| 1.x path | 2.x path |
+| --- | --- |
+| `webassembly-component-development` | `webassembly/webassembly-component-development` |
+| `wit-interface-design` | `webassembly/wit-interface-design` |
+| `rust-development` | `webassembly/rust-development` |
+| `wash` | `webassembly/wash` |
+| `helm-charts` | `webassembly/helm-charts` |
+| `cosmonic-wasmcloud-brand-guidelines` | `brand/cosmonic-wasmcloud-brand-guidelines` |
+
+For example, `https://github.com/cosmonic-labs/skills/tree/main/rust-development`
+becomes `https://github.com/cosmonic-labs/skills/tree/main/webassembly/rust-development`,
+and `~/skills/wash` becomes `~/skills/webassembly/wash` after you pull the clone.
 
 ## Replace one interface skill
 
@@ -140,19 +162,16 @@ choices. The downstream installer must handle conflicting scopes explicitly.
 
 ## Downstream builds
 
-agent-integrations will pin this repository by release tag, commit, and tree hash
-and build its platform packages and catalog from these shelves. It remains the
-private build system for the non-Claude packages and mirrors. It will stop owning
-skill text. Desktop and cosmonic-mcp will consume that pinned release.
+Downstream builds, including the packages for other agent platforms, Desktop,
+and cosmonic-mcp, must pin this repository by release tag, commit, and tree hash
+and build from these shelves, never from a second copy of the skill text.
 
 Claude integrations should install marketplace plugins instead of writing a second
 copy into `~/.claude/skills`. Other agents can consume the same Agent Skills
-folders through their existing platform builds. Updating those consumers is a
-separate migration; this local branch does not modify agent-integrations or Desktop.
+folders through their existing platform builds.
 
 Each Desktop release updates the public [MCP contract](contracts/README.md).
-See [CONTRIBUTING.md](CONTRIBUTING.md) for checks and shared version bumps, and
-[the migration report](docs/migration-report.md) for the source diff and validation.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for checks and shared version bumps.
 
 ## License
 
