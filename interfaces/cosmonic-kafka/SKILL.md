@@ -61,7 +61,7 @@ Two questions settle it: *does the work start from an HTTP request or from a rec
 consumer session or a transaction* (no → `handler-consumer`, the default — including when
 it produces; session control → `pull-service`; atomic outputs + offsets → `transactional`).
 
-| Template id (`rust-kafka-…`) | Shape | Guarantee | Reach for it when the user says | Not this if |
+| Template id (`rust-kafka-…`) | How it works | Guarantee | Use it when the user says | Not this if |
 |---|---|---|---|---|
 | `handler-consumer` (**start here**) | host pushes a partition-ordered batch of records to `handle`; add `producer` to publish | at-least-once; DLQ on `permanent` | "consume Kafka", "process each record", "event handler", "filter", "validate", "notify", "sink", "consume → transform → produce", "enrich a topic", "serverless", "scale to zero" | you need assign/pause/seek/rebalance events or your own commit policy (→ pull service), or outputs and offsets must commit in one transaction (→ transactional) |
 | `http-producer` | HTTP request → `send` / `send-batch` on the binding's producer | broker ack per record (`acks` configurable) | "webhook to Kafka", "API that writes to a topic", "ingest gateway", "UI events onto a topic", "produce from a request" | the work is driven by Kafka records rather than HTTP |
@@ -226,7 +226,7 @@ boot), and a binding with neither is refused. The keys that would hand the *host
 capability are refused to a workload on every host — anything loading native code
 (`plugin.library.paths`, `ssl.engine.location`, `ssl.providers`), reading a host file by
 path (`ssl.*.location`, `https.ca.location`, `sasl.kerberos.keytab`, the
-`sasl.oauthbearer.assertion.*.file` keys), running a command or reaching a host-chosen URL
+`sasl.oauthbearer.assertion.*.file` keys), running a command or connecting to a host-chosen URL
 (`sasl.kerberos.kinit.cmd`, `sasl.oauthbearer.token.endpoint.url`), or weakening/flooding
 the host (`enable.ssl.certificate.verification`, `ssl.endpoint.identification.algorithm`,
 `debug`, `statistics.interval.ms`). Credentials are yours: pass TLS material inline as
@@ -239,7 +239,7 @@ the broker, the component does not.
 
 ## 5. Run it
 
-1. **A broker the host can reach, with the topics the manifest names** — the
+1. **A broker the host can connect to, with the topics the manifest names.** The
    plugin does not create topics. Any Kafka-protocol server on `127.0.0.1:9092` locally
    (`docker run -d -p 127.0.0.1:9092:9092 apache/kafka:3.9.0`, `redpanda start --mode
    dev-container`); then `kafka-topics --bootstrap-server 127.0.0.1:9092 --create --topic

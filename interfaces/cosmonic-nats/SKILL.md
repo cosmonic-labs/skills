@@ -174,7 +174,7 @@ idle and delivery stops silently. The complete key set, by layer:
 
 ## 5. Run it on a wasmCloud v2 host
 
-1. **A NATS server the host can reach.** Desktop dials `nats://127.0.0.1:4222` unless
+1. **A NATS server the host can connect to.** Desktop dials `nats://127.0.0.1:4222` unless
    Settings → Built-in plugins → NATS says otherwise. Locally: `nats-server -js`, then
    provision what the manifest names (`nats stream add ORDERS --subjects 'orders.>'
    --defaults`, `nats kv add appkv`). Each scaffold's README lists its exact commands;

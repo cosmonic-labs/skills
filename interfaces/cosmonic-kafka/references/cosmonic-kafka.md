@@ -14,7 +14,7 @@ and topic grant before the component runs, and no WIT function accepts a connect
 property — `producer` is a set of functions on the binding's shared client, `consumer.open()`
 and `transaction.begin()` take no arguments. A plain import uses the unnamed binding; a named
 import (`import orders: cosmonic:kafka/producer@0.5.0;` — `(implements orders)`) selects the
-`name: orders` entry, which is how one workload reaches several clusters, principals or
+`name: orders` entry, which is how one workload connects to several clusters, principals, or
 groups. Every function is `async func` (a component host plugin cannot serve a sync one),
 which is why the package needs wit-bindgen's async support and `wasm32-wasip2`.
 

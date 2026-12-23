@@ -141,7 +141,7 @@ localResources:
   separately from `allowedHosts` (which governs outbound `wasi:http`). It is also deny-by-default:
   an empty/absent list fails every lookup. A p2 HTTP-only component that only calls
   `wasi:http/outgoing-handler` needs `allowedHosts`, not this.
-- **`allowedHostLoopbackPorts`** lets a sandboxed component reach a service on the machine's own
+- **`allowedHostLoopbackPorts`** lets a sandboxed component connect to a service on the machine's own
   loopback (e.g. a local Postgres on `5432`) through the reserved name `host.wasmcloud.internal`.
   Deny-by-default; list only the ports it needs.
 

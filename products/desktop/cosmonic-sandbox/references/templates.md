@@ -46,7 +46,7 @@ Kafka are the exceptions: each has its own starters and its own skill.
 
 ### NATS starters: what is different
 
-- They need a **NATS server** the host can reach (Desktop: Settings → Built-in plugins → NATS,
+- They need a **NATS server** the host can connect to (Desktop: Settings → Built-in plugins → NATS,
   default `nats://127.0.0.1:4222`; `nats-server -js` locally) and the stream/bucket the manifest
   names (`nats stream add LOAD --subjects 'load.>' --defaults`, `nats kv add appkv`) — each
   scaffold's README lists its exact commands. A binding that cannot connect or lacks a grant

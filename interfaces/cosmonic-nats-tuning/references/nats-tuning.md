@@ -59,7 +59,7 @@ Three grant behaviours worth knowing before the first deployment:
 
 - The grants are **separate on purpose**. Publishing to a subject does not
   grant reading the stream that captures it.
-- `stream-allow` on its own reaches nothing readable: stored messages are
+- `stream-allow` on its own grants nothing readable: stored messages are
   checked against `subject-allow` too. Grant the subjects a stream stores
   alongside the stream, or reads return empty rather than erroring.
 - `inbox-prefix` belongs per named binding, never host-wide - two workloads
@@ -476,7 +476,7 @@ after a run.
 The prescriptions in §2 come from a 186-cell test matrix on a `kind` (Kubernetes
 in Docker) cluster running on Podman: a 512 Mi host, NATS 2.12.8 with JetStream, `wasmcloud:nats@0.1.0`, both
 language tracks. The failure shapes are below, because knowing *how* a pattern
-fails is what tells you which knob to reach for. Read them with the caveats in
+fails is what tells you which setting to change. Read them with the caveats in
 §6 "Measurement traps": verdicts are reliable, counts on a shedding cell are
 not.
 

@@ -413,9 +413,9 @@ scripts the same loop; where it and this file disagree, this file and `cosmonic_
 ## Gotchas
 
 - **Chose npm/Python/osascript because it was familiar?** Stop. Every request routed above has a
-  Wasm answer; a host process is never the deliverable. If the app cannot be reached from the
-  sandbox (a GUI with no API), invert the call: the app polls the component
-  (`references/mcp-servers.md` §3).
+  Wasm answer; a host process is never the deliverable. If the sandbox cannot connect to
+  the app (a GUI with no API), invert the call: the app polls the component
+  (`references/mcp-servers.md` §4).
 - **Wrong hostname → 404.** The URL is `http://<config.host>:8200/` and `config.host` is
   `<NAME>.localhost`; the Host-header curl proves routing when in doubt.
 - **MCP server answers 403 / "Forbidden"** → `MCP_ALLOWED_HOSTS` does not list the ingress host.

@@ -18,8 +18,8 @@ the package.
   checked against the workload's grant before anything reaches the server; a name
   outside it returns `denied` and never leaves the host. `subject-allow` covers
   publish/request/core subscriptions, `stream-allow` covers JetStream stream reads,
-  `bucket-allow` covers KV. Stored messages are checked against `subject-allow` too —
-  `stream-allow` on its own reaches nothing readable.
+  `bucket-allow` covers KV. Stored messages are checked against `subject-allow` too, so
+  `stream-allow` on its own grants nothing readable.
 - **Reserved space** is denied regardless of grant: `$JS.`, `$SYS.`, `$KV.`, `$OBJ.`,
   the plugin's own delivery plane, and the lattice's control subjects
   (`runtime.host.*`, `runtime.operator.*`).

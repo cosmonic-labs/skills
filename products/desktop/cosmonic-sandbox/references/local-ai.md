@@ -2,10 +2,10 @@
 
 Read this when the request mentions Ollama, LM Studio, llama.cpp / `llama-server`, vLLM, "my local
 model", "on-device", "private / offline AI", or an OpenAI-compatible endpoint on this machine. The
-model server runs on the **host's loopback**; the sandboxed component reaches it through a
-deliberately narrow door.
+model server runs on the **host's loopback**; the sandboxed component connects to it through one
+narrow, deliberately granted route.
 
-## Reaching the host: `allowedHostLoopbackPorts` + `host.wasmcloud.internal`
+## Connecting to the host: `allowedHostLoopbackPorts` + `host.wasmcloud.internal`
 
 A component cannot dial `127.0.0.1` — loopback is outside the sandbox. Instead it dials the reserved
 name **`host.wasmcloud.internal`** on a port the Workload was granted:
@@ -27,14 +27,14 @@ spec:
 | llama.cpp `llama-server` | `8080` | `http://host.wasmcloud.internal:8080/v1` |
 | vLLM | `8000` | `http://host.wasmcloud.internal:8000/v1` |
 
-**Two keys open this door, and you hold only one.** The workload grant above is inert until the
+**Two settings must both allow it, and you control only one.** The workload grant above is inert until the
 host operator also enables loopback grants in **Cosmonic Desktop → Settings → Security** (the daemon's
 `PUT /v1/egress allow_host_loopback`, off by default). Say this to the user before promising it
 works; a request to `host.wasmcloud.internal` that fails with an egress denial in `cosmonic_logs_query`
 while the code is right means the host-side switch is off. Fail-closed on both sides: an empty
 `allowedHostLoopbackPorts` denies all.
 
-Every OS uses the same `host.wasmcloud.internal` name and the same two-key rule.
+Every OS uses the same `host.wasmcloud.internal` name and needs the same two settings.
 
 ## Calling the model (OpenAI-compatible chat)
 
@@ -89,7 +89,7 @@ that port.
 
 ## No model interface for ordinary workloads
 
-An ordinary workload reaches a local model only through the loopback door above. Desktop does not
+An ordinary workload connects to a local model only through the loopback grant above. Desktop does not
 serve a built-in model interface to workloads, so do not import one or tell the user one is
 available. An agent harness is different: it gets its model from the session through the
 `cosmonic:agent` interfaces (see `agents-and-tools.md`).

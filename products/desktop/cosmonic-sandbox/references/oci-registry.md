@@ -3,7 +3,7 @@
 **Cosmonic Desktop ships this registry built in.** It is the `oci-registry` **system workload**
 (the user can see it under Settings → Admin Workloads) and it is already running whenever the
 Desktop daemon is — **never deploy a registry workload of your own to get a local push target**.
-It is reached through the Desktop ingress on port `8200`; the router strips the port and routes by
+Clients connect to it through the Desktop ingress on port `8200`; the router strips the port and routes by
 Host header, answering the registry on three names: `oci`, `oci.localhost`, and
 `oci.localhost.cosmonic.sh`.
 

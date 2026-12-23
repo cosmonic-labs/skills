@@ -98,7 +98,7 @@ them):
   before your code runs. Do not take a `string` of JSON and parse it yourself.
 - **Return a `result`.** Its `err` goes back to the model as an error it can read and act on, not
   as a failed call. Make the error text say what to change.
-- **The world is the reach.** A world that imports nothing reaches nothing. A tool that calls a
+- **The world sets what the tool can access.** A world that imports nothing can access nothing. A tool that calls a
   web API imports `wasi:http/client@0.3.0`, and one that reads a folder imports
   `wasi:filesystem`; Desktop then decides which hosts or folder those imports can touch when the
   tool is added. Import only what the tool needs.
@@ -130,7 +130,7 @@ person adds a tool in Desktop (below).
 
 ## Ask the person to add it
 
-Only the person adds an agent or a tool, in Desktop, after reviewing what it can reach. You file a
+Only the person adds an agent or a tool, in Desktop, after reviewing what it can access. You file a
 request; Desktop shows it to them; nothing is added until they select **Add**. You cannot approve
 a request, and there is no setting that skips the review.
 
@@ -159,10 +159,10 @@ cosmonic_tool_add_request(image="oci.localhost:8200/tools/<NAME>:0.1.0@sha256:â€
 
 The call returns a request `id` with `state: "pending"`. Then **end your turn** and tell the person
 in plain words: "Cosmonic Desktop is showing a **Waiting for you** card (bottom right). Select
-**Review**, check what it imports and reaches, then select **Add agent** (or **Add tool**)."
+**Review**, check what it imports and what it can access, then select **Add agent** (or **Add tool**)."
 
 Desktop runs the same checks as its manual dialogs: an agent's imports against the allowlist
-above, a tool's preview of what it reaches and the tool definitions an agent receives. When it
+above, a tool's preview of what it can access and the tool definitions an agent receives. When it
 refuses, the person sees why and can **Decline**, which records Desktop's reason.
 
 Read the outcome later with `cosmonic_add_request_status(id)`:
@@ -236,4 +236,4 @@ session starts, and an agent finds it with **Let the agent find tools** on.
 - **A change does not show up**: a re-used tag. Push with a new tag; then a new request if the
   first was never added, else the update steps under [ask the person to add it](#ask-the-person-to-add-it).
 - Never tell the user the sandbox stops prompt injection. It limits what a harness or tool can
-  reach; it does not make what a model reads trustworthy.
+  access; it does not make what a model reads trustworthy.

@@ -119,8 +119,8 @@ Build gate: `cargo build --release` then confirm the export:
 
 ## 4. A desktop-application bridge
 
-A sandboxed component cannot open the app, run AppleScript, or reach an app-local socket — and it
-should not. **Invert the call:** a small script *inside* the app polls the component for work.
+A sandboxed component cannot open the app, run AppleScript, or connect to an app-local socket, and
+it should not. **Invert the call:** a small script *inside* the app polls the component for work.
 
 ```
 MCP client ──tools/call──▶ component ──queue──▶ wasi:keyvalue
@@ -264,8 +264,8 @@ detected coding agent from its UI.
 
 The `http://<NAME>.localhost:8200/` URL and the `claude mcp add` line above are for clients that run
 outside Desktop, such as Claude Code, Claude Desktop, and Cursor. They are not the way for an agent
-session inside Cosmonic Desktop to reach the server. An agent session's tools run sandboxed and
-cannot reach ports on this machine, and the runtime can refuse requests to local addresses even
+session inside Cosmonic Desktop to connect to the server. An agent session's tools run sandboxed
+and cannot connect to ports on this machine, and the runtime can refuse requests to local addresses even
 when `allowedHosts` names `localhost`.
 
 Add the server's component as a tool instead. Desktop sees that the component exports

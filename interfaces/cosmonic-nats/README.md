@@ -45,7 +45,7 @@ cosmonic-nats/
 - **The guest never dials NATS.** Connection keys are the host's (`nats.yaml`); a
   manifest that carries one is refused. Everything in this skill assumes it.
 - **Grants are deny-by-default and separate**, and lifecycle (streams, consumers,
-  buckets) is out-of-band. A "can't reach X" is provisioning or a grant, not code.
+  buckets) is out-of-band. A failure to connect to X is provisioning or a grant, not code.
 - **Prefer the JetStream consumer when unsure.** It paces delivery by ack.
 - **Numbers are measured.** Capacities, latencies, and memory peaks quoted here come from
   that test matrix; an estimate is labeled as one.

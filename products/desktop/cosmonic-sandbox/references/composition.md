@@ -3,7 +3,7 @@
 Most workloads this skill builds need **no** composition: the host satisfies a
 component's interfaces (`wasi:http`, keyvalue, messaging, …) through
 `hostInterfaces`, so you build **one** component and deploy it. Composition is the
-exception — reach for it only when one **guest** component must be wired to
+exception: use it only when one **guest** component must be wired to
 **another guest** component, a link the host model can't express. This reference is
 the compose-then-deploy recipe for those cases.
 
