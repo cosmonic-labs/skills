@@ -4,7 +4,7 @@
 
 Target WASI p3 (0.3.x) component-model async.
 
-- Declare operations `async func` by default. Any call that may do I/O, wait on its implementer, cross a component boundary, or reach a remote backend must be async. Since any implementation may be another component (see "Every API must be virtualizable" below), that is every call except time-sensitive ones such as `system-clock.now`.
+- Declare operations `async func` by default. Any call that may do I/O, wait on its implementer, cross a component boundary, or call a remote backend must be async. Since any implementation may be another component (see "Every API must be virtualizable" below), that is every call except time-sensitive ones such as `system-clock.now`.
 - Use `stream<T>` and `future<result<_, error-code>>` for bulk/incremental data and completion.
 - Don't add `*-async` or `poll`/`pollable` variants; p3 replaces them.
 - Don't invent callbacks, polling resources, or `wasi:io` pollable patterns (p2 style).
