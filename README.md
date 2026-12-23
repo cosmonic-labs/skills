@@ -12,8 +12,6 @@ keep their existing names. The shared version is in [VERSION](VERSION).
 | Brand | [brand](brand) | `cosmonic-wasmcloud-brand-guidelines` | Cosmonic and wasmCloud colors, typography, and diagrams |
 | Cosmonic interfaces | [interfaces](interfaces) | `cosmonic-go`, `cosmonic-nats`, `cosmonic-nats-tuning`, `cosmonic-kafka` | Components on wasmCloud v2 hosts serving the required interfaces |
 | Products | [products/desktop](products/desktop) | `cosmonic-sandbox` | Build, deploy, and verify through Cosmonic Desktop |
-| Products | [products/cosmo](products/cosmo) | None yet | Released Cosmo CLI skills |
-| Products | [products/control](products/control) | None yet | Released Control skills |
 
 WebAssembly, brand, and interface skills do not call Desktop MCP tools.
 Interface skills retain useful Desktop examples, starter details, measured
@@ -21,9 +19,6 @@ limits, and air-gap notes; those details apply to that host. Product skills can
 use their product's tools. The Desktop skill requires a running Desktop instance
 and its registered MCP server; installing the plugin provides the skill, not the
 application or server.
-
-Work for unshipped features stays out of this repository under the
-[embargo rule](EMBARGOED.md).
 
 ## Marketplace
 
@@ -52,7 +47,7 @@ root also contains single-skill manifests without enabling those plugins.
 
 ## Install a product plugin
 
-After this release is published, run these commands in your shell:
+Run these commands in your shell:
 
 ```sh
 claude plugin marketplace add cosmonic-labs/skills
@@ -71,7 +66,7 @@ claude plugin install wasmcloud-skills@cosmonic-labs-skills
 
 Use `--scope project` on install commands to select project scope. In a running
 Claude Code session, run `/reload-plugins` after shell commands, or restart the
-session. To try an unpublished checkout, substitute its absolute path for
+session. To try a local checkout, substitute its absolute path for
 `cosmonic-labs/skills` in the marketplace-add command.
 
 The current schema supports `dependencies`, including version constraints.
@@ -114,12 +109,11 @@ claude plugin install cosmonic-nats-tuning@cosmonic-labs-skills
 Then install or enable your Kafka skill through your normal plugin workflow.
 Keep the interface bundle off while any of its single-skill alternatives are on;
 otherwise the same skill loads under two plugin namespaces. Disable or uninstall
-`cosmonic-kafka` too if you installed it separately. Desktop handoffs allow the
-user's chosen replacement skill.
+`cosmonic-kafka` too if you installed it separately. The Desktop skill's
+handoffs work with your replacement skill.
 
-Plugin switches do not control skills served by Desktop over MCP. Desktop still
-needs the downstream off switch for its instructions, skill listing, and resource
-URIs. Installers must preserve disabled or removed skills across updates.
+Plugin switches apply to Claude Code plugins only. They do not change the skills
+that Cosmonic Desktop serves over its MCP server.
 
 ## Updates and team settings
 
@@ -156,23 +150,20 @@ or managed settings:
 }
 ```
 
-After a release tag exists, add `"ref": "v2.0.0"` to the source object to select
-that release, or use its full commit in `sha`. Review pin updates in the team repo.
-Do not let a product installer silently change a team's pin or enabled plugin
-choices. The downstream installer must handle conflicting scopes explicitly.
+To pin a release, add `"ref": "v2.0.0"` to the source object, or use its full
+commit in `sha`. Review pin updates in the team repository like any other
+dependency change.
 
-## Downstream builds
+## Other agents
 
-Downstream builds, including the packages for other agent platforms, Desktop,
-and cosmonic-mcp, must pin this repository by release tag, commit, and tree hash
-and build from these shelves, never from a second copy of the skill text.
+The skills use the Agent Skills format, so agents other than Claude Code can read
+the same folders. Pin a release tag or commit and read the skills from this
+repository rather than keeping a separate copy of the skill text. For Claude Code,
+install the marketplace plugins instead of copying skills into `~/.claude/skills`.
 
-Claude integrations should install marketplace plugins instead of writing a second
-copy into `~/.claude/skills`. Other agents can consume the same Agent Skills
-folders through their existing platform builds.
+## Contributing
 
-Each Desktop release updates the public [MCP contract](contracts/README.md).
-See [CONTRIBUTING.md](CONTRIBUTING.md) for checks and shared version bumps.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the layout, checks, evals, and version bumps.
 
 ## License
 

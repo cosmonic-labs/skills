@@ -1,9 +1,7 @@
 # Contributing
 
-Author and edit released skills in this repository. Keep each skill name stable,
-choose the shelf that matches its scope, and submit changes here. Do not edit
-a downstream packaging repository, a mirror, or a product's vendored copy as a second skill source.
-Work for unshipped features follows [EMBARGOED.md](EMBARGOED.md).
+This repository holds released skills. Keep each skill name stable, choose the
+shelf that matches its scope, and submit changes as pull requests here.
 
 ## Shelf and file layout
 
@@ -11,8 +9,8 @@ Use `webassembly/<name>/` for general WebAssembly, wasmCloud, Rust, and Helm
 guidance, `brand/<name>/` for brand guidance, `interfaces/<name>/` for Cosmonic
 interface skills, and `products/<product>/<name>/` for product operations. Each
 skill has a `SKILL.md` and can include `references/`, `assets/`, `scripts/`, and
-`evals/` when needed. Keep reference links relative and working. Skill references live under
-`references/` so downstream MCP consumers can include them.
+`evals/` when needed. Keep reference links relative and working, and keep skill references under
+`references/`.
 
 The marketplace is `.claude-plugin/marketplace.json`. A plugin has its own
 `.claude-plugin/plugin.json`, located at its source root:
@@ -95,11 +93,11 @@ and the [marketplace reference](https://code.claude.com/docs/en/plugins/marketpl
 and choose their own alternatives.
 
 Each plugin has two or three `evals/<case>/case.yaml` trigger cases in the current
-Claude plugin eval format. The original Desktop `evals.json` and
-`trigger-queries.json` remain inside `cosmonic-sandbox` unchanged. The product
-plugin suite reuses two positive queries and one negative query from that released
-set. There were no released interface, WebAssembly, or brand eval files; their
-cases come from the skill playbooks. The interface bundle has three cases covering all four skills.
+Claude plugin eval format. `cosmonic-sandbox` also keeps its own
+`evals/trigger-queries.json` and `evals/evals.json` output-quality scenarios; the
+product plugin's cases use two positive queries and one negative query from those
+trigger queries. The interface, WebAssembly, and brand cases come from the skill
+playbooks. The interface bundle has three cases covering all four skills.
 
 To run the trigger suite with your normal Claude credentials:
 
@@ -110,29 +108,19 @@ python3 scripts/check-plugins.py eval
 This makes model calls. It uses one run per case, a threshold of 1, and
 `--ablation none`, so skill activation is part of the score. It grants read and
 skill tools only and keeps reports local in `.eval-results/`. These cases test
-routing, not successful deployment or workload quality. The released Desktop
-output scenarios still need a host and its integration test environment.
+routing, not successful deployment or workload quality. The `cosmonic-sandbox`
+output scenarios also need a running Cosmonic Desktop.
 
 GitHub Actions runs lint and strict validation on every PR. It doesn't run the
 trigger evals: they make model calls, and this repository holds no model API keys
-or other credentials. A maintainer runs the eval suite locally, with their own
-Claude sign-in, before a release and on PRs that change a skill's description or
-triggers, and notes the result in the PR.
+or other credentials. If your PR changes a skill's description or triggers, run
+the eval suite locally with your own Claude sign-in and note the result in the PR.
 
 ## Versions and releases
 
-Cosmonic maintainers own releases, the marketplace, CI, and the public contract.
-The coordinating maintainer checks the Desktop contract update with the Desktop
-release owner and records the downstream pin before publishing. The existing
-marketplace owner contact remains in its manifest.
-
 `VERSION` is the one repository version. Every `plugin.json`, the marketplace,
-and every existing `metadata.version` use it. The initial shelf migration bumps
-the marketplace from 1.0.0 to **2.0.0** because source paths change. The imported
-skill baseline is the v1.3.1 skill release; that historical release number is not
-a second version stream in this repository.
-
-For the next release, choose the appropriate semantic version and run, for example:
+and every `metadata.version` use it. To prepare a release, choose the next
+semantic version and run, for example:
 
 ```sh
 .venv/bin/python scripts/bump-version.py 2.0.1
@@ -142,13 +130,6 @@ python3 scripts/check-plugins.py eval
 ```
 
 Bump every plugin together, including unchanged WebAssembly and brand plugins,
-bundles, and single-skill alternatives. Never bump just one manifest. A maintainer reviews the
-checks, merges the release change, and publishes the matching `vX.Y.Z` repository
-tag. No tag is created by these scripts. Claude reads `plugin.json` versions for
-updates; the tag gives downstream consumers a stable release to pin.
-
-Each Desktop release updates [contracts/mcp-tools.json](contracts/mcp-tools.json)
-here. Downstream builds must pin the public tag, commit, and tree hash, read the
-canonical shelves, and generate their catalogs and platform packages without
-keeping an editable copy of the skill text. Claude installers must use the
-marketplace and preserve disabled plugins, user replacements, and project pins.
+bundles, and single-skill alternatives. Never bump just one manifest. The scripts
+create no tag. Claude Code reads `plugin.json` versions for updates, and each
+release gets a matching `vX.Y.Z` tag so teams can pin it.

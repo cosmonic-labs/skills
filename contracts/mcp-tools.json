@@ -1,5 +1,5 @@
 {
-  "$comment": "Contract snapshot of the Cosmonic Desktop MCP server. Regenerate with scripts/capture-contract.py. Drift here means the Desktop repo changed its surface; fix belongs there or in a coordinated skill update.",
+  "$comment": "Contract snapshot of the Cosmonic Desktop MCP server. scripts/lint.py checks product skill tool names against it.",
   "transport": "stdio",
   "command": [
     "cosmonicd",

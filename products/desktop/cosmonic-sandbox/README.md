@@ -85,10 +85,10 @@ The load-bearing rules are the single source of truth in `SKILL.md` → **Hard r
 
 ## Why `references/recipes.md` + the skeleton exist
 
-They replace the old pattern of *reading a whole example project* to re-derive the p3 `handler` and
-outbound-HTTP idioms on every build. Starting from the builds-clean skeleton and the recipe snippets
-removes that ramp-up (and the large `list_workloads` dump that used to seed naming/host conventions),
-cutting the pre-coding research overhead substantially while keeping the generated app idiomatic.
+They give the agent the p3 `handler` and outbound-HTTP idioms directly, so it does not read a whole
+example project or list every workload to work out naming and host conventions before each build.
+Starting from the builds-clean skeleton and the recipe snippets keeps pre-coding research short while
+the generated app stays idiomatic.
 
 ## Roadmap
 
@@ -97,7 +97,7 @@ cutting the pre-coding research overhead substantially while keeping the generat
   `wasm32-wasip2` (default + `--all-features`), buckets each ✅/⚠️/❌ with the first error line, and
   emits a dated, generated table on a schedule / toolchain bump. Compile-probing alone removes most of
   the guesswork; a runtime smoke layer is a possible phase 2.
-- **Evaluations.** `evals/trigger-queries.json` preserves the released trigger cases;
+- **Evaluations.** `evals/trigger-queries.json` holds the trigger cases;
   `python3 scripts/check-plugins.py eval` (repo root) runs the plugin trigger suite; `evals/evals.json` holds output-quality scenarios in the
   skill-creator format (`/plugin install skill-creator@claude-plugins-official`, then "evaluate the
   cosmonic-sandbox skill"). Next: run the output evals per release and wire `skills-ref validate`
@@ -105,8 +105,7 @@ cutting the pre-coding research overhead substantially while keeping the generat
 
 ## Companion skills (this repo)
 
-Four skills ship beside `cosmonic-sandbox` in every platform package (the `interfaces/` shelf in
-this repository):
+Four interface skills in this repository's `interfaces/` shelf work alongside `cosmonic-sandbox`:
 
 - **`cosmonic-go`**: the Go toolchain (componentize-go on async WASI p3: verified versions, install
   per OS, the two build shapes, the gotchas, and the air-gap Go module and its wrapper). The

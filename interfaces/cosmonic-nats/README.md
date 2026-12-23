@@ -29,8 +29,9 @@ cosmonic-nats/
 ## Provenance
 
 - The seven patterns, their manifests, the build facts, and every measured number come
-  from Cosmonic's NATS 2.8 test campaign, which is also where Cosmonic Desktop's
-  `rust-nats-*` and `go-nats-*` starters are vendored from.
+  from Cosmonic's NATS 2.8 test campaign. The same templates back Cosmonic Desktop's
+  `rust-nats-*` and `go-nats-*` starters and are published in
+  [awesome-cosmonic](https://github.com/cosmonic-labs/awesome-cosmonic/tree/main/components/nats).
 - `references/nats-*.md` are adapted from
   [kaustavdm/nats-skill](https://github.com/kaustavdm/nats-skill) @ `cbdda37` (MIT,
   `LICENSE-MIT`), repointed at this directory's file names and prefaced with the one
