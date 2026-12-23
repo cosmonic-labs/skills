@@ -11,13 +11,13 @@ There are **no** `Link`, `Provider`, `Config`, or `HostGroup` CRDs; those are v1
 `spec.hostSelector.hostgroup`.
 
 **Applying manifests (verified against the daemon):**
-- `cosmonic_workload_apply` accepts a **flat `Workload` JSON object only** (top-level
-  `spec.components` + `spec.hostInterfaces`). Passing a `WorkloadDeployment` or `HTTPTrigger` (which
-  nest under `spec.template.spec`) fails with `missing field 'components'`.
+- `cosmonic_workload_apply` accepts a **flat `Workload`** (top-level `spec.components` +
+  `spec.hostInterfaces`) or a `WorkloadDeployment`, which it unwraps and applies as the workload it
+  wraps (`replicas` is ignored on one host). An `HTTPTrigger` is refused with `unsupported kind`.
 - The `cosmonic_workload_draft` **MCP tool** drafts a `Workload` from an **OCI image ref or a git repo
   URL only** (its single `source` argument); it does **not** accept an `HTTPTrigger`/`WorkloadDeployment`
-  manifest as input. So through the MCP tools there is no path that applies those nested CRDs on
-  Desktop — author the flat `Workload` directly. Use `synthesize` to draft a `Workload` for an
+  manifest as input. So through the MCP tools there is no path that applies an `HTTPTrigger` on
+  Desktop: author the flat `Workload` directly. Use `synthesize` to draft a `Workload` for an
   existing published component you have no local source for.
 - The `projects` MCP tools (`cosmonic_template_list`, `cosmonic_project_create`, `cosmonic_dev_start`,
   `cosmonic_project_publish`) are gated behind a **Labs feature flag**; if disabled they return

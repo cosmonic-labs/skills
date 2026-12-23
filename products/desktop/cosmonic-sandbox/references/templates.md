@@ -198,5 +198,6 @@ Notes:
   each with its own `wit` world; the Workload lists every component under `spec.components` and wires
   them with `wasmcloud:messaging`. Inspect a built image's world with `cosmonic_image_inspect` to confirm
   interfaces before writing `hostInterfaces`.
-- Upstream `manifests/*.yaml` use the **nested `WorkloadDeployment`** form (and a k8s `Service`);
-  `cosmonic_workload_apply` needs the **flat `Workload`** instead; use `references/recipes.md` §6.
+- Upstream `manifests/*.yaml` use the **nested `WorkloadDeployment`** form (and a k8s `Service`).
+  Apply only the `WorkloadDeployment` document, which `cosmonic_workload_apply` unwraps, not the
+  `Service`. For a hand-authored manifest, use the flat `Workload` in `references/recipes.md` §6.

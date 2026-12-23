@@ -114,8 +114,8 @@ p2 — see `references/templates.md`.
    build fails with "target may not be installed", run that command yourself (idempotent, safe) —
    do not stop to hand the user an install step. `ToolchainNotReady` / "updating in the background"
    means provisioning is in progress: wait and retry, or point the user at Desktop's Doctor screen.
-   Go, `componentize-go` and Node are **not** provisioned, and neither is `wac` (composition):
-   `cargo install wac-cli` when you need it. Go 1.25+ and `componentize-go` are the whole Go
+   Go, `componentize-go`, and Node are **not** provisioned. `wac` (composition) is advisory: if it's
+   missing, run the doctor or `cargo install wac-cli`. Go 1.25+ and `componentize-go` are the whole Go
    toolchain; the **cosmonic-go** skill has the known-good versions, the install per OS and the
    WASI p3 gotchas — read it before the first Go build. Offline machines: see "Air-gapped".
 
@@ -251,9 +251,9 @@ scheduling anything. It accepts the same JSON object / JSON string / YAML manife
 does, so validate the exact bytes you are about to apply. A missing secret reference comes back a
 **warning**, not an error: that spec is accepted and parked (see "Parked on credentials").
 
-`cosmonic_workload_apply` takes a **flat `Workload`** (JSON or YAML) — top-level `spec.components`
-and `spec.hostInterfaces`. It does **not** accept the `spec.template.spec` nesting of a
-`WorkloadDeployment` / `HTTPTrigger` (`missing field 'components'`). Read the
+`cosmonic_workload_apply` takes a **flat `Workload`** (JSON or YAML) with top-level `spec.components`
+and `spec.hostInterfaces`, or a `WorkloadDeployment`, which it unwraps (`replicas` is ignored). It
+refuses an `HTTPTrigger` (`unsupported kind`). Author the flat form here. Read the
 `cosmonic://schema/workload` resource before hand-authoring one; `references/crds.md` has every
 field. The HTTP shape:
 
@@ -390,7 +390,7 @@ Names are shown unprefixed; use the prefixed form your harness shows (environmen
 | `cosmonic_dev_start` / `cosmonic_dev_stop` / `cosmonic_dev_status` / `cosmonic_dev_logs` | Build + run + watch loop; stop it; read its state; tail failures. |
 | `cosmonic_project_publish` | Build + push, returns a digest-pinned Workload draft (`confirm=true`, `rebuild=true` after edits). |
 | `cosmonic_workload_draft` | Draft a Workload from an OCI ref or repo URL. |
-| `cosmonic_workload_apply` | Apply/update a flat Workload (idempotent by namespace/name). |
+| `cosmonic_workload_apply` | Apply/update a Workload or WorkloadDeployment (idempotent by namespace/name). |
 | `cosmonic_workload_list` / `cosmonic_workload_get` | Status across the host; one workload's full spec. |
 | `cosmonic_workload_start` / `cosmonic_workload_stop` / `cosmonic_workload_restart` / `cosmonic_workload_delete` | Lifecycle by namespace+name. `restart` re-resolves secrets; `delete` needs `confirm=true`. |
 | `cosmonic_logs_query` | Recent logs with level/source/workload filters. |
@@ -425,7 +425,7 @@ prompt scripts the same loop; where a prompt and this file disagree, this file a
 - **Durable Workload reports `running` but serves the old dev behavior (or two workloads claim one
   host)** → a `cosmonic dev` session is still bound to `<NAME>.localhost`. First binder wins, so the
   dev instance keeps the traffic. `cosmonic_dev_stop` before every apply.
-- **`missing field 'components'`** → you applied a nested `WorkloadDeployment`; flatten it.
+- **`unsupported kind "HTTPTrigger"`** → translate it to a flat `Workload` (`references/http-trigger.md`).
 - **`poolSize` did nothing** → the component is p2 (`incoming-handler`); only p3 pools.
 - **500 on every request while `running`** → a panic (`unwrap`/`[]`) or an egress denial; both are
   in `cosmonic_logs_query`.

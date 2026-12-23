@@ -11,9 +11,9 @@ block.
 It works in two places:
 
 1. **Cosmonic Desktop (local)**: the MCP tools have **no path that applies an `HTTPTrigger`**.
-   `cosmonic_workload_apply` accepts only a **flat `Workload`** (it does *not* unwrap the
-   `spec.template.spec` of an `HTTPTrigger`/`WorkloadDeployment`; that fails with
-   `missing field 'components'`), and `cosmonic_workload_draft` drafts a `Workload` **only from an OCI
+   `cosmonic_workload_apply` accepts a **flat `Workload`** or a `WorkloadDeployment` (which it
+   unwraps), but refuses an `HTTPTrigger` with `unsupported kind`, and
+   `cosmonic_workload_draft` drafts a `Workload` **only from an OCI
    image ref or a git repo URL** (its single `source` argument), not from a manifest. So on Desktop,
    express HTTP ingress by authoring the flat `Workload` with an http `hostInterfaces` block directly
    (see `crds.md` / the skill's step 6). The `HTTPTrigger` manifest below is for **Cosmonic Control**.

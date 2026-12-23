@@ -328,8 +328,8 @@ Get "today" from `std::time::SystemTime::now()` → `duration_since(UNIX_EPOCH)`
 ## 6. The two canonical Workload manifests
 
 `cosmonic_workload_apply` takes a **flat `Workload` JSON object**: top-level `spec.components` and
-`spec.hostInterfaces`. It does **not** accept the `spec.template.spec` nesting of a
-`WorkloadDeployment` (that fails with `missing field 'components'`). The host naming rule:
+`spec.hostInterfaces`. It also unwraps a `WorkloadDeployment` (ignoring `replicas`), but refuses an
+`HTTPTrigger`; the manifests below use the flat form. The host naming rule:
 
 > `config.host: <name>.localhost`  →  reachable at  `http://<name>.localhost:8200/`
 > (verify routing without DNS with `curl -H 'Host: <name>.localhost' http://127.0.0.1:8200/`).

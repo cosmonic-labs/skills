@@ -43,21 +43,12 @@ have supplied only makes the artifact bigger and the graph harder to reason abou
   explicit wiring (renaming interfaces, fan-in/out, re-exporting a subset). Reach for
   it when `wac plug` can't express the graph.
 
-**Availability — check `wac --version` first.** Whether the Preflight doctor provisions
-`wac` depends on the Desktop build:
-
-- **Today / current releases: the doctor does NOT provision `wac`.** It isn't in the
-  Desktop toolchain lock yet, so the doctor doesn't manage or install it — online or
-  offline. **Install it yourself:** `cargo install wac-cli` (the crate; the binary is
-  `wac`) or a release binary from the wac repo.
-- **Once the signed-`wac` toolchain work ships** (cosmonic/desktop#434, the release that carries it),
-  the doctor provisions `wac` as an **advisory** signed OCI tool, exactly like
-  `wash`/`wkg`/`wasm-tools` — pulled from the signed registry when online, or imported
-  from the in-app toolchain bundle when offline (present in the air-gapped installers,
-  independent of the Go mirror). "Advisory" means a **missing `wac` never blocks** a
-  Rust/JS build, so it may not be installed until you build something that needs it or
-  run the doctor (Settings → Doctor); if `wac` isn't on PATH, run the doctor or install
-  it yourself as above.
+**Availability: check `wac --version` first.** The Preflight doctor provisions `wac` as a
+signed OCI tool, the same way it provisions `wash` and `wkg`: pulled from the signed registry when
+online, or imported from the in-app toolchain bundle when offline. Like `wasm-tools`, `wac` is
+**advisory**: a missing `wac` never blocks a Rust or JS build, so it may not be installed until
+you run the doctor (Settings → Doctor). If `wac` still isn't on PATH, install it yourself: `cargo install wac-cli`
+(the crate; the binary is `wac`) or a release binary from the wac repo.
 
 Confirm the exact flags on your version with `wac plug --help` / `wac compose --help`;
 the surface below matches `wac` 0.8+ (identical through 0.10).

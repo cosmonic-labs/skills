@@ -32,7 +32,9 @@ cosmonic-sandbox/
 │   ├── wasm-crate-compat.md              # will a crate build to wasm32-wasip2? 30-second check + seed table
 │   ├── crds.md                           # full wasmCloud v2 CRD reference (Artifact/Workload/…)
 │   ├── http-trigger.md                   # Cosmonic HTTP Trigger (Control + Desktop equivalents)
-│   └── oci-registry.md                   # local dev OCI registry workload + push commands
+│   ├── oci-registry.md                   # local dev OCI registry workload + push commands
+│   ├── agents-and-tools.md               # agent harnesses and typed tools (rust-agent, rust-tool)
+│   └── upgrading-p3-async-runtime.md     # fix a p3 component the host rejects for an old async runtime
 ├── scripts/
 │   └── smoke.sh                          # bundled token-cheap smoke test (run against a deployed app)
 └── assets/
@@ -77,8 +79,8 @@ name ──► scaffold ──► implement ──► build ──► push ─�
 The load-bearing rules are the single source of truth in `SKILL.md` → **Hard rules** and
 **Trust & safety**: kept there, not duplicated here, to avoid drift. The three that bite hardest:
 
-- **Flat `Workload` only** for `cosmonic_workload_apply`, *not* the nested `WorkloadDeployment`/`HTTPTrigger` form (`recipes.md` §6).
-- **Egress is deny-by-default**: outbound calls just need the host in `localResources.allowedHosts` (the outbound `wasi:http` interface is implicit — not a declared `hostInterface`).
+- **A `Workload` or a `WorkloadDeployment`** for `cosmonic_workload_apply`. A `WorkloadDeployment` is unwrapped and applied as the workload it wraps; an `HTTPTrigger` is not accepted, so translate it to a flat `Workload` (`recipes.md` §6).
+- **Egress is deny-by-default**: outbound calls just need the host in `localResources.allowedHosts` (the outbound `wasi:http` interface is implicit, not a declared `hostInterface`).
 - **Strict Rust lints** (`unwrap`/`expect`/`panic`/`indexing_slicing` denied, warnings = errors); write panic-free from the start (`recipes.md` §2).
 
 ## Why `references/recipes.md` + the skeleton exist
@@ -103,17 +105,22 @@ cutting the pre-coding research overhead substantially while keeping the generat
 
 ## Companion skills (this repo)
 
-Four skills ship beside `cosmonic-sandbox` in every platform package (the `interfaces/` shelf in this repository):
-**`cosmonic-go`** — the Go toolchain (componentize-go on async WASI p3: verified versions, install
-per OS, the two build shapes, the gotchas, the air-gap Go module and its wrapper), which the sandbox
-skill hands off to for any Go build; **`cosmonic-nats`** — NATS-driven components on the
-`wasmcloud:nats@0.1.0` driver (the seven
-golden patterns with their trigger keywords, the async WIT surface, grants/subscriptions, the
-`rust-nats-*` / `go-nats-*` starters); **`cosmonic-nats-tuning`** — the measured sizing
-guide and error catalogue; and **`cosmonic-kafka`** — Kafka-driven components on the
-`cosmonic:kafka@0.3.0` driver (the four golden patterns behind the `rust-kafka-*` starters, the
-async WIT surface, the binding keys, troubleshooting). The sandbox skill hands off to them in
-step 2 (scaffold) whenever the ask is NATS- or Kafka-shaped.
+Four skills ship beside `cosmonic-sandbox` in every platform package (the `interfaces/` shelf in
+this repository):
+
+- **`cosmonic-go`**: the Go toolchain (componentize-go on async WASI p3: verified versions, install
+  per OS, the two build shapes, the gotchas, and the air-gap Go module and its wrapper). The
+  sandbox skill hands off to it for any Go build.
+- **`cosmonic-nats`**: NATS-driven components on the `wasmcloud:nats@0.1.0` driver (the seven
+  golden patterns with their trigger keywords, the async WIT surface, grants and subscriptions,
+  and the `rust-nats-*` and `go-nats-*` starters).
+- **`cosmonic-nats-tuning`**: the measured sizing guide and error catalogue.
+- **`cosmonic-kafka`**: Kafka-driven components on the `cosmonic:kafka@0.5.0` driver (the four
+  golden patterns behind the `rust-kafka-*` starters, the async WIT surface, the binding keys,
+  and troubleshooting).
+
+The sandbox skill hands off to them in step 2 (scaffold) whenever the ask is NATS- or
+Kafka-shaped.
 
 ## Related skills
 
