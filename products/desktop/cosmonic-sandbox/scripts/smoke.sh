@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Token-cheap smoke test for a deployed Cosmonic Desktop workload.
+# A short smoke test for a deployed Cosmonic Desktop workload that uses few tokens.
 # Usage: H=http://<name>.localhost:8200 ./smoke.sh
 #    or:  H=http://127.0.0.1:8200 HOST=<name>.localhost ./smoke.sh   (no DNS needed)
 # Add per-app assertions in the marked section. Exits non-zero if any check fails.

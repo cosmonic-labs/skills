@@ -20,9 +20,9 @@ server's `cosmonic_workload_apply` tool, and the app is live.
 
 `deploy/deploy.yaml` is a ready-to-apply flat `Workload` (rename `rust-http-skeleton` throughout to
 match your crate), so a `cp -r`'d skeleton deploys offline without hand-authoring a manifest. For a
-manifest walkthrough or other capability shapes see `references/recipes.md` §6 in the `cosmonic-sandbox` skill.
+manifest walkthrough, or for an app that needs other capabilities, see `references/recipes.md` §6 in the `cosmonic-sandbox` skill.
 
 Routes: `/` serves `src/index.html`; `GET /api/echo?msg=hi` returns JSON. The `respond`, `echo`, and
 `query_param` helpers are panic-free under the strict workspace lints; see `references/recipes.md` §2
-before adding code, and §3/§4 for the p3 handler + outbound-HTTP idioms. For other capability shapes
-(key-value, messaging, multi-component), apply the delta from the skill's `references/templates.md`.
+before adding code, and §3/§4 for the p3 handler + outbound-HTTP idioms. For an app that needs
+other capabilities (key-value, messaging, or several components), apply the delta from the skill's `references/templates.md`.

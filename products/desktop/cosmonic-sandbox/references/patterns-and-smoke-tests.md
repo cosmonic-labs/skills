@@ -1,7 +1,7 @@
 # Patterns & smoke tests
 
 The verify step (workflow step 7) is where tokens get wasted: dumping full HTML/JSON bodies into
-context to "check it works." Don't. Each pattern below pairs the **app shape** with the **minimal
+context to "check it works." Don't. Each pattern below pairs a **kind of app** with the **minimal
 checks** that prove it, written to print a status line or a single field rather than a whole body.
 
 **Jump to:** [curl idioms](#token-efficient-curl-idioms) · [pattern → smoke tests](#pattern--smoke-tests) ·

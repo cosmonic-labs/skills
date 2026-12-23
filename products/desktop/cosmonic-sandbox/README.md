@@ -27,8 +27,8 @@ cosmonic-sandbox/
 │   ├── recipes.md                        # copy-paste skeletons: strict Cargo.toml, lints cheatsheet,
 │   │                                     #   p3 handler HTTP + outbound client::send idioms, date math,
 │   │                                     #   the two canonical Workload manifests
-│   ├── templates.md                      # template catalog + per-capability "unique-parts" lookup table
-│   ├── patterns-and-smoke-tests.md       # app patterns ↔ token-cheap smoke tests + a reusable smoke.sh
+│   ├── templates.md                      # template catalog + per-capability lookup table
+│   ├── patterns-and-smoke-tests.md       # app patterns ↔ short smoke tests + a reusable smoke.sh
 │   ├── wasm-crate-compat.md              # will a crate build to wasm32-wasip2? 30-second check + pre-checked crates
 │   ├── crds.md                           # full wasmCloud v2 CRD reference (Artifact/Workload/…)
 │   ├── http-trigger.md                   # Cosmonic HTTP Trigger (Cosmonic Control and Desktop equivalents)
@@ -36,7 +36,7 @@ cosmonic-sandbox/
 │   ├── agents-and-tools.md               # agent harnesses and typed tools (rust-agent, rust-tool)
 │   └── upgrading-p3-async-runtime.md     # fix a p3 component the host rejects for an old async runtime
 ├── scripts/
-│   └── smoke.sh                          # bundled token-cheap smoke test (run against a deployed app)
+│   └── smoke.sh                          # bundled short smoke test (run against a deployed app)
 └── assets/
     └── skeletons/
         └── rust-http/                    # a builds-clean p3 Rust HTTP component to `cp -r` and edit

@@ -6,7 +6,7 @@ Two scaffolding systems exist. Pick based on how you're starting the project.
 [A. MCP scaffold](#a-mcp-scaffold-cosmonic_project_create-needs-the-projects-labs-feature) ·
 [B. `wash new` templates](#b-wash-new-wasmcloud-upstream-templates) ·
 [project layout](#scaffolded-rust-http-project-layout) ·
-[C. unique-parts lookup table](#c-unique-parts-lookup-table-upstream-p2-capability-shapes)
+[C. per-capability lookup table](#c-per-capability-lookup-table-upstream-p2-templates)
 
 ## A. MCP scaffold (`cosmonic_project_create`): needs the `projects` Labs feature
 
@@ -40,8 +40,8 @@ The path must not already exist. Returns a project id (used by `cosmonic_dev_sta
 and the files to edit. **This is the preferred path for the one-shot Desktop workflow** because the
 project id flows straight into `cosmonic_dev_start` and `cosmonic_project_publish`.
 
-The `*-http` templates are single HTTP components; for richer capability shapes (kv, messaging, TCP,
-multi-component), start from a `wash` template below and wire `hostInterfaces` yourself. NATS and
+The `*-http` templates are single HTTP components; for an app that needs more capabilities (key-value,
+messaging, TCP, or several components), start from a `wash` template below and wire `hostInterfaces` yourself. NATS and
 Kafka are the exceptions: each has its own starters and its own skill.
 
 ### NATS starters: what is different
@@ -171,12 +171,12 @@ build:
   component_path: target/wasm32-wasip2/release/hello_world.wasm
 ```
 
-## C. Unique-parts lookup table (upstream p2 capability shapes)
+## C. Per-capability lookup table (upstream p2 templates)
 
-These capability shapes come from the upstream `wash new` templates (§B), which are all **p2**
+These capability combinations come from the upstream `wash new` templates (§B), which are all **p2**
 (`wasi:http/incoming-handler@0.2.x`). Their five common files are nearly identical; the *only* things
 that change per capability are the **dependencies**, the **WIT world**, the **binding style**, and
-the **Workload `hostInterfaces` / `allowedHosts`**. For one of these p2 shapes, start from the
+the **Workload `hostInterfaces` / `allowedHosts`**. For one of these p2 templates, start from the
 matching upstream template (or the p2 `http-hello-world` row) and apply the delta below, instead of
 cloning a whole repo to diff it. (For a plain p3 HTTP component — with or without outbound HTTP — use
 the bundled p3 skeleton plus `recipes.md` §3/§4 instead; it is **not** a `wstd` p2 project.)

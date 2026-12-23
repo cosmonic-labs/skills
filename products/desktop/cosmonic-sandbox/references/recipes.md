@@ -84,7 +84,7 @@ build:
 Spawn background tasks with `wasip3::wit_bindgen::spawn_local`.
 
 **No `wit/` dir**: the `wasip3` crate carries the `wasi:http@0.3.0` WIT, and the daemon infers
-`interfaces: ["handler"]` from the export. (Capability shapes that hand-write `wit_bindgen` bindings
+`interfaces: ["handler"]` from the export. (Templates that hand-write `wit_bindgen` bindings
 against a p2 interface — e.g. `http-kv-handler` — do vendor a `wit/world.wit`; see `templates.md`.)
 
 ### Build toolchain: Rust 1.94+ for p3

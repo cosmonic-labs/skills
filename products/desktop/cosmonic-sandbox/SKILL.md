@@ -190,7 +190,7 @@ that does not special-case `.localhost`.
   carry their `cosmonic:kafka` binding the same way and need a broker with the topics created.
 - **wash CLI path:** `cp -r assets/skeletons/rust-http <abs>/<NAME>`, then rename `rust-http-skeleton` →
   `<NAME>` in `Cargo.toml` and `deploy/deploy.yaml` (component name, image, `config.host`), and
-  `rust_http_skeleton` → `<NAME>` with underscores in `.wash/config.yaml` (`component_path`). For other capability shapes use `wash new` (`references/templates.md`).
+  `rust_http_skeleton` → `<NAME>` with underscores in `.wash/config.yaml` (`component_path`). For an app that needs other capabilities, use `wash new` (`references/templates.md`).
 
 A scaffolded Rust HTTP project is `Cargo.toml`, `Cargo.lock`, `.wash/config.yaml` (build command +
 component path), `src/lib.rs` (the p3 handler via the `wasip3` crate; no vendored `wit/`).
@@ -293,7 +293,7 @@ the flat Workload above (`references/http-trigger.md`).
 - `cosmonic_workload_list`: state `running`, `restarts: 0`.
 - `cosmonic_logs_query` (filter `workload=default/<NAME>`, `level=ERROR`) when something is off: panics and
   `allowedHosts` denials show up here.
-- Smoke-test **token-cheaply**: assert a status code or one field, never dump a body. Use the
+- Keep the smoke test **short so it uses few tokens**: assert a status code or one field, never dump a body. Use the
   Host-header curl from step 1 to verify routing; per-pattern checks and `scripts/smoke.sh` are in
   `references/patterns-and-smoke-tests.md`. An MCP server is verified with an `initialize` call
   (`references/mcp-servers.md`).
@@ -441,7 +441,7 @@ scripts the same loop; where it and this file disagree, this file and `cosmonic_
 - `references/recipes.md`: copy-paste skeletons — strict `Cargo.toml`, lints, the p3 `handler` and
   outbound `client::send` idioms, date math, the two canonical Workload manifests.
 - `references/templates.md`: template catalog, when to pick which, per-capability deltas, Go/TS notes.
-- `references/patterns-and-smoke-tests.md`: token-cheap smoke tests per app pattern + `scripts/smoke.sh`.
+- `references/patterns-and-smoke-tests.md`: short smoke tests per app pattern + `scripts/smoke.sh`.
 - `references/wasm-crate-compat.md`: will a crate build to `wasm32-wasip2`? 30-second check + pre-checked crates.
 - `references/crds.md`: full wasmCloud v2 CRD reference (`allowedHosts`, loopback ports, secrets,
   volumes, warm pool, ingress routing).
