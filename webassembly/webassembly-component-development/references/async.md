@@ -79,7 +79,7 @@ Points to notice:
 
 ## wasip2 fallback: tokio and wstd
 
-These target WASI 0.2 and the `wasm32-wasip2` target. Use them only when you must stay on wasip2. For wasip3, use native async above. Support for either on wasip3 was not verified when this file was written; check their docs before depending on it.
+These target WASI 0.2 and the `wasm32-wasip2` target. Use them only when you must stay on wasip2. For wasip3, use native async above. Check their docs for wasip3 support before depending on either one.
 
 **tokio (wasip2):** supports `wasm32-wasip2` networking from 1.50+, built with `RUSTFLAGS="--cfg tokio_unstable"`. Single-threaded runtime only (`flavor = "current_thread"`). Does not work: `rt-multi-thread`, `tokio::process`, `tokio::fs`, `tokio::net::lookup_host`.
 

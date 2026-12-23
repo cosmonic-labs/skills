@@ -19,7 +19,7 @@
 name = "my-crate"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.94"  # MSRV
+rust-version = "1.94"  # minimum supported Rust version (MSRV)
 authors = ["Author Name <email@example.com>"]
 description = "Brief description of the crate"
 documentation = "https://docs.rs/my-crate"

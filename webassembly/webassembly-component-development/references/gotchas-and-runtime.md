@@ -92,7 +92,7 @@ wasmtime run -S inherit-network,allow-ip-name-lookup component.wasm   # raw sock
 
 Runs and transpiles components for Node.js and browsers. Its starter templates default to WASI 0.3.
 
-### wasmCloud / Cosmonic
+### wasmCloud
 
 - Supports the async wasip3 worlds. Hosts may pin a specific 0.3.x (for example `wasi:http/handler@0.3.0`), so match the version your component imports.
 - Provides `wasmcloud:*` interfaces such as `wasmcloud:secrets`.

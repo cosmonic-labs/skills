@@ -6,7 +6,7 @@ license: Apache-2.0
 
 # WebAssembly Component Development
 
-Build components against **WASI 0.3 (wasip3)**. It adds native async, `stream<T>` and `future<T>` to the component model, so most of the old workarounds (poll loops, `tokio_unstable`, third-party async runtimes) are no longer needed for new code. Fall back to wasip2 only when a runtime or dependency requires it.
+Build components against **WASI 0.3 (wasip3)**. It adds native async, `stream<T>` and `future<T>` to the component model, so new code doesn't need the WASI 0.2 workarounds (poll loops, `tokio_unstable`, and third-party async runtimes). Fall back to wasip2 only when a runtime or dependency requires it.
 
 ## Key Defaults
 

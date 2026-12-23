@@ -27,7 +27,7 @@ Design every interface as if **another guest component will implement it**, neve
 
 - Name by what it **is** (noun), not what it does. Functions/methods carry verbs.
 - Methods are verbs on the resource; constructors/`static` factories create it (`create: static func(...) -> result<tcp-socket, error-code>`).
-- Drop-in the `resource` inside the interface that grants it; share across interfaces via a `types` interface and `use`.
+- Declare the `resource` inside the interface that grants it; share across interfaces via a `types` interface and `use`.
 
 ## Resource methods and async
 
