@@ -20,8 +20,8 @@ cosmonic-sandbox/
 │   ├── trigger-queries.json              # should/should-not-trigger prompts (agentskills.io description eval)
 │   └── evals.json                        # output-quality scenarios + assertions (skill-creator format)
 ├── references/
-│   ├── mcp-servers.md                    # MCP servers: rmcp tool pattern, pure/outbound/desktop-app-bridge
-│   │                                     #   shapes, the mcp.ai/* Workload, verify + client registration
+│   ├── mcp-servers.md                    # MCP servers: rmcp tool pattern, pure compute, outbound API,
+│   │                                     #   and desktop-app bridge servers, the mcp.ai/* Workload, verify + client registration
 │   ├── local-ai.md                       # apps that call Ollama/LM Studio/llama.cpp via allowedHostLoopbackPorts
 │   ├── composition.md                    # the exception: link guest components with wac (compose-then-deploy)
 │   ├── recipes.md                        # copy-paste skeletons: strict Cargo.toml, lints cheatsheet,
@@ -103,7 +103,7 @@ Four skills in this repository work alongside `cosmonic-sandbox`: `cosmonic-go` 
 `webassembly/` folder, and three interface skills in the `interfaces/` folder:
 
 - **`cosmonic-go`**: the Go toolchain (componentize-go on async WASI p3: verified versions, install
-  per OS, the two build shapes, the gotchas, and the air-gap Go module and its wrapper). The
+  per OS, the two kinds of Go project (SDK and WIT-first), the gotchas, and the air-gap Go module and its wrapper). The
   sandbox skill hands off to it for any Go build.
 - **`cosmonic-nats`**: NATS-driven components on the `wasmcloud:nats@0.1.0` interface (the seven
   patterns with their trigger keywords, the async WIT interface, grants and subscriptions,

@@ -418,7 +418,7 @@ you do *not* declare it in `hostInterfaces`, you only list the hosts.
 
 ## 7. An MCP server is not a recipe here
 
-The MCP-server shapes (pure compute, outbound API, desktop-app bridge) live in
+The three kinds of MCP server (pure compute, outbound API, and desktop-app bridge) live in
 `references/mcp-servers.md` with their own manifest; the `rust-mcp` template is the starting point,
 not this skeleton.
 

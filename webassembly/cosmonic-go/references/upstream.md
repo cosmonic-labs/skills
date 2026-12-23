@@ -71,5 +71,5 @@ enough. Versions are the ones the skill's table verifies (2026-09-01).
   never replaces a componentize-go the user installed. It works on RHEL 9 and newer.
 - Windows on ARM64: Desktop bundles no offline Go module for this platform. Install the
   `windows-amd64` release yourself; it and the patched Go it downloads run under x64 emulation.
-- The Go starters included with Cosmonic Desktop: `go-http` (Shape A) and the `go-nats-*` set
-  (Shape B; each ships `docs/building.md`).
+- The Go starters included with Cosmonic Desktop: `go-http` (an SDK project) and the
+  `go-nats-*` set (WIT-first projects; each ships `docs/building.md`).

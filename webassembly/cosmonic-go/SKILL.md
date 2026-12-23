@@ -16,12 +16,12 @@ A Go component for a wasmCloud v2 host serving async WASI p3 is built by
 (`wasi:http/handler@0.3.0`, `wasmcloud:nats@0.1.0`), which is what makes the
 component warm-pool capable (a Workload's `poolSize` setting takes effect) and lets bodies stream and
 goroutines run concurrently. This skill covers the toolchain: which versions
-work together, how to install them per OS, the two project shapes and their build
-commands, and the known build failures with their fixes. On Cosmonic Desktop, `cosmonic-sandbox` owns the scaffold,
+work together, how to install them per OS, the two kinds of project (an SDK project and a
+WIT-first project) and their build commands, and the known build failures with their fixes. On Cosmonic Desktop, `cosmonic-sandbox` owns the scaffold,
 build, push, and apply loop; `cosmonic-nats` owns the NATS patterns.
 
 **Read in this order:** the hard rules → the versions table → install for your
-OS → the project shape you are in → verify → the gotcha catalogue when a build
+OS → the kind of project you are in → verify → the gotcha catalogue when a build
 fails.
 
 ## Hard rules
@@ -30,7 +30,7 @@ fails.
   component-model async ABI: standalone `wit-bindgen-go` v0.7.0 silently generates
   **zero functions** for an async-only package (the build "succeeds" and the
   component exports nothing), and other Go-to-Wasm compilers have no p3 path.
-- **Know which project shape you are in** (below). On the **wasmCloud Go SDK**
+- **Know which kind of project you are in** (below). On the **wasmCloud Go SDK**
   (`go-http`): `componentize-go build` only — **never `bindings`**, the SDK ships its
   own and `bindings` rewrites `go.mod`. **WIT-first** (`go-nats-*`, your own WIT):
   `bindings` then `build`, and the `go.mod` rewrite is expected.
@@ -125,7 +125,7 @@ On such a host: **install nothing**, and the `go-component` item in Settings →
 available on macOS arm64, Linux x64/arm64, and Windows x64 (the platforms with a
 patched Go); it is not available on Intel Mac or Windows on ARM.
 
-## Shape A: the wasmCloud Go SDK (`go-http`)
+## SDK project (build only): the wasmCloud Go SDK and `go-http`
 
 Ordinary `net/http` on the async p3 `wasi:http/handler@0.3.0`:
 
@@ -172,7 +172,7 @@ componentize-go -w wasmcloud:component-go/wasip3@0.2.0 build -o build/app.wasm
 - Dependencies are ordinary Go: `go get`, `go mod tidy`; on an air-gapped host,
   `go mod vendor` for anything beyond the seeded closure.
 
-## Shape B: WIT-first (`go-nats-*` and your own WIT)
+## WIT-first project (bindings, then build): `go-nats-*` and your own WIT
 
 The component's world is in `wit/`, named by `componentize-go.toml`
 (`worlds = ["cosmonic:core-subscriber/core-subscriber@0.1.0"]`, `wit_paths = ["wit"]`),
@@ -188,12 +188,12 @@ pins `go.bytecodealliance.org/pkg` to the version its generator wants (v0.2.2 on
 componentize-go v0.4.1; the starters pin v0.2.3 and `go mod tidy` reconciles it).
 The `go-nats-*` starters' `Makefile` does exactly this (`make build`, `make verify`);
 their handlers return `witTypes.Result[witTypes.Unit, string]` on the generated
-`wasmcloud_nats_*` packages — `cosmonic-nats` §3 has the shapes. Keep `-w` explicit:
+`wasmcloud_nats_*` packages (`cosmonic-nats` §3 has the handler signatures). Keep `-w` explicit:
 the SDK's `componentize-go.toml`, if it is in your module graph, would merge a world
 that mandates a `wasi:http/incoming-handler` export.
 
 Switching a WIT-first project to the SDK (`go.wasmcloud.dev/component` ≥ v0.1.3,
-friendlier `nats.Message` types, `error` returns): then it is Shape A — `build` only,
+with friendlier `nats.Message` types and `error` returns) makes it an SDK project: `build` only,
 never `bindings`, and vendor the WASI deps.
 
 ## Verify the component

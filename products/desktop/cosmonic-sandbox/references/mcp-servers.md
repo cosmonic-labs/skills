@@ -7,22 +7,22 @@ WebAssembly component** serving MCP over **streamable HTTP** on the Desktop ingr
 with the user's MCP client. It is never a host-native npm `@modelcontextprotocol/sdk` stdio
 process, a Python server, or an `osascript` shim.
 
-**Jump to:** [pick the shape](#1-pick-the-shape) · [scaffold](#2-scaffold-rust-mcp) ·
-[tools](#3-write-tools-srcserverrs) · [desktop-app bridge](#4-shape-c-a-desktop-application-bridge) ·
+**Jump to:** [pick the kind of server](#1-pick-the-kind-of-server) · [scaffold](#2-scaffold-rust-mcp) ·
+[tools](#3-write-tools-srcserverrs) · [desktop-app bridge](#4-a-desktop-application-bridge) ·
 [Workload](#5-the-workload-manifest) · [verify + register](#6-verify-then-register-the-client) ·
 [checklist](#7-checklist)
 
-## 1. Pick the shape
+## 1. Pick the kind of server
 
-| The server… | Shape | Extra capability | Worked example (cosmonic-labs/mcp-examples) |
+| The server… | Kind | Extra capability | Worked example (cosmonic-labs/mcp-examples) |
 |---|---|---|---|
-| Computes from its inputs (math, codegen, conversion, timecode) | **A. pure compute** | none; `allowedHosts: []` | `premiere-mcp` |
-| Calls an upstream HTTP API | **B. outbound** | `allowedHosts: [<api host>]`; a key via `secretFrom` | `sec-edgar-mcp` (no key), `fred-mcp` (key) |
-| Drives a **desktop application** that has no network API | **C. bridge** — the app polls the component | `wasi:keyvalue` store for the command queue | `after-effects-mcp` |
-| Talks to a local model | B with `allowedHostLoopbackPorts` | see `local-ai.md` | — |
+| Computes from its inputs (math, codegen, conversion, timecode) | **Pure compute** | none; `allowedHosts: []` | `premiere-mcp` |
+| Calls an upstream HTTP API | **Outbound API** | `allowedHosts: [<api host>]`; a key via `secretFrom` | `sec-edgar-mcp` (no key), `fred-mcp` (key) |
+| Drives a **desktop application** that has no network API | **Desktop-app bridge**: the app polls the component | `wasi:keyvalue` store for the command queue | `after-effects-mcp` |
+| Talks to a local model | Outbound API with `allowedHostLoopbackPorts` | see `local-ai.md` | — |
 
-A server can mix shapes (After Effects ships 6 pure-compute helpers beside 30 bridge tools, so
-it still answers with the app closed). Decide the shape before writing a tool.
+A server can mix kinds (After Effects ships 6 pure-compute helpers beside 30 bridge tools, so
+it still answers with the app closed). Decide the kind before writing a tool.
 
 ## 2. Scaffold `rust-mcp`
 
@@ -99,7 +99,7 @@ works under a real client and one that traps):
 
 - `Err(ErrorData::invalid_params(..))` **only** for a request the server cannot parse or route;
   `Ok(CallToolResult::error(..))` for "ran and failed". Prefer `structured(..)` whenever the output
-  has shape.
+  has structure.
 - **No per-session state on the server struct.** Instances are ephemeral and requests may land on
   different instances; durable state goes in a host capability (`wasi:keyvalue`) or upstream.
 - **Never panic.** `panic=abort` kills the instance: no `unwrap`/`expect`/`[i]`, no
@@ -117,7 +117,7 @@ Build gate: `cargo build --release` then confirm the export:
 `wasm-tools component wit target/wasm32-wasip2/release/<name>.wasm | grep 'export wasi:http/handler@0.3.0'`.
 `cargo test` does not apply (wasm target); `scripts/e2e.sh` is the test entry point.
 
-## 4. Shape C: a desktop-application bridge
+## 4. A desktop-application bridge
 
 A sandboxed component cannot open the app, run AppleScript, or reach an app-local socket — and it
 should not. **Invert the call:** a small script *inside* the app polls the component for work.
@@ -194,14 +194,14 @@ spec:
       interfaces: ["handler"]              # p3; never incoming-handler for this template
       config:
         host: "<NAME>.localhost"
-    # Shape C only — the bridge queue; the component will not instantiate without it:
+    # Desktop-app bridge only: the command queue; the component will not instantiate without it:
     # - namespace: wasi
     #   package: keyvalue
     #   interfaces: ["store"]
   components:
     - name: <NAME>
       image: oci.localhost:8200/apps/<NAME>@sha256:…    # publish's digest-pinned ref
-      poolSize: 1                          # 4 for shape C
+      poolSize: 1                          # 4 for a desktop-app bridge
       maxInvocations: 0
       localResources:
         environment:
@@ -209,10 +209,10 @@ spec:
             RUST_LOG: info
             # DNS-rebinding guard: must list every host the ingress serves this workload as.
             MCP_ALLOWED_HOSTS: "<NAME>.localhost"
-            # Shape C: MCP_BRIDGE_KEY_PREFIX: "<NAME>"
-          # secretFrom:                    # shape B with a key (register via cosmonic_secret_set)
+            # Desktop-app bridge: MCP_BRIDGE_KEY_PREFIX: "<NAME>"
+          # secretFrom:                    # outbound API with a key (register via cosmonic_secret_set)
           #   - name: <NAME>-api-key       #   uri keychain://cosmonic/<NAME>-api-key, env API_KEY
-        allowedHosts: []                   # shape B: ["api.example.com"]; C and A: deny-all
+        allowedHosts: []                   # outbound API: ["api.example.com"]; others: deny-all
 ```
 
 `MCP_ALLOWED_HOSTS` unset means rmcp accepts only `localhost`/`127.0.0.1`, so every request through
@@ -285,12 +285,13 @@ local port.
 
 ## 7. Checklist
 
-- [ ] Shape chosen (A/B/C); for C the app-side poller is part of the deliverable.
+- [ ] Kind of server chosen (pure compute, outbound API, or desktop-app bridge); for a bridge, the
+      app-side poller is part of the deliverable.
 - [ ] `rust-mcp` scaffolded (or Builder's pre-scaffold reused); three names agree.
 - [ ] Tools replaced; params documented; errors follow the invalid-params vs tool-error rule; no panics.
 - [ ] `allowedHosts` lists exactly the upstream hosts; keys via `secretFrom`.
 - [ ] Workload carries `mcp.ai/*` labels, `desktop.cosmonic.com/source: mcp`, `interfaces: ["handler"]`,
-      `MCP_ALLOWED_HOSTS` with the ingress host (+ `wasi:keyvalue` and `poolSize: 4` for C).
+      `MCP_ALLOWED_HOSTS` with the ingress host (+ `wasi:keyvalue` and `poolSize: 4` for a bridge).
 - [ ] `initialize` returns `2026-07-28` through the ingress; `tools/list` shows your tools.
 - [ ] User given the URL and the `claude mcp add --transport http …` line for outside clients; for
       a Desktop agent session, the server is added as a tool by its pinned image instead.
