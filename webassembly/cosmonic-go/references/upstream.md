@@ -69,6 +69,7 @@ enough. Versions are the ones the skill's table verifies (2026-09-01).
   componentize-go v0.4.1, and a seeded module cache. It writes a
   `~/.local/bin/componentize-go` wrapper that carries the offline Go environment and
   never replaces a componentize-go the user installed. It works on RHEL 9 and newer.
-- Windows on ARM64: Desktop uses the `windows-amd64` build under emulation.
-- The starters Desktop compiles in: `go-http` (Shape A) and the `go-nats-*` set
+- Windows on ARM64: Desktop bundles no offline Go module for this platform. Install the
+  `windows-amd64` release yourself; it and the patched Go it downloads run under x64 emulation.
+- The Go starters included with Cosmonic Desktop: `go-http` (Shape A) and the `go-nats-*` set
   (Shape B; each ships `docs/building.md`).

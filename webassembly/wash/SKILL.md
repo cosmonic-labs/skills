@@ -17,7 +17,7 @@ This skill provides expertise in using the wasmCloud Shell (wash) CLI tool for d
 
 **Do not use `cargo component` commands** (like `cargo component build`) when working with wasmCloud projects. Always use `wash` commands instead:
 - Use `wash build` or `wash dev` for building components
-- For plugins, build with `wash build --skip-fetch` (since wasmcloud:wash interface isn't published)
+- For `wash` plugins, build with `wash build --skip-fetch` (the `wasmcloud:wash` interface isn't published)
 
 ## Core Commands
 
@@ -56,7 +56,7 @@ wash wit update
 
 ### Expected Component Structure
 
-A modern `wash new` Rust HTTP component can follow this structure:
+A `wash new` Rust HTTP component typically follows this structure:
 
 ```text
 |
@@ -84,6 +84,5 @@ If you encounter errors about mismatched WIT definitions:
 
 ## Additional Resources
 
-- wash is the primary CLI tool for the wasmCloud ecosystem
-- It handles component building, testing, and deployment
-- Supports both local development and production workflows
+- wasmCloud documentation: <https://wasmcloud.com/docs/>
+- wasmCloud repository, including `wash`: <https://github.com/wasmCloud/wasmCloud>

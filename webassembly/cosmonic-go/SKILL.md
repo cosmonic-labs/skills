@@ -14,10 +14,10 @@ metadata:
 A Go component for a wasmCloud v2 host serving async WASI p3 is built by
 **componentize-go**, never TinyGo or standalone `wit-bindgen-go`. It targets the **async WASI p3** worlds
 (`wasi:http/handler@0.3.0`, `wasmcloud:nats@0.1.0`), which is what makes the
-component warm-pool capable (`poolSize` does something) and lets bodies stream and
+component warm-pool capable (a Workload's `poolSize` setting takes effect) and lets bodies stream and
 goroutines run concurrently. This skill is the toolchain playbook: which versions
 work together, how to install them per OS, the two project shapes and their build
-commands, and the known build failures with their fixes. On Desktop, `cosmonic-sandbox` owns the scaffold,
+commands, and the known build failures with their fixes. On Cosmonic Desktop, `cosmonic-sandbox` owns the scaffold,
 build, push, and apply loop; `cosmonic-nats` owns the NATS patterns.
 
 **Read in this order:** the hard rules → the versions table → install for your
@@ -84,7 +84,7 @@ whether that Go carries the async patch). You install:
 | macOS (Apple Silicon) | `componentize-go-darwin-arm64.tar.gz` → `~/.local/bin/componentize-go`, `chmod +x`. |
 | Linux x64 / arm64 | `componentize-go-linux-amd64.tar.gz` / `-linux-arm64.tar.gz` → `~/.local/bin/`. glibc-dynamic; RHEL 9 (glibc 2.34) and newer are fine. |
 | Windows x64 | `componentize-go-windows-amd64.zip` → a directory on `PATH` (e.g. `%USERPROFILE%\bin`). |
-| **Windows on ARM64** | **The same `windows-amd64` zip** — there is no arm64 asset, and it runs under x64 emulation (verified on Windows 11 ARM64, build 10.0.26200: a `go-nats-core-subscriber` built, deployed and served traffic). **Do not `go install`** (its bootstrap 404s and the leftover launcher shadows the real binary). The patched Go componentize-go downloads is also the `windows-amd64` build, also fine under emulation. |
+| **Windows on ARM64** | **The same `windows-amd64` zip** — there is no arm64 asset, and it runs under x64 emulation (verified on Windows 11 ARM64, build 10.0.26200, building, deploying, and serving a Go NATS component). **Do not `go install`** (its bootstrap 404s and the leftover launcher shadows the real binary). The patched Go componentize-go downloads is also the `windows-amd64` build, also fine under emulation. |
 | macOS (Intel) | No patched Go exists, so the **async build is unavailable**. Prefer Rust there. |
 
 `go install github.com/bytecodealliance/componentize-go@latest` works on the other
@@ -95,7 +95,7 @@ Check: `componentize-go --version` prints `0.4.1`; `go version` is ≥ 1.25.
 
 ### The air-gapped install: the Go module and its wrapper
 
-The comprehensive `-airgap` installer ships **`go-mirror.tar`**: the patched Go, componentize-go v0.4.1, the seeded
+The air-gapped (`-airgap`) Desktop installer ships **`go-mirror.tar`**: the patched Go, componentize-go v0.4.1, the seeded
 module closure for both `go-http` and `go-nats-*`, and a `manifest.json` naming the
 pins. At boot Desktop unpacks it under its state dir, pins every build it runs at it
 (`GOROOT`, `GOTOOLCHAIN=local`, `GOPROXY=off`, `GOSUMDB=off`, `GOFLAGS=-mod=readonly`
@@ -114,8 +114,7 @@ What the wrapper guarantees, so it never installs over an existing Go setup:
   (`~/.local/bin` often precedes Homebrew on PATH and a shim would shadow it
   everywhere);
 - it is refreshed when the module changes (an app upgrade), removed when no module is
-  staged and by `cosmonicd uninstall --purge`, and only the primary daemon writes it
-  (extra host tabs never touch it);
+  staged and by `cosmonicd uninstall --purge`, and only the primary daemon writes it;
 - `COSMONIC_NO_GO_WRAPPER=1` in the daemon's environment opts out, and an air-gap
   installer whose Go module sets `wrapper: false` in `manifest.json` writes no wrapper,
   so the toolchain drives only Desktop's builds.
@@ -123,8 +122,8 @@ What the wrapper guarantees, so it never installs over an existing Go setup:
 On such a host: **install nothing**, and the `go-component` item in Settings → Toolchain reads
 *Pass* with the pins. Adding dependencies beyond the seeded closure needs
 `go mod vendor` — with `GOPROXY=off` nothing new can enter the cache. Offline Go is
-available on macOS arm64, Linux x64/arm64 and Windows x64 (the triples with a
-patched Go); on Intel Mac and Windows-on-ARM the module is not shipped yet.
+available on macOS arm64, Linux x64/arm64, and Windows x64 (the platforms with a
+patched Go); it is not available on Intel Mac or Windows on ARM.
 
 ## Shape A: the wasmCloud Go SDK (`go-http`)
 
@@ -235,8 +234,8 @@ to instantiate — keep the host heap ≥ 4 MiB (`cosmonic-nats-tuning` has the 
   spec (`handler` binding, `allowedHosts`), and air-gap support. On other hosts, use
   the host's deployment tools with the verified component.
 - `cosmonic-nats` — which `go-nats-*` pattern, the async WIT surface, grants and
-  subscriptions; `cosmonic-nats-tuning` for capacity, ack windows and the error catalogue.
-- `references/upstream.md` — the upstream projects, what each is for and where its docs
+  subscriptions; `cosmonic-nats-tuning` for capacity, ack windows, and the error catalogue.
+- `references/upstream.md` — the upstream projects, what each is for, and where its docs
   are, so you can go one level deeper than this file.
 
 [wasmCloud/go]: https://github.com/wasmCloud/go

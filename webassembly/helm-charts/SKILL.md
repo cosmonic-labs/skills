@@ -174,7 +174,7 @@ The following labels are recommended for Helm charts. In the Status column, REC 
 
 | Name | Status | Description |
 | ------ | -------- | ------------- |
-| `app.kubernetes.io/name` | REC | App name, usually `{{ template "name" . }}` |
+| `app.kubernetes.io/name` | REC | App name, usually `{{ include "mychart.name" . }}` |
 | `helm.sh/chart` | REC | Chart name and version: `{{ .Chart.Name }}-{{ .Chart.Version \| replace "+" "_" }}` |
 | `app.kubernetes.io/managed-by` | REC | Always set to `{{ .Release.Service }}` |
 | `app.kubernetes.io/instance` | REC | Set to `{{ .Release.Name }}` |
