@@ -1,6 +1,6 @@
 # Kafka troubleshooting on Cosmonic
 
-Symptom → cause → fix, for the messages you will see from the daemon's apply/validate
+Symptom → cause → fix, for the messages you will see from Cosmonic Desktop's apply or validation
 response, in the host log, in a component's response, or in broker tooling — organised by
 symptom, with the failures that produce **no message at all** last, because they look
 identical to "still running". The bind-time sentences are the plugin's and Desktop's own
@@ -14,15 +14,15 @@ probe record end to end before trusting a pipeline after any disruption.
 
 ## The apply or start is refused
 
-On Desktop, its guard answers at apply or validation (400 / "rejected") for a
+On Desktop, the checks at apply or validation reject (HTTP 400) a
 host-only key, an off-allow-list broker, or two alias spellings of one key in a source.
 Use `cosmonic-sandbox` for those Desktop operations.
 The runtime's and the plugin's own bind checks (a missing broker, the handler keys, the
 grant) run at start and are classified **permanent**: the workload shows Failed with the
-sentence, a synchronous PUT answers 400, and nothing retries — fix and re-apply. Messages
+sentence, an apply request returns HTTP 400, and nothing retries — fix and re-apply. Messages
 name keys, never values.
 
-### `binding (unnamed) of plugin `kafka` resolves without `bootstrap.servers`, which this plugin requires` / `cosmonic:kafka binding `<name>` requires `bootstrap.servers``
+### `` binding (unnamed) of plugin `kafka` resolves without `bootstrap.servers`, which this plugin requires `` / `` cosmonic:kafka binding `<name>` requires `bootstrap.servers` ``
 
 **Cause:** the binding names no broker and the host has no `kafka.yaml` default for it. The
 plugin declares `bootstrap.servers` required on its binding schema; a guest can never supply
@@ -32,17 +32,17 @@ one.
 the transactional template has two entries), or give the host a default in
 `<state_dir>/kafka.yaml` (`<state_dir>` is Desktop's state directory) and restart the daemon.
 
-### `hostInterface cosmonic:kafka: `plugin.library.paths` is host-only on Cosmonic Desktop`
+### `` hostInterface cosmonic:kafka: `plugin.library.paths` is host-only on Cosmonic Desktop ``
 
 **Cause:** the manifest sets one of the keys that would hand the daemon process a capability
 (native code, host file paths, commands, TLS-verification switches, `debug`,
-`statistics.interval.ms`) — in any spelling, alias or `SECRET_STYLE` included.
+`statistics.interval.ms`) — in any spelling, including aliases and uppercase environment-variable spellings.
 
 **Fix:** drop it. TLS material goes inline as `ssl.ca.pem` / `ssl.certificate.pem` /
 `ssl.key.pem` (through `secretFrom`), never as `*.location` paths. An operator who truly
 needs the key sets it in the host's `kafka.yaml`.
 
-### `a broker in this binding's `bootstrap.servers` is outside this machine's egress allow-list`
+### `` a broker in this binding's `bootstrap.servers` is outside this machine's egress allow-list ``
 
 **Cause:** an enterprise machine layer (machine-wide settings an administrator manages) restricts egress and the broker (the manifest's or an
 inherited default, port 9092 when none is named) is not on it. A `scheme://` entry never
@@ -50,7 +50,7 @@ covers a Kafka broker.
 
 **Fix:** an operator adds the broker to the machine egress allow-list; the workload cannot.
 
-### `component `x`: handler subscription `demo.events` is outside the binding's `topics` grant` / `dead-letter topic `demo.events.dlq` is outside the binding's `topics` grant`
+### `` component `x`: handler subscription `demo.events` is outside the binding's `topics` grant `` / `` dead-letter topic `demo.events.dlq` is outside the binding's `topics` grant ``
 
 **Cause:** `topics` is the grant for EVERY topic operation on the binding, and absent means
 nothing. A handler binding must grant its `handler.topics` subscriptions and its
@@ -58,7 +58,7 @@ nothing. A handler binding must grant its `handler.topics` subscriptions and its
 
 **Fix:** `topics: demo.events,demo.events.dlq` (+ outputs). Never `*` wider than needed.
 
-### `component `x` declares `handler.topics` but no `handler.group.id`` / `… but no `dead-letter.topic``
+### `` component `x` declares `handler.topics` but no `handler.group.id` `` / `` … but no `dead-letter.topic` ``
 
 **Cause:** both are required and never derived (a derived group would be identical across two
 installations of the manifest and a shared broker would split the records between them;
@@ -67,14 +67,14 @@ different key — it names a pull consumer's group — and plain `group.id` is n
 
 **Fix:** set both in the handler binding's `config`.
 
-### `components `a` and `b` both export cosmonic:kafka/handler in one workload`
+### `` components `a` and `b` both export cosmonic:kafka/handler in one workload ``
 
 **Cause:** `hostInterfaces` is per workload, so two handler components would join one
 `handler.group.id` and split `handler.topics` between them.
 
 **Fix:** one handler component per workload.
 
-### `cosmonic:kafka binding `<name>` grants both `producer` and `transaction`` / `transaction binding `<name>` requires `transactional.id``
+### `` cosmonic:kafka binding `<name>` grants both `producer` and `transaction` `` / `` transaction binding `<name>` requires `transactional.id` ``
 
 **Cause:** a transaction is a separate capability with its own binding, so ordinary sends
 cannot join one implicitly; it needs a stable `transactional.id` (and `transaction.group.id`
@@ -83,13 +83,13 @@ for `send-offsets`).
 **Fix:** two entries — the unnamed `[consumer]` (or `[consumer, producer]`) one and a
 `name: transaction` `[transaction]` one — as the transactional template ships.
 
-### `component imports cosmonic:kafka as `transaction`, but the workload binds no cosmonic:kafka interface under that name` / `… but binding `transaction` grants only [consumer]`
+### `` component imports cosmonic:kafka as `transaction`, but the workload binds no cosmonic:kafka interface under that name `` / `` … but binding `transaction` grants only [consumer] ``
 
 **Cause:** the world imports under a label (`import transaction: cosmonic:kafka/…`) and no
 entry carries that `name:`, or the entry does not list that interface.
 
 **Fix:** add a `name: <label>` entry whose `interfaces` includes the imported interface. On
-Desktop the dev loop and `/v1/synthesize` infer one entry per label from the world; a
+Desktop the dev loop and the manifest Desktop drafts at publish infer one entry per label from the world; a
 project's `.wash/config.yaml` entry of the same `name` replaces it.
 
 ### `component imports instance cosmonic:kafka/producer@0.5.0, but a matching implementation was not found in the linker`
@@ -104,10 +104,10 @@ workload bound to host`; handlers silently never subscribe.
 ### `requires cosmonic:kafka which this host does not provide; not restarting (re-apply once the host supports it)`
 
 **Cause:** this host does not serve the Kafka interface: no Kafka plugin is registered in
-it. Stock Cosmonic Desktop builds include it (`GET /v1/host` reports a `kafka` label; `not in
+it. Cosmonic Desktop includes it (`GET /v1/host` reports a `kafka` label; `not in
 this build` is this case).
 
-**Fix:** none in the code. Run it on a stock Desktop build or on Cosmonic Control
+**Fix:** none in the code. Run it on Cosmonic Desktop or on Cosmonic Control
 (`deploy/workload-deployment.yaml`). Do not retry the start in a loop — the daemon
 deliberately does not restart it either.
 
@@ -115,7 +115,7 @@ deliberately does not restart it either.
 
 **Cause:** the component was built against WIT whose versions do not match what the host serves
 (WIT copied from another project rather than fetched from the registry, or a project
-scaffolded for an older driver version such as 0.3.0 or 0.4.0).
+built against a `cosmonic:kafka` version other than 0.5.0).
 
 **Fix:** rebuild with the vendored `wit/deps/cosmonic-kafka-0.5.0/` from the scaffold, or
 re-fetch it (`WKG_CONFIG_FILE=./wkg-registries.toml wash wit fetch`); compare `wasm-tools
@@ -138,14 +138,14 @@ the broker's ACL — it fires even against a broker with no authorization at all
 **Fix:** add the topic to `topics` on THAT binding (a transaction binding needs the output
 topic and every input topic whose offsets it enlists).
 
-### `invalid-group-id` from `subscribe`
+### `` invalid-group-id` from `subscribe ``
 
 **Cause:** the consumer binding has no `consumer.group.id`; without it only manual `assign`
 works.
 
 **Fix:** set `consumer.group.id` in the binding (not in code — `open()` takes nothing).
 
-### `CritSysResource`: `this workload already has 64 kafka consumer(s) open` / `already owns 64 kafka producer clients` / `already has 32 kafka send-stream(s) draining`
+### `` CritSysResource`: `this workload already has 64 kafka consumer(s) open `` / `already owns 64 kafka producer clients` / `already has 32 kafka send-stream(s) draining`
 
 **Cause:** the plugin's per-component ceilings on native clients and streams — typically a
 pull consumer opened per invocation and never closed, or unbounded concurrent `send-stream`
@@ -318,4 +318,4 @@ Alert on consumer-group lag, not host logs; send a probe record before trusting 
 | A call stalls at ~10–12k records | large single-invocation stream drain | chunk, or a pull service |
 | A handler never receives anything, no error | the binding's `interfaces` omits `handler`, or the topic has no records past the group's committed offset (`auto.offset.reset: earliest` only applies to a NEW group) | `wasm-tools component wit`; `rpk group describe` |
 | Workload retries forever, no error (Control) | WIT version mismatch | rebuild with the vendored/fetched WIT |
-| Build succeeds, start says the host does not provide `cosmonic:kafka` | a host that does not serve the Kafka interface | `GET /v1/host` `kafka` label; use a stock Desktop build or Control |
+| Build succeeds, start says the host does not provide `cosmonic:kafka` | a host that does not serve the Kafka interface | `GET /v1/host` `kafka` label; use Cosmonic Desktop or Cosmonic Control |

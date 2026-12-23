@@ -2,7 +2,7 @@
 name: cosmonic-kafka
 description: "Build Kafka producers, consumers, webhook gateways, record handlers, DLQs, consumer groups, pipelines, and exactly-once transactions for Kafka, Redpanda, Confluent, MSK, or Event Hubs. Use cosmonic:kafka@0.5.0 on a wasmCloud v2 host that serves it: the host owns clients, and bindings grant brokers, credentials, groups, and topics. Covers four Rust templates, async WIT, provisioning, deployment, verification, filtering, validation, notifications, sinks, enrichment, aggregation, batches, seek, pause, rebalance, offsets, and idempotent read-process-write flows. Explains librdkafka and rdkafka host boundaries. On Desktop, pair with cosmonic-sandbox for deployment."
 license: Apache-2.0
-compatibility: "Requires Rust with the wasm32-wasip2 target, a wasmCloud v2 host serving cosmonic:kafka@0.5.0, and a reachable Kafka-protocol broker with the manifest's topics already created. Supported hosts include Cosmonic Desktop with its kafka feature and Cosmonic Control 0.11+ on wasmCloud v2.9."
+compatibility: "Requires Rust with the wasm32-wasip2 target, a wasmCloud v2 host serving cosmonic:kafka@0.5.0, and a reachable Kafka-protocol broker with the manifest's topics already created. Supported hosts include Cosmonic Desktop (which serves it by default) and Cosmonic Control 0.11+ on wasmCloud v2.9."
 metadata:
   version: "2.0.0"
   author: Cosmonic
@@ -104,7 +104,7 @@ scaffold the matching `rust-kafka-<pattern>` starter. Every scaffold has the sam
 ```
 .wash/config.yaml        build command + the cosmonic:kafka binding (workload.hostInterfaces)
                          + workload.environment.config (the service patterns' topics/batch size)
-workload.yaml            the same binding as a Cosmonic Workload (image: built-in registry)
+workload.yaml            the same binding as a Cosmonic Workload (image: Desktop's built-in registry)
 deploy/workload-deployment.yaml   the Kubernetes WorkloadDeployment (Control; prebuilt image)
 src/lib.rs               START HERE — the header comment states the pattern's semantics
 wit/world.wit + wit/deps/cosmonic-kafka-0.5.0/package.wit   vendored; no registry fetch to build
@@ -168,7 +168,7 @@ Exactly-once wraps each batch through the **named** `transaction` binding
 `txn.commit()`; on any failure `txn.abort()` and the uncommitted input offsets redeliver the
 batch. Check `error.txn_requires_abort` / `error.fatal` (fatal ⇒ the host retires the native
 client; a fresh `begin` re-fences). Env vars (`IN_TOPIC`, `OUT_TOPIC`, `DLQ_TOPIC`,
-`BATCH_SIZE`) come from `localResources.environment.config` — read them with
+`BATCH_SIZE`) come from `localResources.environment.config` in `workload.yaml` (`workload.environment.config` in `.wash/config.yaml`); read them with
 `std::env::var`, not a generated `wasi:cli/environment` binding, so the world adds no
 second `wasi:cli` version.
 
@@ -218,9 +218,9 @@ named one the world imports as `transaction:`:
 ```
 
 Rules the host enforces: **the binding is the whole client config** — a guest passes
-nothing, so nothing can be overridden. Every binding that grants `producer`, `consumer` or
-`transaction` needs a broker: on Desktop from this entry or from the host's
-`<state_dir>/kafka.yaml` default (`<state_dir>` is Desktop's state directory) (a base the entry overrides key by key; `config` for the
+nothing, so nothing can be overridden. Every binding, whether it grants `handler`, `producer`, `consumer`, or
+`transaction`, needs a broker: on Desktop from this entry or from the host's
+`<state_dir>/kafka.yaml` default (`<state_dir>` is Desktop's state directory; the file is a base the entry overrides key by key; `config` for the
 unnamed binding, `bindings.<name>` for a label; `secret_from` names refs the host resolves at
 boot), and a binding with neither is refused. The keys that would hand the *host process* a
 capability are refused to a workload on every host — anything loading native code
@@ -233,8 +233,8 @@ the host (`enable.ssl.certificate.verification`, `ssl.endpoint.identification.al
 `ssl.ca.pem` and friends through `config`/`secretFrom`, never as file paths. librdkafka
 alias pairs (`metadata.broker.list` = `bootstrap.servers`, …) are folded to one spelling,
 so an alias cannot dodge a rule. Where an enterprise machine layer (machine-wide settings an
-administrator manages) sets an egress allow-list, every broker must be on it. One workload attaches to several Kafkas with one
-entry per `(implements <name>)` label. Egress stays `allowedHosts: []` — the plugin dials
+administrator manages) sets an egress allow-list, every broker must be on it. One workload attaches to several Kafka clusters with one
+entry per named import (`import <name>: cosmonic:kafka/...;` matches the entry's `name: <name>`). Egress stays `allowedHosts: []` — the plugin dials
 the broker, the component does not.
 
 ## 5. Run it
@@ -310,5 +310,5 @@ wasm-tools print <out>.wasm | grep -qE 'async-lift|task-return'
 - `references/troubleshooting.md` — symptom → cause → fix, including the failures with no
   log line at all.
 
-Related skills: **cosmonic-sandbox** (the loop), **cosmonic-nats** (the same host-owned
+Related skills: **cosmonic-sandbox** (Desktop's build, push, and apply loop), **cosmonic-nats** (the same host-owned
 shape on NATS — pick NATS when the user wants subjects, JetStream or KV rather than topics).
