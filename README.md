@@ -83,7 +83,8 @@ See the [dependency reference](https://code.claude.com/docs/en/plugins/dependenc
 
 Version 2.0.0 moves every skill from the repository root into a shelf folder. The
 marketplace name and plugin IDs are unchanged, so marketplace installs only need
-the usual update. Direct URLs and local-clone paths to the old root folders no
+`claude plugin marketplace update cosmonic-labs-skills` and a `claude plugin update`
+for each installed plugin (see [Updates and team settings](#updates-and-team-settings)). Direct URLs and local-clone paths to the old root folders no
 longer resolve. Update each one to the new folder:
 
 | 1.x path | 2.x path |

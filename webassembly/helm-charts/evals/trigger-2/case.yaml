@@ -1,6 +1,6 @@
 schema_version: '1.1'
 name: helm-skills-trigger-2
-description: Trigger case from the skill playbook; no released interface or base eval exists.
+description: Trigger case drawn from the skill playbook.
 runs: 1
 tags:
 - trigger
