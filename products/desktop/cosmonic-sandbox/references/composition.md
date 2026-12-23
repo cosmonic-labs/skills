@@ -46,7 +46,7 @@ have supplied only makes the artifact bigger and the graph harder to reason abou
 **Availability: check `wac --version` first.** Desktop's toolchain setup (Settings → Toolchain) provisions `wac` the same way it
 provisions `wash` and `wkg`: a signed download when online, or from the toolchain bundle inside the
 app when offline. Like `wasm-tools`, `wac` is
-**advisory**: a missing `wac` never blocks a Rust or JS build, so it may not be installed until
+**optional**: a missing `wac` never blocks a Rust or JS build, so it may not be installed until
 you install it from Settings → Toolchain. If `wac` still isn't on PATH, install it yourself: `cargo install wac-cli`
 (the crate; the binary is `wac`) or a release binary from the wac repo.
 

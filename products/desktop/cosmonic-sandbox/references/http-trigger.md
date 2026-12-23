@@ -34,7 +34,7 @@ metadata:
   namespace: default
 spec:
   ingress:
-    host: my-app.localhost   # reachable at http://my-app.localhost:8200/
+    host: my-app.example.com   # routed by the cluster's ingress on ports 80 and 443
     paths:                               # optional; defaults to "/" Prefix
       - path: /
         pathType: Prefix
@@ -44,7 +44,7 @@ spec:
     spec:
       components:
         - name: my-app
-          image: oci.localhost:8200/apps/my-app:0.1.0   # local registry (Windows before 10 1709: oci.localhost.cosmonic.sh:8200), or ghcr.io/... when published
+          image: ghcr.io/acme/my-app:0.1.0   # an OCI registry your Control cluster can pull from
       # Add extra capabilities here (NOT the inbound http one; that's derived from ingress.host):
       # hostInterfaces:
       #   - namespace: wasi
@@ -95,8 +95,7 @@ Only **one** component may export `wasi:http/incoming-handler`.
 
 ## Helm chart (Cosmonic Control only)
 
-Chart: `oci://ghcr.io/cosmonic-labs/charts/http-trigger` (also vendored at
-`cosmonic-labs/control-demos/charts/http-trigger`). It renders exactly one `HTTPTrigger` CR.
+Chart: `oci://ghcr.io/cosmonic-labs/charts/http-trigger`. It renders exactly one `HTTPTrigger` CR.
 
 `values.yaml` keys:
 ```yaml

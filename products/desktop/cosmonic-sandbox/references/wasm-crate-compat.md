@@ -29,7 +29,7 @@ unsupported host API. For the common pure-compute/serialization crates this is r
 Serialization, parsing, math, codecs, templating, and rendering crates (`serde`/`serde_json`,
 `qrcode`, `regex`, `image` decoders, `base64`, etc.) are almost always fine.
 
-## Seed table (verified in Desktop apps)
+## Pre-checked crates (verified in Desktop apps)
 
 | Crate | Status | Notes |
 |---|---|---|

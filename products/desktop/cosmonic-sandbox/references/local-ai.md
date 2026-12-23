@@ -90,12 +90,12 @@ that port.
 ## No model interface for ordinary workloads
 
 An ordinary workload reaches a local model only through the loopback door above. Desktop does not
-serve a `cosmonic:llm` interface to workloads, so do not import one or tell the user one is
+serve a built-in model interface to workloads, so do not import one or tell the user one is
 available. An agent harness is different: it gets its model from the session through the
 `cosmonic:agent` interfaces (see `agents-and-tools.md`).
 
 ## Running the coding agent itself on a local model
 
-That is a Builder/agent setting (Cosmonic Desktop → Settings → Models, `ANTHROPIC_BASE_URL` for
-Claude Code, `~/.pi/agent/models.json` for Pi), not something the workload does. If the user asks
+That is a coding-agent setting (Cosmonic Desktop → Settings → Models, `ANTHROPIC_BASE_URL` for
+Claude Code, `~/.pi/agent/models.json` for the Pi coding agent), not something the workload does. If the user asks
 for it, point them at Desktop's Models settings; this skill's job is the app.

@@ -4,7 +4,7 @@ edition = "2021"
 version = "0.1.0"
 # p3 build floor: wasip3's component-type section needs wasm-component-ld
 # >= 0.5.20 (bundled with Rust >= 1.94); older toolchains fail in the linker with
-# a component encode/decode error. Re-derive if you bump wasip3/wit-bindgen.
+# a component encode/decode error. Update this minimum if you upgrade wasip3 or wit-bindgen.
 rust-version = "1.94"
 
 [lints]
@@ -32,7 +32,7 @@ wasip3 = { version = "0.9.0", features = ["http-compat"] }
 
 # The p3 async handler spawns a component-model task to write the response body (needs
 # `async-spawn`). Keep this at the exact wit-bindgen version wasip3 uses (0.62.0 for wasip3 0.9.0)
-# so Cargo unifies the features into one runtime; the committed Cargo.lock keeps it that way.
+# so Cargo unifies the features into one runtime; the bundled Cargo.lock pins them together.
 wit-bindgen = { version = "0.62.0", default-features = false, features = [
     "async",
     "async-spawn",

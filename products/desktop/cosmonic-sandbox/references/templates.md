@@ -3,10 +3,10 @@
 Two scaffolding systems exist. Pick based on how you're starting the project.
 
 **Jump to:**
-[A. MCP scaffold](#a-mcp-scaffold-cosmonic_project_create--needs-the-projects-labs-feature) ·
+[A. MCP scaffold](#a-mcp-scaffold-cosmonic_project_create-needs-the-projects-labs-feature) ·
 [B. `wash new` templates](#b-wash-new-wasmcloud-upstream-templates) ·
 [project layout](#scaffolded-rust-http-project-layout) ·
-[C. unique-parts lookup table](#c-unique-parts-lookup-table-start-from-the-skeleton-apply-the-delta)
+[C. unique-parts lookup table](#c-unique-parts-lookup-table-upstream-p2-capability-shapes)
 
 ## A. MCP scaffold (`cosmonic_project_create`): needs the `projects` Labs feature
 
@@ -56,11 +56,11 @@ Kafka are the exceptions: each has its own starters and its own skill.
   interfaces for `cosmonic_dev_start` and the `cosmonic_project_publish` draft, so Path A works as-is. Never
   put connection keys (`servers`, credentials, TLS) in it — the host owns those and refuses them.
 - Rust builds for `wasm32-wasip2`, the target Desktop's toolchain setup already provisions, so there is
-  nothing to install. Go needs `componentize-go` (Desktop pins **v0.4.1**, which carries the async
+  nothing to install. Go needs `componentize-go` (use **v0.4.1**, the version Desktop's air-gap bundle ships, which carries the async
   wit-bindgen-go compiled in), which downloads a patched Go for async worlds on first build.
 - Read `skills/<pattern>/SKILL.md` inside the scaffold before writing code — its "dial it in"
   questions change configuration, not code.
-- **Prefer the Rust starter unless the user asks for Go.** The Go seven need `componentize-go` (not
+- **Prefer the Rust starter unless the user asks for Go.** The seven Go NATS starters need `componentize-go` (not
   provisioned by Desktop's toolchain setup; it downloads a patched Go on first build), so say so *before* the build error,
   and point at the scaffold's `docs/building.md`.
 - **Do not "fix" a build by deleting the `wkg.toml` override.** It pins `wasmcloud:nats` to the
@@ -108,10 +108,10 @@ Go needs network and every build after does not. Stock Go is fine for everything
 Go exists for macOS arm64, Linux x64/arm64 and Windows x64; on **Intel Mac and Windows-on-ARM the
 async build is unavailable**, so prefer Rust there.
 
-**Offline / air-gapped:** Desktop's comprehensive `-airgap` installer's **Go module** (on by
-default in that build, in Desktop 0.5.27 and later) bundles the patched Go, `componentize-go` v0.4.1
-and a seeded module closure covering **both** `go-nats-*` and `go-http`, so the WASI-p3 Go path
-builds with no network on the three supported triples. Desktop puts them on the build's PATH and
+**Offline / air-gapped:** in Desktop 0.5.27 and later, the air-gapped (`-airgap`) installer's
+**Go module** (an optional bundle, included by default in that installer) ships the patched Go,
+`componentize-go` v0.4.1, and a pre-filled Go module cache covering **both** `go-nats-*` and
+`go-http`, so the WASI-p3 Go path builds with no network on the platforms that bundle supports. Desktop puts them on the build's PATH and
 writes a `componentize-go` wrapper into `~/.local/bin` carrying the offline Go env (never over a
 `componentize-go` the user installed), so builds you run yourself in a terminal are offline too.
 Install nothing there. See "Air-gapped installations" in `SKILL.md` and the **cosmonic-go** skill.

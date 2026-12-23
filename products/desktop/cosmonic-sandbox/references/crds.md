@@ -6,11 +6,11 @@ Authoritative for Cosmonic Desktop and portable to Cosmonic Control. The docs si
 see `http-trigger.md`).
 
 **Five CRDs:** `Artifact`, `Host`, `Workload`, `WorkloadDeployment`, `WorkloadReplicaSet`.
-There are **no** `Link`, `Provider`, `Config`, or `HostGroup` CRDs; those are v1/wadm-era concepts.
+There are **no** `Link`, `Provider`, `Config`, or `HostGroup` CRDs; those belong to wasmCloud v1 and `wadm`, its older deployment manager.
 `hostgroup` is just a label (`metadata.labels.hostgroup`) that workloads target via
 `spec.hostSelector.hostgroup`.
 
-**Applying manifests (verified against the daemon):**
+**Applying manifests on Cosmonic Desktop:**
 - `cosmonic_workload_apply` accepts a **flat `Workload`** (top-level `spec.components` +
   `spec.hostInterfaces`) or a `WorkloadDeployment`, which it unwraps and applies as the workload it
   wraps (`replicas` is ignored on one host). An `HTTPTrigger` is refused with `unsupported kind`.
@@ -63,7 +63,7 @@ spec:
       imagePullPolicy: Always               # optional
       poolSize: 8            # warm instances kept between calls. P3-ONLY (see "Warm pool" below):
                             #   a P2 `incoming-handler` accepts this and silently ignores it.
-      maxConcurrency: 1      # concurrent calls one warm instance serves (2.7.0+; default 1).
+      maxConcurrency: 1      # concurrent calls one warm instance serves (wasmCloud 2.7.0+; default 1).
                             #   Raise only for a guest that yields on I/O, not one that blocks.
       maxInvocations: 0      # retire a warm instance after N calls (0 = never). NOT a concurrency
                             #   cap (that's maxConcurrency); it bounds instance reuse/staleness.
@@ -104,10 +104,10 @@ Measured on a static hello-world ([`cosmonic-labs/ex-hello-pool-size-p3`](https:
 | P3 `handler`, poolSize 128        | 57.0k | 0.8ms | 2.7ms |
 
 P3 alone buys nothing (19.1k vs 18.6k is noise); the 3× comes from a real `poolSize` on a P3
-component. So for throughput: **export the P3 `handler`** (the `rust-http` and `rust-mcp` scaffolder
+component. So for throughput: **export the P3 `handler`** (the `rust-http`, `rust-mcp`, and `go-http`
 templates already do) and **set a meaningful `poolSize`** (a few dozen up to ~128 for concurrent
 HTTP). Set it explicitly on any component you want kept warm — treat an unset `poolSize` as no pool
-(the `poolSize 0` baseline above). `maxConcurrency` (2.7.0+) multiplies each warm instance's capacity for a guest that yields on
+(the `poolSize 0` baseline above). `maxConcurrency` (wasmCloud 2.7.0+) multiplies each warm instance's capacity for a guest that yields on
 I/O — total warm capacity ≈ `poolSize × maxConcurrency`. Pooled instances share process-global
 memory, so keep them panic-free: a trap faults every in-flight call on that instance.
 
@@ -317,8 +317,7 @@ httpPort: 4000
 
 - The Desktop HTTP ingress listens on **`127.0.0.1:8200`**.
 - The daemon's router reads the request **`Host` header, strips any `:port`**, and matches the bare
-  hostname against each workload's `hostInterfaces[].config.host` (or an `HTTPTrigger`'s
-  `ingress.host`).
+  hostname against each workload's `hostInterfaces[].config.host`.
 - So a workload with `config.host: my-app.localhost` is reachable at:
   ```bash
   curl http://my-app.localhost:8200/

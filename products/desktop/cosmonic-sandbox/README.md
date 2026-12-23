@@ -4,8 +4,8 @@ One-shot build-and-deploy of a working WebAssembly workload to the local **Cosmo
 capability-driven WebAssembly sandbox, the default execution substrate for agent-generated and
 untrusted code: turn a plain-language request ("build me a URL shortener") into a running, reachable
 deployment in a single pass. Defaults to Rust. Uses **wasmCloud v2** CRDs
-(`runtime.wasmcloud.dev/v1alpha1`) and the **`cosmonic` MCP server** only, never wadm, v1, or
-wormhole.
+(`runtime.wasmcloud.dev/v1alpha1`) and the **`cosmonic` MCP server** only, never wadm, wasmCloud v1, or
+legacy Cosmonic features such as wormhole.
 
 This README describes how the skill is *organized*. For the actual procedure, the agent reads
 `SKILL.md`; for copy-paste material it reads the `references/` files below.
@@ -29,9 +29,9 @@ cosmonic-sandbox/
 │   │                                     #   the two canonical Workload manifests
 │   ├── templates.md                      # template catalog + per-capability "unique-parts" lookup table
 │   ├── patterns-and-smoke-tests.md       # app patterns ↔ token-cheap smoke tests + a reusable smoke.sh
-│   ├── wasm-crate-compat.md              # will a crate build to wasm32-wasip2? 30-second check + seed table
+│   ├── wasm-crate-compat.md              # will a crate build to wasm32-wasip2? 30-second check + pre-checked crates
 │   ├── crds.md                           # full wasmCloud v2 CRD reference (Artifact/Workload/…)
-│   ├── http-trigger.md                   # Cosmonic HTTP Trigger (Control + Desktop equivalents)
+│   ├── http-trigger.md                   # Cosmonic HTTP Trigger (Cosmonic Control and Desktop equivalents)
 │   ├── oci-registry.md                   # local dev OCI registry workload + push commands
 │   ├── agents-and-tools.md               # agent harnesses and typed tools (rust-agent, rust-tool)
 │   └── upgrading-p3-async-runtime.md     # fix a p3 component the host rejects for an old async runtime
@@ -72,7 +72,7 @@ name ──► scaffold ──► implement ──► build ──► push ─�
 | Path | When | Flow |
 |---|---|---|
 | **A: MCP projects** | the daemon's `projects` Labs feature is **on** | `cosmonic_project_create` → `cosmonic_dev_start` → `cosmonic_project_publish` → `cosmonic_workload_apply` |
-| **B: wash + apply** *(reliable default)* | always works, no Labs flag | `cp -r assets/skeletons/rust-http` (or `wash new`) → edit → `wash build` → `wash oci push` → `cosmonic_workload_apply` |
+| **B: wash + apply** *(always works)* | always works, no Labs flag | `cp -r assets/skeletons/rust-http` (or `wash new`) → edit → `wash build` → `wash oci push` → `cosmonic_workload_apply` |
 
 ## Design invariants
 
@@ -89,14 +89,6 @@ They give the agent the p3 `handler` and outbound-HTTP idioms directly, so it do
 example project or list every workload to work out naming and host conventions before each build.
 Starting from the builds-clean skeleton and the recipe snippets keeps pre-coding research short while
 the generated app stays idiomatic.
-
-## Roadmap
-
-- **Auto-generated crate-compatibility table.** Replace the hand-curated seed table in
-  `references/wasm-crate-compat.md` with a CI harness that compile-probes the top ~200 crates against
-  `wasm32-wasip2` (default + `--all-features`), buckets each ✅/⚠️/❌ with the first error line, and
-  emits a dated, generated table on a schedule / toolchain bump. Compile-probing alone removes most of
-  the guesswork; a runtime smoke layer is a possible phase 2.
 
 ## Evaluations
 

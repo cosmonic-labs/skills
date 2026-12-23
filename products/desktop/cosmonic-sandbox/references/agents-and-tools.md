@@ -44,14 +44,14 @@ grants and the session store, and exports `cosmonic:agent/run`, which only Deskt
   requests it is the only change needed.
 - `src/turn.rs`: the loop (call the model, run tool calls, repeat; stops after eight model calls
   by default). Change it only when the request is about how the agent works, not what it says.
-- Leave `wit/world.wit`, `wit/deps/` and `wkg.lock` alone.
+- Leave `wit/world.wit`, `wit/deps/`, and `wkg.lock` alone.
 
 **The rules it must keep**
 
 - **Import no network and no files.** Desktop checks the harness's imports against an allowlist
   when it is added and refuses one that imports outgoing HTTP (`wasi:http/client`), sockets or
   the filesystem. Do not add crates that pull those in (`reqwest`, `std::fs`, `std::net`). The
-  allowlist is the `cosmonic:agent` model, tools and session interfaces, `wasi:clocks`,
+  allowlist is the `cosmonic:agent` model, tools, and session interfaces, `wasi:clocks`,
   `wasi:random`, and the `wasi:cli`/`wasi:io` 0.2 imports Rust's standard library brings in.
 - **Export `cosmonic:agent/run` exactly once**, and nothing else except an optional
   `cosmonic:agent/compact` and one `wasi:http/handler`.
@@ -74,7 +74,7 @@ by Desktop (cloned from agent-sdk) builds with
 **Push**
 
 `cosmonic_project_publish(project_id, reference="<NAME>:0.1.0", confirm=true)` builds if needed,
-pushes to the built-in registry (`oci.localhost:8200/apps/<NAME>:0.1.0`) and returns the image
+pushes to the built-in registry (`oci.localhost:8200/apps/<NAME>:0.1.0`), and returns the image
 pinned by digest. Its notes say the draft is not for applying; do not apply it. By hand:
 `wash oci push --insecure oci.localhost:8200/apps/<NAME>:0.1.0 <component>.wasm`.
 
@@ -102,7 +102,7 @@ them):
   web API imports `wasi:http/client@0.3.0`, and one that reads a folder imports
   `wasi:filesystem`; Desktop then decides which hosts or folder those imports can touch when the
   tool is added. Import only what the tool needs.
-- Functions that take or return resources, streams or futures have no JSON form and are not
+- Functions that take or return resources, streams, or futures have no JSON form and are not
   offered as tools. Export nothing from `cosmonic:agent`, and do not name the interface `tool`
   (Desktop refuses an interface by that name).
 
@@ -125,8 +125,8 @@ wash oci push -o json --insecure oci.localhost:8200/tools/<NAME>:0.1.0 \
 wash oci push -o json --insecure oci.localhost:8200/tools/wit/<NAME>:0.1.0 <NAME>-wit.wasm
 ```
 
-Do not write the tool catalog's `toolsets.yaml` yourself: that file is the machine operator's,
-and the person adds a tool in Desktop (below).
+Do not edit Desktop's tool catalog file (`toolsets.yaml`) yourself: Desktop manages it, and the
+person adds a tool in Desktop (below).
 
 ## Ask the person to add it
 
@@ -152,10 +152,10 @@ cosmonic_tool_add_request(image="oci.localhost:8200/tools/<NAME>:0.1.0@sha256:â€
 
 - `image` (and `wit`) must be pinned by digest: the person reviews those exact bytes. Use the
   digest `cosmonic_project_publish` or `wash oci push -o json` returned.
-- A tool's `name` is 1 to 32 lowercase letters, digits or `-`. `hosts` lists only the hosts it
+- A tool's `name` is 1 to 32 lowercase letters, digits, or `-`. `hosts` lists only the hosts it
   calls (empty for a tool that imports no network); `folder=true` only for a tool that imports
   `wasi:filesystem`. These are what you say it needs: the person sees them and decides.
-- An agent takes no `hosts`, `folder` or `wit`: a harness gets no network or files of its own.
+- An agent takes no `hosts`, `folder`, or `wit`: a harness gets no network or files of its own.
 
 The call returns a request `id` with `state: "pending"`. Then **end your turn** and tell the person
 in plain words: "Cosmonic Desktop is showing a **Waiting for you** card (bottom right). Select
@@ -214,7 +214,7 @@ agents**.
 4. **Hosts it may reach**: empty for a tool that imports no network; otherwise only the hosts it
    calls (`api.example.com`). Tick **It reads a folder you choose for each session** only for a
    tool that imports `wasi:filesystem`.
-5. Optionally a **Name** (lowercase, digits and `-`, up to 32) and **Title**. Select **Review**,
+5. Optionally a **Name** (lowercase, digits, and `-`, up to 32) and **Title**. Select **Review**,
    read the tool definitions the agent will receive, then **Add tool**.
 
 The **Component file** source takes the built `.wasm` by its full path instead of an image; the

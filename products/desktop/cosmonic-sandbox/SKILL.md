@@ -36,7 +36,7 @@ When a companion skill is disabled or replaced, use the user's chosen skill for 
 | Anything on **NATS / JetStream** (subscribe, request/reply, durable consumer, KV, fan-out) | `rust-nats-<pattern>` / `go-nats-<pattern>` — never `rust-http` with `wasmcloud:nats` bolted on; the starters carry the world, the grants, and a working manifest | the **cosmonic-nats** skill (and **cosmonic-nats-tuning** before touching capacity) |
 | Anything on **Kafka** (produce to a topic, webhook → Kafka, consume/filter/notify per record, consume→transform→produce, seek/pause/rebalance control, exactly-once) | `rust-kafka-<pattern>`, never `rust-http` with `cosmonic:kafka` bolted on; the four starters carry the world, the topic grant, the handler keys, and a working manifest (Rust only: the interface is async-only p3; `rust-kafka-handler-consumer` is the default, and it can produce too) | the **cosmonic-kafka** skill. Desktop includes the same `cosmonic:kafka@0.5.0` host plugin as Cosmonic Control. The host owns every client, so the binding (not the code) names the broker, group, and topics, and it needs a reachable broker with the topics created |
 | …**in Go** (the user asks for Go: `go-http`, `go-nats-*`) | the same starters, built by componentize-go on async WASI p3 | the **cosmonic-go** skill — the toolchain: known-good versions, install per OS (Windows-on-ARM64 included), the two build shapes, the gotchas |
-| **An agent** itself ("build me an agent that answers like a ship's navigator", the Agent SDK) or **one tool an agent calls** ("build a tool that converts temperatures") | `rust-agent` (an agent harness) / `rust-tool` (a typed tool). **Not workloads**: no dev loop, no apply, no URL; build, push, then ask the person to add it (`cosmonic_agent_add_request` / `cosmonic_tool_add_request`; they select Add in Desktop) | `references/agents-and-tools.md`: required; it has the WIT rules, build, push and the add request |
+| **An agent** itself ("build me an agent that answers like a ship's navigator", using the Cosmonic Agent SDK) or **one tool an agent calls** ("build a tool that converts temperatures") | `rust-agent` (an agent harness) / `rust-tool` (a typed tool). **Not workloads**: no dev loop, no apply, no URL; build, push, then ask the person to add it (`cosmonic_agent_add_request` / `cosmonic_tool_add_request`; they select Add in Desktop) | `references/agents-and-tools.md`: required; it has the WIT rules, build, push, and the add request |
 | Deploy an existing component image or repo | `cosmonic_workload_draft` → `cosmonic_workload_apply` | `references/crds.md` |
 | Persistent state, blob storage, background workers, raw TCP | an upstream `wash new` template + `hostInterfaces` | `references/templates.md` §B/§C, `references/crds.md` |
 | "Run this script / command" (untrusted, networked, or long-running) | wrap it as a component and deploy; if it truly cannot be, say so — do not run it on the host | this file |
@@ -64,7 +64,7 @@ p2 (see `references/templates.md`).
 - **Never overwrite someone else's workload.** `cosmonic_workload_apply` is idempotent by
   `namespace/name` and the ingress `host` is global; check `cosmonic_workload_list` before
   applying a name you did not create this session.
-- **Leave agent sessions alone.** A workload labelled `desktop.cosmonic.com/agent-session` (named `agent-session-<id>`) is a conversation on Desktop's Agents page; do not stop, restart, re-apply or delete one unless the user asks for that session specifically, because deleting it deletes the conversation for good and Desktop manages its spec.
+- **Leave agent sessions alone.** A workload labelled `desktop.cosmonic.com/agent-session` (named `agent-session-<id>`) is a conversation on Desktop's Agents page; do not stop, restart, re-apply, or delete one unless the user asks for that session specifically, because deleting it deletes the conversation for good and Desktop manages its spec.
 
 ## Trust & safety
 
@@ -77,9 +77,10 @@ p2 (see `references/templates.md`).
 
 ## Environment check (every time, before step 1)
 
-0. **Is Cosmonic Desktop installed?** If the `cosmonic` tools are absent, nothing listens on
-   `127.0.0.1:8200`, and neither `cosmonic` nor `cosmonicd` resolves on PATH, it is not installed.
-   Say so and point the user at <https://learn.cosmonic.com/cosmonic-desktop-beta>. Stop; do not
+0. **Is Cosmonic Desktop installed and running?** If the `cosmonic` tools are absent and nothing
+   listens on `127.0.0.1:8200`, Desktop is either not running or not installed (`cosmonicd` ships
+   inside the app, so it is never on PATH). Ask the user to start Desktop if they have it; if they
+   don't, point them at <https://learn.cosmonic.com/cosmonic-desktop-beta>. Stop either way; do not
    fall back to running generated code on the host.
 
 1. **Are the `cosmonic` MCP tools loaded?** Every harness prefixes them differently; look for the
@@ -87,7 +88,7 @@ p2 (see `references/templates.md`).
 
    | Harness | What `cosmonic_host_status` is called |
    |---|---|
-   | Claude Code | `mcp__cosmonic__cosmonic_host_status` (or `mcp__plugin_cosmonic_cosmonic__…` from the plugin; same server) |
+   | Claude Code | `mcp__cosmonic__cosmonic_host_status` (or `mcp__plugin_cosmonic_cosmonic__…` when Cosmonic's `cosmonic` Claude Code plugin registered it; same server) |
    | OpenCode | `<server>_<tool>`: the server name plus an underscore in front, so `cosmonic_` + `cosmonic_host_status` |
    | Codex, Gemini, Kiro, Hermes, OpenClaw, Antigravity | `cosmonic_host_status`, sometimes shown as `cosmonic/cosmonic_host_status` or `mcp/cosmonic: …` |
    | Pi (via `pi-mcp-adapter`) | search the tool list for `cosmonic_` |
@@ -110,11 +111,11 @@ p2 (see `references/templates.md`).
    registry). `cosmonic_project_publish` pushes there for you. See `references/oci-registry.md`.
 
 4. **Build toolchain.** Desktop's toolchain setup provisions `rustc` + the `wasm32-wasip2` target +
-   `wash` + `wkg`. `cosmonic_template_list` notes still print `rustup target add wasm32-wasip2`; if a
+   `wash` + `wkg`. `cosmonic_template_list` notes mention `rustup target add wasm32-wasip2`; if a
    build fails with "target may not be installed", run that command yourself (idempotent, safe).
    Do not stop to hand the user an install step. `ToolchainNotReady` / "updating in the background"
    means provisioning is in progress: wait and retry, or point the user at Settings → Toolchain in Desktop.
-   Go, `componentize-go`, and Node are **not** provisioned. `wac` (composition) is advisory: if it's
+   Go, `componentize-go`, and Node are **not** provisioned. `wac` (component composition) is optional: if it's
    missing, install it from Settings → Toolchain; `cargo install wac-cli` is the fallback. Go 1.25+ and
    `componentize-go` are the whole Go toolchain; the **cosmonic-go** skill has the known-good versions,
    the install per OS, and the WASI p3 gotchas. Read it before the first Go build. Offline machines: see "Air-gapped".
@@ -364,13 +365,13 @@ Path A templates (compiled into the daemon) or the bundled `assets/skeletons/rus
 Rust builds work offline once crates are cached or vendored (`Cargo.lock` pins versions but not
 sources — a build hanging on "Updating crates.io index" is a missing mirror, not broken code).
 `ts-http` needs Node and fetches WIT deps, so it does not build offline. **Go does**, on the
-comprehensive `-airgap` installer's **Go module** (on by default in that build, in Desktop
-0.5.27 and later): a pinned patched Go and `componentize-go` v0.4.1 with a seeded module cache covering
+air-gapped (`-airgap`) installer's **Go module**, an optional bundle that installer includes by
+default in Desktop 0.5.27 and later: a patched Go toolchain at a fixed version and `componentize-go` v0.4.1 with a seeded module cache covering
 both `go-nats-*` and `go-http`, plus `wac`. Such an install also writes a `componentize-go` wrapper
 into `~/.local/bin` carrying the offline Go environment (`GOROOT`, `GOPROXY=off`, `GOMODCACHE`),
 so a build you run yourself in a terminal is offline too — and it never overwrites a
 `componentize-go` the user installed. Install nothing there; the **cosmonic-go** skill describes
-the module and the wrapper. The patched Go exists for macOS arm64, Linux x64/arm64 and Windows
+the module and the wrapper. The patched Go exists for macOS arm64, Linux x64/arm64, and Windows
 x64 only: on Intel Mac and Windows-on-ARM, and on any online (non-airgap) install, offline builds
 are Rust only. Registry and apply are local. On a Windows release before 10 1709 the offline registry name is the public
 `oci.localhost.cosmonic.sh` alias, which needs DNS; `curl -H 'Host: oci' http://127.0.0.1:8200/...`
@@ -394,7 +395,7 @@ Names are shown unprefixed; use the prefixed form your harness shows (environmen
 | `cosmonic_workload_list` / `cosmonic_workload_get` | Status across the host; one workload's full spec. |
 | `cosmonic_workload_start` / `cosmonic_workload_stop` / `cosmonic_workload_restart` / `cosmonic_workload_delete` | Lifecycle by namespace+name. `restart` re-resolves secrets; `delete` needs `confirm=true`. |
 | `cosmonic_logs_query` | Recent logs with level/source/workload filters. |
-| `cosmonic_workload_validate` | Dry run: what `apply` would say, without storing, pulling or scheduling. |
+| `cosmonic_workload_validate` | Dry run: what `apply` would say, without storing, pulling, or scheduling. |
 | `cosmonic_workload_revision_list` / `cosmonic_workload_rollback` | Deploy history (number, digest, activation); activate an earlier revision (`confirm=true`). |
 | `cosmonic_workload_credentials_test` | An MCP workload's own `check_auth`, as a scrubbed verdict + remediation sentence. |
 | `cosmonic_secret_set` | Register a secret *reference* (keychain/env/1Password/AWS) for `secretFrom`. |
@@ -403,13 +404,15 @@ Names are shown unprefixed; use the prefixed form your harness shows (environmen
 | `cosmonic_registry_list` / `cosmonic_registry_test` | Registries this host knows; login handshake with no image transfer. |
 | `cosmonic_image_list` / `cosmonic_image_prune` | Image cache with usage; reclaim disk (`confirm=true`). |
 | `cosmonic_project_delete` | Deregister a project (`confirm=true`); files stay on disk. |
+| `cosmonic_agent_add_request` / `cosmonic_tool_add_request` / `cosmonic_add_request_status` | Ask the person to add a built agent or typed tool in Desktop, then read their answer (`references/agents-and-tools.md`). |
 
 Resources: `cosmonic://schema/workload` (read before hand-authoring a Workload),
 `cosmonic://capabilities` (which HTTP worlds THIS host runs and the exact `hostInterfaces` binding
 each needs — the p2/p3 call), `cosmonic://host`, `cosmonic://workloads`, `cosmonic://templates`.
-`cosmonic://catalog` is listed only when the `catalog` Labs flag is on. The `build-and-deploy-api`
-prompt scripts the same loop; where a prompt and this file disagree, this file and
-`cosmonic_image_inspect` win.
+`cosmonic://catalog` is listed only when the `catalog` Labs flag is on.
+
+Prompts: the server's `build-and-deploy-api` prompt scripts the same loop; where a prompt and this
+file disagree, this file and `cosmonic_image_inspect` win.
 
 ## Gotchas
 
@@ -430,30 +433,33 @@ prompt scripts the same loop; where a prompt and this file disagree, this file a
 - **500 on every request while `running`** → a panic (`unwrap`/`[]`) or an egress denial; both are
   in `cosmonic_logs_query`.
 - **`feature_disabled` from `cosmonic_template_list`** → the `projects` Labs flag is off; Path B.
-- **An older standalone skill named `cosmonic-desktop`** (a skill, not the `cosmonic-desktop` plugin
-  this skill ships in) may be installed beside this one. It is out of date; where they disagree,
-  follow this one.
+- **A standalone skill named `cosmonic-desktop`** (a skill, distinct from the `cosmonic-desktop`
+  plugin this skill ships in) may be installed beside this one from an earlier Desktop release.
+  Where they disagree, follow this one.
 
 ## References
 
 - `references/mcp-servers.md`: **MCP servers** — the rmcp tool pattern, pure-compute / outbound /
-  desktop-app-bridge shapes, the full Workload with `mcp.ai/*` labels, verify and client registration.
+  desktop-app-bridge shapes, the full Workload with `mcp.ai/*` labels, verification, and client registration.
 - `references/local-ai.md`: apps that call a **local model** (Ollama, LM Studio, llama.cpp) through
   `allowedHostLoopbackPorts` + `host.wasmcloud.internal`.
 - `references/recipes.md`: copy-paste skeletons — strict `Cargo.toml`, lints, the p3 `handler` and
   outbound `client::send` idioms, date math, the two canonical Workload manifests.
 - `references/templates.md`: template catalog, when to pick which, per-capability deltas, Go/TS notes.
 - `references/patterns-and-smoke-tests.md`: token-cheap smoke tests per app pattern + `scripts/smoke.sh`.
-- `references/wasm-crate-compat.md`: will a crate build to `wasm32-wasip2`? 30-second check + seed table.
+- `references/wasm-crate-compat.md`: will a crate build to `wasm32-wasip2`? 30-second check + pre-checked crates.
 - `references/crds.md`: full wasmCloud v2 CRD reference (`allowedHosts`, loopback ports, secrets,
   volumes, warm pool, ingress routing).
 - `references/composition.md`: the **exception** to the one-component flow — linking guest components
   with `wac` (compose-then-deploy) for cross-component streaming, and when `hostInterfaces` is the
   answer instead.
-- `references/http-trigger.md`: Cosmonic HTTP Trigger (Control) vs the Desktop equivalent.
+- `references/http-trigger.md`: Cosmonic HTTP Trigger (Cosmonic Control) vs the Desktop equivalent.
+- `references/agents-and-tools.md`: agent harnesses and typed tools on the Cosmonic Agent SDK, and
+  the add requests the person approves in Desktop.
+- `references/upgrading-p3-async-runtime.md`: a Rust component that pins an older p3 async runtime.
 - `references/oci-registry.md`: the built-in registry, push commands, tag bumping.
 - `assets/skeletons/rust-http/`: a builds-clean p3 Rust HTTP component to `cp -r` and edit.
 
-Related skills shipped beside this one: **cosmonic-go**, **cosmonic-nats**, **cosmonic-nats-tuning** and
+Related skills shipped beside this one: **cosmonic-go**, **cosmonic-nats**, **cosmonic-nats-tuning**, and
 **cosmonic-kafka**. Others that
 help when present: **wash**, **webassembly-component-development**, **rust-development**.

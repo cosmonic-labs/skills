@@ -1,6 +1,6 @@
 //! Rust HTTP component skeleton for Cosmonic Desktop (WASI **Preview 3**).
 //!
-//! Starting point for a Path-B `wash build` + `cosmonic_workload_apply` project. It exports the p3
+//! Starting point for a `wash build` + `cosmonic_workload_apply` project. It exports the p3
 //! `wasi:http/handler@0.3.0` interface (not the p2 `incoming-handler`), so the deployed workload
 //! lands on the host's **warm-instance pool**. Set `poolSize` on the component for throughput (see
 //! `deploy/deploy.yaml` and `references/crds.md`). It demonstrates the three things almost every app

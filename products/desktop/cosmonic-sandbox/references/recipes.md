@@ -1,7 +1,7 @@
 # Recipes: copy-paste skeletons for a Rust HTTP component
 
 Everything here builds clean to `wasm32-wasip2` and matches the conventions Cosmonic's own Desktop
-apps use. **Copy these instead of reading an existing project to re-derive the idioms.** For a
+apps use. **Copy these rather than writing the boilerplate from scratch.** For a
 ready-made starting point, `cp -r assets/skeletons/rust-http <abs>/<project-name>` and edit.
 
 Jump to: [project files](#1-project-files) · [strict lints](#2-the-strict-lints-read-before-writing-code)
@@ -97,8 +97,8 @@ message varies by toolchain version). The `rust-version = "1.94"` in the
 `Cargo.toml` above turns that into a clear `requires rustc 1.94` instead. rustc
 uses its *bundled* `wasm-component-ld`, so a newer standalone one on your PATH
 (the runtime `wasmtime` shadow below is a separate thing) does not help here.
-A plain `cargo build` uses whatever Rust is active on your PATH, not the version
-Cosmonic pins, so it is your active toolchain that must clear 1.94. When Desktop
+A plain `cargo build` uses whichever Rust toolchain is active on your PATH, so that
+active toolchain must be 1.94 or newer. When Desktop
 installs Rust for you it provisions a version above the floor; when you bring your
 own toolchain, confirm the one `cargo build` resolves to is 1.94+ with `rustc
 --version`. Re-check the floor if you bump `wasip3`/`wit-bindgen`.
@@ -294,8 +294,8 @@ method/headers on the builder.
 
 ## 5. Date math (no `chrono`)
 
-`chrono` is heavy and unnecessary. For calendar arithmetic use Howard Hinnant's algorithms (copy this
-into `src/` only when you need it (with `warnings = "deny"`, don't carry unused code):
+`chrono` is heavy and unnecessary. For calendar arithmetic, use Howard Hinnant's algorithms. Copy this
+into `src/` only when you need it, because `warnings = "deny"` rejects unused code:
 
 ```rust
 /// Days since the Unix epoch (1970-01-01) for a Gregorian date.
@@ -409,7 +409,7 @@ you do *not* declare it in `hostInterfaces`, you only list the hosts.
 `outgoing-handler` entry in `hostInterfaces` — outbound is implicit, gated by `allowedHosts`.)
 
 > **Warm pool (performance).** These manifests bind the p3 `handler` (what the skeleton and the
-> `rust-http`/`rust-mcp` templates export), so they are warm-pool capable — set `poolSize` for
+> `rust-http`, `rust-mcp`, and `go-http` templates export), so they are warm-pool capable — set `poolSize` for
 > throughput (a static hello-world goes ~19k → ~57k req/s from `poolSize` `0` → `128`; add
 > `maxConcurrency` for an I/O-bound guest). A **p2** component (`ts-http`, or an upstream `wash` template)
 > exports `incoming-handler` and silently ignores `poolSize`. See `crds.md` → "Warm instance pool".

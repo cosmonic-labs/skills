@@ -25,8 +25,8 @@ with header `docker-distribution-api-version: registry/2.0`:
 curl -s -H 'Host: oci' http://127.0.0.1:8200/v2/_catalog                        # Desktop (any OS)
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/v2/                       # standalone wash dev
 ```
-If the Desktop probe 404s, the daemon is either not running or too old to ship the built-in
-registry — tell the user, and don't work around it by deploying your own registry.
+If the Desktop probe can't connect or returns 404, the daemon is either not running or too old to ship
+the built-in registry. Tell the user, and don't work around it by deploying your own registry.
 
 **Repository paths need at least two segments** (e.g. `apps/my-app`, not just `my-app`); a
 single-segment push fails with a 404 on `…/blobs/uploads/`.
@@ -48,7 +48,7 @@ pushed images survive restarts.
 cosmonic_project_publish(project_id="<id>", reference="<name>:0.1.0", confirm=true)
 ```
 A reference with no registry goes to the built-in registry (never Docker Hub), and a loopback target
-(the built-in registry, `localhost`, `127.0.0.1`) is pushed over plain HTTP automatically —
+(the built-in registry, `localhost`, or `127.0.0.1`) is pushed over plain HTTP automatically —
 `insecure=true` is only needed for a non-loopback plain-HTTP registry.
 
 Manual push (any OCI client works; note the **two-segment** repo path `apps/<name>`):
