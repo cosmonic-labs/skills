@@ -14,8 +14,8 @@ DESCRIPTION_LIMIT = 1024
 FIELDS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
 TOOL_NAME = re.compile(r"\bcosmonic_[a-z][a-z0-9_]*\b")
 SEMVER = re.compile(r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)")
-# Skill shelves. Only products/ may name product MCP tools.
-SHELVES = {"webassembly", "brand", "interfaces", "products"}
+# Top-level skill folders. Only products/ may name product MCP tools.
+SKILL_FOLDERS = {"webassembly", "brand", "interfaces", "products"}
 # Snapshot of the tools Cosmonic Desktop's MCP server exposes. Other tooling
 # reads it at this path too, so keep the path stable.
 DESKTOP_TOOLS = "scripts/fixtures/desktop-mcp-tools.json"
@@ -82,7 +82,7 @@ def lint(root=ROOT):
     all_files = regular_files(root)
     for path in [p for p in all_files if p.name == "SKILL.md"]:
         rel = path.relative_to(root)
-        check(rel.parts[0] in SHELVES, path, "skill is outside a shelf")
+        check(rel.parts[0] in SKILL_FOLDERS, path, "skill is not in one of the top-level skill folders")
         try:
             data = frontmatter(path)
             check(not (set(data) - FIELDS), path, f"unsupported fields: {sorted(set(data) - FIELDS)}")
@@ -111,17 +111,17 @@ def lint(root=ROOT):
 
     snapshot = json.loads((root / DESKTOP_TOOLS).read_text())
     known_tools = {tool["name"] for tool in snapshot["tools"]}
-    # The shelf rule covers every file shipped with a skill. Files outside the
-    # shelves, such as this snapshot and the repository docs, are not skill content.
+    # The folder rule covers every file shipped with a skill. Files outside the
+    # skill folders, such as this snapshot and the repository docs, are not skill content.
     for path in all_files:
-        shelf = path.relative_to(root).parts[0]
-        if shelf not in SHELVES:
+        folder = path.relative_to(root).parts[0]
+        if folder not in SKILL_FOLDERS:
             continue
         try:
             mentions = set(TOOL_NAME.findall(path.read_text()))
         except UnicodeDecodeError:
             continue
-        if shelf != "products":
+        if folder != "products":
             check(not mentions, path, f"product MCP tools outside products/: {sorted(mentions)}")
         else:
             check(not (mentions - known_tools), path, f"MCP tools absent from {DESKTOP_TOOLS}: {sorted(mentions - known_tools)}")
@@ -168,7 +168,7 @@ def lint(root=ROOT):
             plugin_skills.add(target)
             owners[target].add(name)
         # A default skills/ folder loads in addition to custom paths. Keep all
-        # component paths explicit so a bundle never picks up a second copy.
+        # component paths explicit so a plugin never picks up a second copy.
         check(not (directory / "skills").exists(), manifest, "unexpected implicit skills/ directory")
         cases = sorted((directory / "evals").glob("*/case.yaml"))
         check(2 <= len(cases) <= 3, manifest, "provide two or three trigger cases")
@@ -188,7 +188,7 @@ def lint(root=ROOT):
         membership = owners[directory]
         if parts[0] == "interfaces":
             expected = {"cosmonic-interfaces", name}
-            check(membership == expected, directory / "SKILL.md", f"expected one interface bundle and its single-skill alternative: {sorted(expected)}; got {sorted(membership)}")
+            check(membership == expected, directory / "SKILL.md", f"expected the cosmonic-interfaces plugin and its own single-skill plugin: {sorted(expected)}; got {sorted(membership)}")
         elif parts[0] == "products":
             expected = {"cosmonic-" + parts[1]}
             check(membership == expected, directory / "SKILL.md", f"expected one product plugin: {sorted(expected)}; got {sorted(membership)}")

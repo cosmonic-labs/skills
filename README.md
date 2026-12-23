@@ -8,26 +8,26 @@ marketplace. Every skill and plugin shares the version in [VERSION](VERSION).
 
 ## Skills
 
-Skills are grouped into folders, called shelves, by what they need from your setup.
+Skills are grouped into top-level folders by what they need from your setup.
 
-| Shelf | Folder | Skills | Purpose |
-| --- | --- | --- | --- |
-| WebAssembly and wasmCloud | [webassembly](webassembly) | `wit-interface-design`, `webassembly-component-development`, `rust-development`, `cosmonic-go`, `wash`, `helm-charts` | WIT (WebAssembly Interface Type) design, component development, Rust, Go components, the `wash` CLI, and Helm charts |
-| Brand | [brand](brand) | `cosmonic-wasmcloud-brand-guidelines` | Cosmonic and wasmCloud colors, typography, and diagrams |
-| Interfaces | [interfaces](interfaces) | `cosmonic-nats`, `cosmonic-nats-tuning`, `cosmonic-kafka` | Components that use NATS or Kafka through a host that provides the interface |
-| Products | [products/desktop](products/desktop) | `cosmonic-sandbox` | Build, deploy, and verify workloads through Cosmonic Desktop |
+| Folder | Skills | Purpose |
+| --- | --- | --- |
+| [webassembly](webassembly) | `wit-interface-design`, `webassembly-component-development`, `rust-development`, `cosmonic-go`, `wash`, `helm-charts` | WIT (WebAssembly Interface Type) design, component development, Rust, Go components, the `wash` CLI, and Helm charts |
+| [brand](brand) | `cosmonic-wasmcloud-brand-guidelines` | Cosmonic and wasmCloud colors, typography, and diagrams |
+| [interfaces](interfaces) | `cosmonic-nats`, `cosmonic-nats-tuning`, `cosmonic-kafka` | Components that use NATS or Kafka through a host that provides the interface |
+| [products/desktop](products/desktop) | `cosmonic-sandbox` | Build, deploy, and verify workloads through Cosmonic Desktop |
 
-What each shelf needs:
+What each folder needs:
 
-- **WebAssembly and wasmCloud** skills work with any agent and any host. `cosmonic-go` also
+- **`webassembly/`** skills work with any agent and any host. `cosmonic-go` also
   covers Go builds on Cosmonic Desktop, including Desktop's offline Go toolchain.
-- **Brand** needs nothing beyond the skill.
-- **Interfaces** skills need a host that provides the interface. `cosmonic-nats` and
+- **`brand/`** needs nothing beyond the skill.
+- **`interfaces/`** skills need a host that provides the interface. `cosmonic-nats` and
   `cosmonic-nats-tuning` use the `wasmcloud:nats` interface, which Cosmonic Desktop, wasmCloud
   v2.8 and later, and Cosmonic Control provide. `cosmonic-kafka` uses the `cosmonic:kafka`
   interface, which Cosmonic Desktop and Cosmonic Control provide. Examples, starter templates,
   and measured limits that apply only to Desktop say so.
-- **Products** skills drive a Cosmonic product through its tools. `cosmonic-sandbox` needs
+- **`products/`** skills drive a Cosmonic product through its tools. `cosmonic-sandbox` needs
   Cosmonic Desktop installed and running, with Desktop's `cosmonic` MCP server connected to your
   agent. Installing the plugin adds the skill, not Desktop itself.
 
@@ -102,7 +102,7 @@ claude plugin install cosmonic-nats-tuning@cosmonic-labs-skills
 ```
 
 Then install or enable your Kafka skill through your normal plugin workflow. Keep the
-`cosmonic-interfaces` bundle off while any of its single-skill plugins are on; otherwise the same
+`cosmonic-interfaces` plugin off while any of the single-skill interface plugins are on; otherwise the same
 skill loads twice under two plugin names. If you also installed `cosmonic-kafka` on its own,
 disable or uninstall it too. The Desktop skill's handoffs work with your replacement skill.
 
