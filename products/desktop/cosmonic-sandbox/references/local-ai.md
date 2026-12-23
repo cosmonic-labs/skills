@@ -5,7 +5,7 @@ model", "on-device", "private / offline AI", or an OpenAI-compatible endpoint on
 model server runs on the **host's loopback**; the sandboxed component reaches it through a
 deliberately narrow door.
 
-## The door: `allowedHostLoopbackPorts` + `host.wasmcloud.internal`
+## Reaching the host: `allowedHostLoopbackPorts` + `host.wasmcloud.internal`
 
 A component cannot dial `127.0.0.1` — loopback is outside the sandbox. Instead it dials the reserved
 name **`host.wasmcloud.internal`** on a port the Workload was granted:

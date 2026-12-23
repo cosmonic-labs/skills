@@ -15,7 +15,7 @@ A Go component for a wasmCloud v2 host serving async WASI p3 is built by
 **componentize-go**, never TinyGo or standalone `wit-bindgen-go`. It targets the **async WASI p3** worlds
 (`wasi:http/handler@0.3.0`, `wasmcloud:nats@0.1.0`), which is what makes the
 component warm-pool capable (a Workload's `poolSize` setting takes effect) and lets bodies stream and
-goroutines run concurrently. This skill is the toolchain playbook: which versions
+goroutines run concurrently. This skill covers the toolchain: which versions
 work together, how to install them per OS, the two project shapes and their build
 commands, and the known build failures with their fixes. On Cosmonic Desktop, `cosmonic-sandbox` owns the scaffold,
 build, push, and apply loop; `cosmonic-nats` owns the NATS patterns.
@@ -233,7 +233,7 @@ to instantiate — keep the host heap ≥ 4 MiB (`cosmonic-nats-tuning` has the 
 - `cosmonic-sandbox`: the Desktop scaffold, build, publish, and apply loop, the Workload
   spec (`handler` binding, `allowedHosts`), and air-gap support. On other hosts, use
   the host's deployment tools with the verified component.
-- `cosmonic-nats` — which `go-nats-*` pattern, the async WIT surface, grants and
+- `cosmonic-nats`: which `go-nats-*` pattern, the async WIT interface, grants, and
   subscriptions; `cosmonic-nats-tuning` for capacity, ack windows, and the error catalogue.
 - `references/upstream.md` — the upstream projects, what each is for, and where its docs
   are, so you can go one level deeper than this file.

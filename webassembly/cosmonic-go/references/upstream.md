@@ -25,7 +25,7 @@ enough. Versions are the ones the skill's table verifies (2026-09-01).
 - Ships: the `wasmcloud:component-go` worlds (`wasip2@0.2.0` default = sync p2,
   `wasip3@0.2.0` = async p3), its own generated bindings (never regenerate), a `sleep`
   package for async-safe waiting, typed NATS helpers (`nats.Message`, `error` returns)
-  for the `wasmcloud:nats` driver.
+  for the `wasmcloud:nats` interface.
 - Docs: <https://wasmcloud.com/docs/developer/languages/go/> — component development
   in Go on wasmCloud (the `wash`-centric flow; Desktop drives the same build).
 

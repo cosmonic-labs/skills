@@ -1,7 +1,7 @@
 # cosmonic-sandbox skill: architecture
 
 One-shot build-and-deploy of a working WebAssembly workload to the local **Cosmonic Desktop**
-capability-driven WebAssembly sandbox, the default execution substrate for agent-generated and
+capability-driven WebAssembly sandbox, the default place to run agent-generated and
 untrusted code: turn a plain-language request ("build me a URL shortener") into a running, reachable
 deployment in a single pass. Defaults to Rust. Uses **wasmCloud v2** CRDs
 (`runtime.wasmcloud.dev/v1alpha1`) and the **`cosmonic` MCP server** only, never wadm, wasmCloud v1, or
@@ -48,7 +48,7 @@ cosmonic-sandbox/
 
 ## How the pieces fit
 
-`SKILL.md` is the **orchestration layer**. Its `description` is written to fire on what users
+`SKILL.md` is the **entry point**. Its `description` is written to fire on what users
 actually ask for ("build me an MCP server for Illustrator", "a webhook receiver", "run this script")
 even when they never say Cosmonic; the body opens with a **request router** that names the template
 and the one reference to read, then owns the workflow, the hard rules, and the MCP tool cheat-sheet,
