@@ -1,6 +1,6 @@
 # Contributing
 
-This repository holds released skills. Keep each skill name stable, choose the
+This repository holds published skills. Keep each skill name stable, choose the
 shelf that matches its scope, and submit changes as pull requests here.
 
 ## Shelf and file layout
@@ -9,7 +9,7 @@ Use `webassembly/<name>/` for general WebAssembly, wasmCloud, Rust, Go, and Helm
 guidance, `brand/<name>/` for brand guidance, `interfaces/<name>/` for interface
 skills, and `products/<product>/<name>/` for product operations. Each
 skill has a `SKILL.md` and can include `references/`, `assets/`, `scripts/`, and
-`evals/` when needed. Keep reference links relative and working, and keep skill references under
+`evals/` when needed. Each plugin root also has an `evals/` folder of trigger cases. Keep reference links relative and working, and keep skill references under
 `references/`.
 
 The marketplace is `.claude-plugin/marketplace.json`. A plugin has its own
@@ -86,8 +86,8 @@ and `interfaces/` shelves stay usable without Desktop, so no file in them,
 including references and evals, may name a Desktop tool. Every Desktop tool named
 under `products/` must exist in `scripts/fixtures/desktop-mcp-tools.json`, a
 snapshot of what Desktop's MCP server exposes, with the Desktop version it came
-from in `serverInfo`. When a Desktop release changes its tools, Cosmonic updates
-the snapshot in the same pull request as the skill changes that depend on it.
+from in `serverInfo`. When a Desktop release changes its tools, the snapshot is
+updated in the same pull request as the skill changes that depend on it.
 Other tooling reads the snapshot at this path, so don't move or rename it.
 
 `check-plugins.py validate` runs `claude plugin validate --strict` on the
@@ -98,9 +98,9 @@ and the [marketplace reference](https://code.claude.com/docs/en/plugins/marketpl
 `dependencies` is supported but unused, so users can disable the interface bundle
 and choose their own alternatives.
 
-Each plugin has two or three `evals/<case>/case.yaml` trigger cases in the current
-Claude plugin eval format. `cosmonic-sandbox` also keeps its own
-`evals/trigger-queries.json` and `evals/evals.json` output-quality scenarios; the
+Each plugin root has two or three `evals/<case>/case.yaml` trigger cases in the current
+Claude plugin eval format. `products/desktop/cosmonic-sandbox/evals/` also holds
+`trigger-queries.json` and `evals.json` output-quality scenarios; the
 product plugin's cases use two positive queries and one negative query from those
 trigger queries. The interface, WebAssembly, and brand cases come from the tasks
 each skill describes. The interface bundle has three cases covering all three skills.

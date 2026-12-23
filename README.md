@@ -54,24 +54,34 @@ are alternatives to it for when you want only some of them; install one or the o
 
 ## Install
 
-Run these commands in your shell to set up Cosmonic Desktop development:
+These commands are for Claude Code; for Codex and other agents, see [Other agents](#other-agents).
+Register the marketplace first. Adding it only registers the catalog; you install each plugin you
+want.
 
 ```sh
 claude plugin marketplace add cosmonic-labs/skills
-claude plugin install cosmonic-desktop@cosmonic-labs-skills
-claude plugin install cosmonic-interfaces@cosmonic-labs-skills
-claude plugin install cosmonic-go@cosmonic-labs-skills
 ```
 
-The Desktop skill hands NATS, Kafka, and Go work to the interface skills and `cosmonic-go`, so
-install them together. Adding the marketplace only registers the catalog; you install each
-plugin you want. For general component work, also install:
+For general WebAssembly and wasmCloud component work:
 
 ```sh
 claude plugin install webassembly-skills@cosmonic-labs-skills
 claude plugin install rust-skills@cosmonic-labs-skills
 claude plugin install wasmcloud-skills@cosmonic-labs-skills
 ```
+
+For building and deploying through Cosmonic Desktop:
+
+```sh
+claude plugin install cosmonic-desktop@cosmonic-labs-skills
+claude plugin install cosmonic-interfaces@cosmonic-labs-skills
+claude plugin install cosmonic-go@cosmonic-labs-skills
+```
+
+The Desktop skill hands NATS, Kafka, and Go work to the interface skills and `cosmonic-go`, so
+install them together. Cosmonic Desktop's MCP server also publishes these skills to any agent
+connected to it, so an agent can read them without a plugin. Installing the plugins makes them
+regular Claude Code skills that load on their own and update through this marketplace.
 
 Add `--scope project` to an install command to install for the current project only. In a
 running Claude Code session, run `/reload-plugins` after shell commands, or restart the session.
@@ -96,9 +106,8 @@ Then install or enable your Kafka skill through your normal plugin workflow. Kee
 skill loads twice under two plugin names. If you also installed `cosmonic-kafka` on its own,
 disable or uninstall it too. The Desktop skill's handoffs work with your replacement skill.
 
-Cosmonic Desktop's MCP server also publishes the Desktop skill and the skills it hands work to, so
-an agent connected to Desktop can read them without installing a plugin. Disabling or replacing a
-plugin here doesn't change what Desktop publishes.
+Disabling or replacing a plugin here doesn't change the skills Cosmonic Desktop's MCP server
+publishes, so an agent connected to Desktop can still read Desktop's copy of `cosmonic-kafka`.
 
 ## Updates and team settings
 
@@ -130,7 +139,8 @@ settings:
   },
   "enabledPlugins": {
     "cosmonic-desktop@cosmonic-labs-skills": true,
-    "cosmonic-interfaces@cosmonic-labs-skills": true
+    "cosmonic-interfaces@cosmonic-labs-skills": true,
+    "cosmonic-go@cosmonic-labs-skills": true
   }
 }
 ```

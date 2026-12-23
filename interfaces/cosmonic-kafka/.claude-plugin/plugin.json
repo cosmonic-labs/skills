@@ -1,7 +1,7 @@
 {
   "name": "cosmonic-kafka",
   "version": "2.0.0",
-  "description": "The cosmonic-kafka skill, installed on its own as an alternative to cosmonic-interfaces.",
+  "description": "Kafka components on the cosmonic:kafka interface, installed on its own instead of cosmonic-interfaces.",
   "author": {
     "name": "Cosmonic"
   },
