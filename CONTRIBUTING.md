@@ -79,10 +79,15 @@ python3 scripts/check-plugins.py validate
 
 The lint checks frontmatter fields and types, description length, names, shelf
 ownership, explicit plugin paths, the absence of symlinks, eval presence, and
-shared versions. It scans
-all files in the `webassembly/`, `brand/`, and `interfaces/` shelves for product
-MCP tool names, including references and evals. Repository documentation and
-`contracts/` are outside that skill rule. Product tool names must exist in `contracts/mcp-tools.json`.
+shared versions. It also checks Cosmonic Desktop tool names (the `cosmonic_*`
+tools that Desktop's MCP server exposes). Skills on the `webassembly/`, `brand/`,
+and `interfaces/` shelves stay usable without Desktop, so no file in them,
+including references and evals, may name a Desktop tool. Every Desktop tool named
+under `products/` must exist in `scripts/fixtures/desktop-mcp-tools.json`, a
+snapshot of what Desktop's MCP server exposes, with the Desktop version it came
+from in `serverInfo`. When a Desktop release changes its tools, Cosmonic updates
+the snapshot in the same pull request as the skill changes that depend on it.
+Other tooling reads the snapshot at this path, so don't move or rename it.
 
 `check-plugins.py validate` runs `claude plugin validate --strict` on the
 marketplace and all eleven plugin roots and reports every exit code. The current

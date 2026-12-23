@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check skill sources, plugin ownership, versions, evals, and the MCP snapshot."""
+"""Check skill sources, plugin ownership, versions, evals, and Desktop MCP tool names."""
 
 import json
 import re
@@ -16,6 +16,9 @@ TOOL_NAME = re.compile(r"\bcosmonic_[a-z][a-z0-9_]*\b")
 SEMVER = re.compile(r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)")
 # Skill shelves. Only products/ may name product MCP tools.
 SHELVES = {"webassembly", "brand", "interfaces", "products"}
+# Snapshot of the tools Cosmonic Desktop's MCP server exposes. Other tooling
+# reads it at this path too, so keep the path stable.
+DESKTOP_TOOLS = "scripts/fixtures/desktop-mcp-tools.json"
 SHARED_PLUGINS = {"cosmonic-go", "helm-skills", "rust-skills", "webassembly-skills", "wasmcloud-skills", "brand-guidelines"}
 
 
@@ -105,11 +108,10 @@ def lint(root=ROOT):
         except (ValueError, TypeError, yaml.YAMLError) as exc:
             errors.append(f"{rel}: {exc}")
 
-    contract_path = root / "contracts/mcp-tools.json"
-    contract = json.loads(contract_path.read_text())
-    known_tools = {tool["name"] for tool in contract["tools"]}
-    # The shelf rule covers every file shipped with a skill. The contract and
-    # repository docs describe tools without being host-neutral skill content.
+    snapshot = json.loads((root / DESKTOP_TOOLS).read_text())
+    known_tools = {tool["name"] for tool in snapshot["tools"]}
+    # The shelf rule covers every file shipped with a skill. Files outside the
+    # shelves, such as this snapshot and the repository docs, are not skill content.
     for path in all_files:
         shelf = path.relative_to(root).parts[0]
         if shelf not in SHELVES:
@@ -121,7 +123,7 @@ def lint(root=ROOT):
         if shelf != "products":
             check(not mentions, path, f"product MCP tools outside products/: {sorted(mentions)}")
         else:
-            check(not (mentions - known_tools), path, f"MCP tools absent from contract: {sorted(mentions - known_tools)}")
+            check(not (mentions - known_tools), path, f"MCP tools absent from {DESKTOP_TOOLS}: {sorted(mentions - known_tools)}")
 
     market_path = root / ".claude-plugin/marketplace.json"
     market = json.loads(market_path.read_text())
@@ -203,4 +205,4 @@ if __name__ == "__main__":
         sys.exit(f"Lint failed: {exc}")
     if errors:
         sys.exit("Lint failed:\n" + "\n".join(errors))
-    print(f"Lint passed: {skill_count} skills, {plugin_count} plugins, description cap {DESCRIPTION_LIMIT}, versions match VERSION, and MCP tools match the contract.")
+    print(f"Lint passed: {skill_count} skills, {plugin_count} plugins, description cap {DESCRIPTION_LIMIT}, versions match VERSION, and Desktop MCP tool names match the snapshot.")

@@ -1,5 +1,5 @@
 {
-  "$comment": "Contract snapshot of the Cosmonic Desktop MCP server. scripts/lint.py checks product skill tool names against it.",
+  "$comment": "Snapshot of what the Cosmonic Desktop MCP server exposes. scripts/lint.py checks that every Desktop tool name in products/ appears here.",
   "transport": "stdio",
   "command": [
     "cosmonicd",
