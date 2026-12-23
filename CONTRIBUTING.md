@@ -40,9 +40,10 @@ the skill that uses them.
 
 Every interface skill belongs to exactly one interface bundle and its one
 single-skill alternative. Every product skill belongs to exactly one product
-plugin. The WebAssembly and brand plugins are exempt from that ownership rule
-but must remain listed under their existing names. These alternatives are
-mutually exclusive install choices, not two owners of the skill text.
+plugin. The WebAssembly and brand plugins are exempt from that ownership rule.
+Never rename a published plugin, because users' installs and team settings refer
+to it by name. The bundle and its single-skill alternatives are mutually
+exclusive install choices, not two owners of the skill text.
 
 ## Frontmatter and descriptions
 
@@ -63,8 +64,8 @@ interface skill requires Desktop.
 
 Use plain words, sentence case, and Oxford commas. Do not set off clauses with
 dashes or add authorship footers or commit trailers. Preserve bundled third-party
-license notices. Do not rewrite released technical guidance just to change its
-style during a move.
+license notices. Do not rewrite released technical guidance wholesale just to
+change its style.
 
 ## Checks
 
@@ -101,8 +102,8 @@ Each plugin has two or three `evals/<case>/case.yaml` trigger cases in the curre
 Claude plugin eval format. `cosmonic-sandbox` also keeps its own
 `evals/trigger-queries.json` and `evals/evals.json` output-quality scenarios; the
 product plugin's cases use two positive queries and one negative query from those
-trigger queries. The interface, WebAssembly, and brand cases come from the skill
-playbooks. The interface bundle has three cases covering all three skills.
+trigger queries. The interface, WebAssembly, and brand cases come from the tasks
+each skill describes. The interface bundle has three cases covering all three skills.
 
 To run the trigger suite with your normal Claude credentials:
 
