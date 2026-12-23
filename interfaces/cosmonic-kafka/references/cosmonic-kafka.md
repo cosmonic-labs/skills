@@ -2,9 +2,9 @@
 
 What the guest imports, what the host enforces, and the Rust idioms the templates use. The
 WIT is vendored into every scaffold at `wit/deps/cosmonic-kafka-0.5.0/package.wit` — read it
-for the full doc comments; this is the working summary. Served by Cosmonic Control's native
-`plugin-kafka` (librdkafka in the host process), which Cosmonic Desktop compiles into its
-daemon behind the default-on `kafka` feature.
+for the full doc comments; this is the working summary. Served by the Kafka host plugin in
+Cosmonic Control (librdkafka running in the host process), which Cosmonic Desktop includes and
+enables by default.
 
 ## Design, in three sentences
 
@@ -214,7 +214,8 @@ Register the ref with the env-var spelling — `SASL_PASSWORD`, `SASL_USERNAME`,
 before the client sees it. Values are resolved at start, in memory; no API, event or log
 carries one.
 
-**`<state_dir>/kafka.yaml`** (Desktop; read once at boot, edit then restart the daemon) holds
+**`<state_dir>/kafka.yaml`** (Desktop; `<state_dir>` is Desktop's state directory; read once at
+boot, so edit it and then restart the daemon) holds
 DEFAULTS a binding inherits and the workload's entry overrides key by key:
 
 ```yaml
@@ -231,12 +232,13 @@ bindings:                        # `name: orders` on a workload's cosmonic:kafka
 A binding whose broker comes from neither the manifest nor a default is refused (`binding
 (unnamed) of plugin `kafka` resolves without `bootstrap.servers`, which this plugin requires`).
 Credential VALUES are refused in the file; `secret_from` takes ref names. A root-owned
-machine-layer `kafka.yaml` replaces the user's wholesale, and where the machine layer sets an
+machine-layer `kafka.yaml` (machine-wide settings an administrator manages) replaces the
+user's wholesale, and where the machine layer sets an
 egress allow-list every broker a binding would dial must be on it (matched like
 `allowedHosts`; port 9092 when an entry names none). The daemon runs these checks at apply
 (`POST /v1/workloads/validate` says exactly what apply would), at every start on the resolved
-config (a refusal there is a permanent failure — the workload shows Failed, nothing retries),
-and on the Control-pushed path. Messages name keys, never values. `GET /v1/host` reports a
+config (a refusal there is a permanent failure: the workload shows Failed, nothing retries),
+and on workloads that Cosmonic Control sends to the host. Messages name keys, never values. `GET /v1/host` reports a
 `kafka` label (`default broker` / `no default broker` / `not in this build`).
 
 ## Component fields that matter

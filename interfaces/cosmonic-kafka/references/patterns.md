@@ -1,24 +1,21 @@
 # The four `cosmonic:kafka` patterns
 
-Four templates, Rust, compiled into Cosmonic Desktop as the `rust-kafka-<pattern>` starters
-(see `cosmonic-sandbox` for Desktop scaffolding, or use the upstream templates on
-other hosts). Every one is vendored from the golden templates in
-`cosmonic-labs/awesome-cosmonic` `components/kafka` (@ `f5326286`, the `cosmonic:kafka@0.5.0`
-set, tested live against Cosmonic Control 0.11.0 on wasmCloud 2.9). There is no Go set: the
-interface is async-only WASI p3, which TinyGo cannot bind, and a template that does not
-compile is worse than one that does not exist.
+Four Rust templates from `cosmonic-labs/awesome-cosmonic` `components/kafka` (revision
+`f5326286`, the `cosmonic:kafka@0.5.0` set, tested live against Cosmonic Control 0.11.0 on
+wasmCloud 2.9). Cosmonic Desktop offers them as the `rust-kafka-<pattern>` starters (see
+`cosmonic-sandbox` for Desktop scaffolding); on other hosts, start from that repository. There
+are no Go templates: the interface is async-only WASI p3, which TinyGo cannot bind.
 
-Where a number below is called *measured*, it comes from Cosmonic's Kafka test campaign
-on the 0.3.0 driver (a real broker on Kubernetes, single Redpanda, 8 cores) and is kept only
-where the mechanism did not change in 0.5.0 — handler dispatch, per-record broker round trips,
-DNS on client bootstrap, broker-restart recovery. Everything about opening a producer is gone
-with the producer `open` itself.
+Numbers marked *measured* come from runs against a real broker on Kubernetes (a single
+Redpanda broker, 8 cores) on driver 0.3.0. They cover handler dispatch, per-record broker
+round trips, DNS lookups during client bootstrap, and broker-restart recovery, which work the
+same way in 0.5.0.
 
 Common layout of every scaffold: `.wash/config.yaml` (build + the binding under
 `workload.hostInterfaces`, plus `workload.environment.config` for the services),
 `workload.yaml` (the same binding as a Cosmonic Workload, image = the built-in registry),
 `deploy/workload-deployment.yaml` (the Kubernetes `WorkloadDeployment` for Cosmonic Control,
-still pointing at the prebuilt upstream image), `src/lib.rs` (START HERE — the header comment
+pointing at the template's prebuilt image until you set your own), `src/lib.rs` (START HERE; the header comment
 states the pattern's semantics), `wit/world.wit` + vendored `wit/deps/`, `wkg.lock` +
 `wkg-registries.toml`.
 
@@ -81,7 +78,7 @@ to zero). Keep `maxConcurrency: 1` unless the handler is safe for overlapping ca
 instance. `replicas` is different: each is a group member and can move partitions — use it
 for availability or more members, not for compute.
 
-**Measured** (0.3.0 campaign; dispatch is unchanged): ceiling > 11,000 records/s (100-byte
+**Measured:** ceiling > 11,000 records/s (100-byte
 records, one Rust component); sustained 300 records/s soak: 6 ms median, 57 ms p99 end to
 end, zero loss, flat memory; `replicas` 1 → 2 ≈ 1.6× on one node. Driver trace logging left
 on raised p99 ~20× — turn it off after debugging.
@@ -117,7 +114,7 @@ a topic outside it is `topic-authorization-failed`). Plus the `wasi:http` entry 
 `interfaces: [handler]` and `host: <name>.localhost`. Component `poolSize: 4`. Topic to
 create: `demo.events`.
 
-**Measured** (0.3.0 campaign; a send is still one broker round trip): per-record `send` +
+**Measured** (a send is one broker round trip): per-record `send` +
 await ~126 records/s per caller; `send-batch` of ~100 → 3,300–5,000 records/s; batches of 500
 → 30,000+. Batch when it is more than a trickle.
 
@@ -163,7 +160,7 @@ every topic the service touches: input, output AND its DLQ — `consumer.group.i
 demo-pipeline-g1`, `auto.offset.reset: earliest`, `enable.auto.commit: "false"`. Topics to
 create: `demo.events`, `demo.enriched`, `demo.events.dlq`.
 
-**Measured** (0.3.0 campaign): `BATCH_SIZE` is the dial — per-record send+await ~126
+**Measured:** `BATCH_SIZE` is the dial: per-record send+await ~126
 records/s; batches of 100 move thousands per second. Raise it only for a steady stream where
 throughput matters more than partial-batch latency. Scale with partitions × `replicas`.
 

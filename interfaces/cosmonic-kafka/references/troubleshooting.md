@@ -4,8 +4,8 @@ Symptom → cause → fix, for the messages you will see from the daemon's apply
 response, in the host log, in a component's response, or in broker tooling — organised by
 symptom, with the failures that produce **no message at all** last, because they look
 identical to "still running". The bind-time sentences are the plugin's and Desktop's own
-(`cosmonic:kafka@0.5.0`); the runtime symptoms are distilled from Cosmonic's Kafka test
-campaign and the `awesome-cosmonic` template notes.
+(`cosmonic:kafka@0.5.0`); the runtime symptoms come from testing against real brokers and
+from the `awesome-cosmonic` template notes.
 
 **The rule that prevents most wasted time:** never declare a consumer stalled, done or healthy
 from the host log alone. Check the consumer group's **lag** against the topic's high watermark
@@ -30,7 +30,7 @@ one.
 
 **Fix:** set `bootstrap.servers` in that `cosmonic:kafka` entry (each label needs its own —
 the transactional template has two entries), or give the host a default in
-`<state_dir>/kafka.yaml` and restart the daemon.
+`<state_dir>/kafka.yaml` (`<state_dir>` is Desktop's state directory) and restart the daemon.
 
 ### `hostInterface cosmonic:kafka: `plugin.library.paths` is host-only on Cosmonic Desktop`
 
@@ -44,7 +44,7 @@ needs the key sets it in the host's `kafka.yaml`.
 
 ### `a broker in this binding's `bootstrap.servers` is outside this machine's egress allow-list`
 
-**Cause:** an enterprise machine layer restricts egress and the broker (the manifest's or an
+**Cause:** an enterprise machine layer (machine-wide settings an administrator manages) restricts egress and the broker (the manifest's or an
 inherited default, port 9092 when none is named) is not on it. A `scheme://` entry never
 covers a Kafka broker.
 
@@ -103,9 +103,9 @@ workload bound to host`; handlers silently never subscribe.
 
 ### `requires cosmonic:kafka which this host does not provide; not restarting (re-apply once the host supports it)`
 
-**Cause:** this daemon was built without the `kafka` feature (`--no-default-features`), so
-no plugin is registered. Stock Cosmonic Desktop builds carry it (`GET /v1/host` reports a
-`kafka` label; `not in this build` is this case).
+**Cause:** this host does not serve the Kafka interface: no Kafka plugin is registered in
+it. Stock Cosmonic Desktop builds include it (`GET /v1/host` reports a `kafka` label; `not in
+this build` is this case).
 
 **Fix:** none in the code. Run it on a stock Desktop build or on Cosmonic Control
 (`deploy/workload-deployment.yaml`). Do not retry the start in a loop — the daemon
@@ -114,7 +114,8 @@ deliberately does not restart it either.
 ### The pull line appears, then silence; `WORKLOAD_STATE_NOT_FOUND` on Control
 
 **Cause:** the component was built against WIT whose versions do not match what the host serves
-(WIT copied from a fixture rather than fetched from the registry, or a 0.3.0/0.4.0 scaffold).
+(WIT copied from another project rather than fetched from the registry, or a project
+scaffolded for an older driver version such as 0.3.0 or 0.4.0).
 
 **Fix:** rebuild with the vendored `wit/deps/cosmonic-kafka-0.5.0/` from the scaffold, or
 re-fetch it (`WKG_CONFIG_FILE=./wkg-registries.toml wash wit fetch`); compare `wasm-tools
@@ -205,8 +206,8 @@ testing.
 
 **Cause:** a record that deterministically traps or returns `permanent`, with no DLQ. The plugin
 retries rather than drops, so the partition is wedged; other partitions keep flowing and the
-host is healthy. (Current binds refuse a handler without `dead-letter.topic`; this line is
-what a manifest that got past an older check produces.)
+host is healthy. (A host serving `cosmonic:kafka@0.5.0` refuses a handler binding without
+`dead-letter.topic` at bind, so you see this line only from a host that lacks that check.)
 
 **Fix, in order:** add `dead-letter.topic` (inside `topics`) and redeploy (the record is
 dead-lettered after 5 attempts and the partition advances — verify the DLQ receives it); or
@@ -246,7 +247,7 @@ doubles back with each success, so a handler that cannot finish a full batch set
 it can.
 
 **Fix:** raise `max.poll.interval.ms` (the host serves the group's poll timer independently, so
-a long call no longer risks eviction), or lower `handler.batch.size`. Do not shrink the pool —
+a long call does not risk eviction), or lower `handler.batch.size`. Do not shrink the pool:
 that does not change the deadline.
 
 ## Broker, group and transaction events
@@ -317,4 +318,4 @@ Alert on consumer-group lag, not host logs; send a probe record before trusting 
 | A call stalls at ~10–12k records | large single-invocation stream drain | chunk, or a pull service |
 | A handler never receives anything, no error | the binding's `interfaces` omits `handler`, or the topic has no records past the group's committed offset (`auto.offset.reset: earliest` only applies to a NEW group) | `wasm-tools component wit`; `rpk group describe` |
 | Workload retries forever, no error (Control) | WIT version mismatch | rebuild with the vendored/fetched WIT |
-| Build succeeds, start says the host does not provide `cosmonic:kafka` | a daemon built without the `kafka` feature | `GET /v1/host` `kafka` label; use a stock build or Control |
+| Build succeeds, start says the host does not provide `cosmonic:kafka` | a host that does not serve the Kafka interface | `GET /v1/host` `kafka` label; use a stock Desktop build or Control |

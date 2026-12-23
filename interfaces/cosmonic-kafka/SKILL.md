@@ -6,7 +6,7 @@ compatibility: "Requires Rust with the wasm32-wasip2 target, a wasmCloud v2 host
 metadata:
   version: "2.0.0"
   author: Cosmonic
-  upstream: "templates from cosmonic-labs/awesome-cosmonic components/kafka @ f5326286 (the set Cosmonic Desktop vendors); binding rules from Control's plugin-kafka, which Cosmonic Desktop compiles in; the measured numbers from Cosmonic's Kafka test campaign on the 0.3.0 driver, kept where the mechanism is unchanged"
+  upstream: "templates from cosmonic-labs/awesome-cosmonic components/kafka @ f5326286; binding rules from the Kafka host plugin in Cosmonic Control, which Cosmonic Desktop includes; measured numbers from runs against a single Redpanda broker on Kubernetes"
 ---
 
 # Cosmonic Kafka: `cosmonic:kafka` components
@@ -49,7 +49,7 @@ running (§6).
   Never open a pull consumer per invocation: it is a stateful group member (64 per component).
 - **Async-only WASI p3.** Every function in the package is an `async func`. Rust needs
   wit-bindgen 0.62.0 with `async-spawn` + `inter-task-wakeup` on `wasm32-wasip2`. TinyGo
-  cannot bind it; there is no Go set (componentize-go is the candidate, not shipped).
+  cannot bind it, and there are no Go templates for this interface.
 - **Malformed input is `permanent`, never a panic.** A trap is retried like a transient
   error; five consecutive traps on one record dead-letter it, and until then that
   partition makes no progress.
@@ -116,7 +116,8 @@ If the project's `Cargo.toml` (or `Cargo.lock`) has `wit-bindgen` 0.58 or older 
 building.
 
 Handler shape (wit-bindgen 0.62, `generate!({ world: "kafka-handler-consumer", generate_all })`;
-the world name stays the pattern's — only the crate is renamed):
+the world name is the pattern's, not your project's; the scaffold names only the crate after
+your project):
 
 ```rust
 use bindings::cosmonic::kafka::types::ConsumedRecord;
@@ -176,8 +177,9 @@ across batches on a warm instance — a cache, never isolation) and **panic-free
 
 ## 4. Declare the binding
 
-The scaffold's `.wash/config.yaml` and `workload.yaml` carry the same block; Desktop lays
-the config over the world-inferred interfaces for the dev workload and the publish draft:
+The scaffold's `.wash/config.yaml` and `workload.yaml` carry the same block; on Desktop, this
+config is layered over the interfaces Desktop infers from the component's world, both for the
+dev workload and when you publish:
 
 ```yaml
 hostInterfaces:
@@ -218,7 +220,7 @@ named one the world imports as `transaction:`:
 Rules the host enforces: **the binding is the whole client config** — a guest passes
 nothing, so nothing can be overridden. Every binding that grants `producer`, `consumer` or
 `transaction` needs a broker: on Desktop from this entry or from the host's
-`<state_dir>/kafka.yaml` default (a base the entry overrides key by key; `config` for the
+`<state_dir>/kafka.yaml` default (`<state_dir>` is Desktop's state directory) (a base the entry overrides key by key; `config` for the
 unnamed binding, `bindings.<name>` for a label; `secret_from` names refs the host resolves at
 boot), and a binding with neither is refused. The keys that would hand the *host process* a
 capability are refused to a workload on every host — anything loading native code
@@ -230,8 +232,8 @@ the host (`enable.ssl.certificate.verification`, `ssl.endpoint.identification.al
 `debug`, `statistics.interval.ms`). Credentials are yours: pass TLS material inline as
 `ssl.ca.pem` and friends through `config`/`secretFrom`, never as file paths. librdkafka
 alias pairs (`metadata.broker.list` = `bootstrap.servers`, …) are folded to one spelling,
-so an alias cannot dodge a rule. Where an enterprise machine layer sets an egress
-allow-list, every broker must be on it. One workload attaches to several Kafkas with one
+so an alias cannot dodge a rule. Where an enterprise machine layer (machine-wide settings an
+administrator manages) sets an egress allow-list, every broker must be on it. One workload attaches to several Kafkas with one
 entry per `(implements <name>)` label. Egress stays `allowedHosts: []` — the plugin dials
 the broker, the component does not.
 
@@ -245,12 +247,12 @@ the broker, the component does not.
    the service patterns the output and DLQ topics).
 2. **Build and run:** use the scaffold's build command and the host's deployment tools;
    on Desktop, follow `cosmonic-sandbox`. Read the host logs. A bad binding is refused
-   with a sentence that names the key, never a value. Desktop's apply guard rejects a
+   with a sentence that names the key, never a value. Desktop's checks at apply reject a
    host-only key or an off-allow-list broker (400). The plugin's bind checks for a missing
    broker, an incomplete subscription or DLQ grant, or a missing group id fail the start
    **permanently** (Failed, no retry; fix and re-apply). Read the sentence before
    touching the code. A start that says `requires cosmonic:kafka which this host does not
-   provide` means a daemon built without the `kafka` feature; do not retry in a loop.
+   provide` means this host does not serve the Kafka interface; do not retry in a loop.
 3. **Verify** end to end, never from the host log alone: produce one probe record
    (`kafka-console-producer` / `rpk topic produce`), then read the output or DLQ topic and
    the consumer group's **lag** (`rpk group describe <group>`, `kafka-consumer-groups
