@@ -371,8 +371,8 @@ into `~/.local/bin` carrying the offline Go environment (`GOROOT`, `GOPROXY=off`
 so a build you run yourself in a terminal is offline too — and it never overwrites a
 `componentize-go` the user installed. Install nothing there; the **cosmonic-go** skill describes
 the module and the wrapper. The patched Go exists for macOS arm64, Linux x64/arm64 and Windows
-x64 only: on Intel Mac and Windows-on-ARM, and on any lean (online) install, offline still means
-Rust. Registry and apply are local. On a Windows release before 10 1709 the offline registry name is the public
+x64 only: on Intel Mac and Windows-on-ARM, and on any online (non-airgap) install, offline builds
+are Rust only. Registry and apply are local. On a Windows release before 10 1709 the offline registry name is the public
 `oci.localhost.cosmonic.sh` alias, which needs DNS; `curl -H 'Host: oci' http://127.0.0.1:8200/...`
 still probes it.
 
