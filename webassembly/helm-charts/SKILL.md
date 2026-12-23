@@ -170,7 +170,7 @@ With Helm 3, use the special `crds` directory in your chart to hold your CRDs. T
 
 ## Standard Labels
 
-The following labels are recommended for Helm charts:
+The following labels are recommended for Helm charts. In the Status column, REC means recommended and OPT means optional.
 
 | Name | Status | Description |
 | ------ | -------- | ------------- |

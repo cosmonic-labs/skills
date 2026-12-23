@@ -23,10 +23,10 @@ This skill provides expertise in using the wasmCloud Shell (wash) CLI tool for d
 
 ### wash dev
 
-Use `wash dev` for local development and build loop. This command:
-- Automatically rebuilds your component on file changes
-- Provides a fast iteration cycle during development
-- Watches for changes and recompiles as needed
+Use `wash dev` to build your component once and serve it locally. This command:
+- Builds the component and runs it on a local host, serving HTTP on `http://localhost:8000` by default (set `dev.address` in `.wash/config.yaml` to change it)
+- Skips fetching WIT dependencies, so run `wash build` or `wash wit fetch` first if they are missing
+- Does not watch files or reload: stop it and run it again after a change
 
 Example:
 ```bash
@@ -50,7 +50,7 @@ wash wit update
 ### Starting a New Project using the HTTP Hello World template
 
 1. `wash new https://github.com/wasmCloud/wasmCloud.git --name http-hello-world --subfolder templates/http-hello-world`
-2. `cd my-project`
+2. `cd http-hello-world`
 3. Run `wash build` to build the code
 4. Make changes to your code
 

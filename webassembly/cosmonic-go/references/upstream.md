@@ -8,7 +8,7 @@ enough. Versions are the ones the skill's table verifies (2026-09-01).
 - Repo + README: <https://github.com/bytecodealliance/componentize-go> — CLI reference
   (`build`, `bindings`, `-d`/`-w`, `componentize-go.toml` discovery), the async story.
 - Releases: <https://github.com/bytecodealliance/componentize-go/releases> — v0.4.1 is
-  the pinned release; `checksums.txt` beside each release. Assets:
+  the release this skill verifies and Desktop pins; `checksums.txt` beside each release. Assets:
   `componentize-go-{darwin-arm64,darwin-amd64,linux-amd64,linux-arm64}.tar.gz`,
   `componentize-go-windows-amd64.zip`. **No windows-arm64 asset.**
 - main @ `20f3b0c` (2026-08-27): merge of PR #72 "update to wit-bindgen 0.61.1" — the

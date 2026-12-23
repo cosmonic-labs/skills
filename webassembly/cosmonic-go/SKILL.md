@@ -17,7 +17,7 @@ A Go component for a wasmCloud v2 host serving async WASI p3 is built by
 component warm-pool capable (`poolSize` does something) and lets bodies stream and
 goroutines run concurrently. This skill is the toolchain playbook: which versions
 work together, how to install them per OS, the two project shapes and their build
-commands, and every failure we have hit. On Desktop, `cosmonic-sandbox` owns the scaffold,
+commands, and the known build failures with their fixes. On Desktop, `cosmonic-sandbox` owns the scaffold,
 build, push, and apply loop; `cosmonic-nats` owns the NATS patterns.
 
 **Read in this order:** the hard rules → the versions table → install for your
@@ -64,13 +64,13 @@ fails.
 | **Go toolchain** | **Go 1.25+** on PATH; the **patched** `go1.25.5-wasi-on-idle-v2` for async worlds | [dicej/go releases], auto-installed by componentize-go | The exact tag componentize-go v0.4.1 hardcodes. Stock Go has no async support ([golang/go#76775]). Patched builds exist for macOS arm64, Linux x64/arm64, Windows x64 only. |
 | **wac** (optional) | 0.10.1 | Desktop's signed tool bundle (`~/.local/bin`) | Composition only; see `cosmonic-sandbox` `references/composition.md`. |
 
-Bump discipline: the SDK, componentize-go and `pkg` move together. Change one, rebuild
-`go-http` and one `go-nats-*` starter, and re-run the verify step before trusting it.
+Upgrade the SDK, componentize-go, and `pkg` together. After changing any one of them,
+rebuild your component and run the verify step below before trusting the result.
 
 ## Install componentize-go
 
-**Lean (online) Desktop installs provision no Go toolchain** — Desktop's Preflight
-doctor installs Rust, `wash`, `wkg`, `wasm-tools` and `wac`, and its advisory
+**Online Desktop installs provision no Go toolchain.** Desktop's Preflight
+doctor installs Rust, `wash`, `wkg`, `wasm-tools`, and `wac`, and its advisory
 `go-component` item only *reports* whether `go` + `componentize-go` resolve (and
 whether that Go carries the async patch). You install:
 
@@ -95,8 +95,7 @@ Check: `componentize-go --version` prints `0.4.1`; `go version` is ≥ 1.25.
 
 ### The air-gapped install: the Go module and its wrapper
 
-The comprehensive `-airgap` installer (built with the Go module switched on, its
-default) ships **`go-mirror.tar`**: the patched Go, componentize-go v0.4.1, the seeded
+The comprehensive `-airgap` installer ships **`go-mirror.tar`**: the patched Go, componentize-go v0.4.1, the seeded
 module closure for both `go-http` and `go-nats-*`, and a `manifest.json` naming the
 pins. At boot Desktop unpacks it under its state dir, pins every build it runs at it
 (`GOROOT`, `GOTOOLCHAIN=local`, `GOPROXY=off`, `GOSUMDB=off`, `GOFLAGS=-mod=readonly`
@@ -117,9 +116,9 @@ What the wrapper guarantees, so it never installs over an existing Go setup:
 - it is refreshed when the module changes (an app upgrade), removed when no module is
   staged and by `cosmonicd uninstall --purge`, and only the primary daemon writes it
   (extra host tabs never touch it);
-- `COSMONIC_NO_GO_WRAPPER=1` in the daemon's environment opts out, and a fleet can
-  build the module with the wrapper off (`manifest.json` `wrapper: false`) so the
-  toolchain drives only Desktop's builds.
+- `COSMONIC_NO_GO_WRAPPER=1` in the daemon's environment opts out, and an air-gap
+  installer whose Go module sets `wrapper: false` in `manifest.json` writes no wrapper,
+  so the toolchain drives only Desktop's builds.
 
 On such a host: **install nothing**, and the doctor's `go-component` item reads
 *Pass* with the pins. Adding dependencies beyond the seeded closure needs
