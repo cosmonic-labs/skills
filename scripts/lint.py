@@ -19,7 +19,7 @@ SHELVES = {"webassembly", "brand", "interfaces", "products"}
 # Snapshot of the tools Cosmonic Desktop's MCP server exposes. Other tooling
 # reads it at this path too, so keep the path stable.
 DESKTOP_TOOLS = "scripts/fixtures/desktop-mcp-tools.json"
-SHARED_PLUGINS = {"cosmonic-go", "helm-skills", "rust-skills", "webassembly-skills", "wasmcloud-skills", "brand-guidelines"}
+PUBLISHED_PLUGINS = {"cosmonic-go", "helm-skills", "rust-skills", "webassembly-skills", "wasmcloud-skills", "brand-guidelines"}
 
 
 class UniqueLoader(yaml.SafeLoader):
@@ -55,7 +55,8 @@ SKIPPED_TOP = {".git", ".venv", "results", ".eval-results"}
 def files(root):
     for path in sorted(root.rglob("*")):
         parts = path.relative_to(root).parts
-        if parts[0] in SKIPPED_TOP or "__pycache__" in parts:
+        if (parts[0] in SKIPPED_TOP or "__pycache__" in parts
+                or any(a == "evals" and b == "results" for a, b in zip(parts, parts[1:]))):
             continue
         if path.is_symlink() or path.is_file():
             yield path
@@ -193,8 +194,8 @@ def lint(root=ROOT):
             check(membership == expected, directory / "SKILL.md", f"expected one product plugin: {sorted(expected)}; got {sorted(membership)}")
         else:
             check(bool(membership), directory / "SKILL.md", f"{parts[0]} skill is not in a plugin")
-    for name in SHARED_PLUGINS:
-        check(name in plugin_names, market_path, f"existing plugin missing: {name}")
+    for name in PUBLISHED_PLUGINS:
+        check(name in plugin_names, market_path, f"published plugin missing: {name}")
     return errors, len(skills), len(plugin_names)
 
 

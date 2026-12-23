@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bump the repository, marketplace, plugin, and existing skill versions together."""
+"""Bump VERSION, the marketplace, every plugin manifest, and every skill metadata.version together."""
 
 import json
 import re
