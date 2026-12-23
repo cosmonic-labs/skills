@@ -11,14 +11,14 @@ metadata:
 
 # Cosmonic NATS: `wasmcloud:nats` components
 
-A component using the wasmcloud:nats driver on a wasmCloud v2 host does not open a NATS connection. It **imports**
+A component using the `wasmcloud:nats` interface on a wasmCloud v2 host does not open a NATS connection. It **imports**
 `wasmcloud:nats@0.1.0` and **exports** a handler; the host owns the connection,
 checks every subject against a deny-by-default grant, and pushes deliveries into
-the component. This skill is the playbook for that shape. `references/` holds the
+the component. This skill covers building that kind of component. `references/` holds the
 detail; on Desktop, `cosmonic-sandbox` owns the build, push, and apply loop; `cosmonic-nats-tuning`
 owns sizing and the error catalogue.
 
-**Read in this order:** pick the pattern (§1) → know the surface (§2) → scaffold and
+**Read in this order:** pick the pattern (§1) → learn the interface (§2) → scaffold and
 write the handler (§3) → declare the binding (§4) → run it (§5). Reach for
 `cosmonic-nats-tuning` before touching capacity, ack, timeout, or `poolSize` settings.
 
@@ -33,8 +33,8 @@ write the handler (§3) → declare the binding (§4) → run it (§5). Reach fo
   KV. Publishing to a subject does not grant reading the stream that captures it. Ship
   the minimum; widen only what the handler provably needs.
 - **Streams, consumers, and buckets are provisioned out-of-band** (`nats stream add`,
-  `nats kv add`). The driver deliberately has no create/update/delete — a workload that
-  cannot open a stream is missing provisioning or a grant, not code.
+  `nats kv add`). The interface deliberately has no create, update, or delete functions, so a
+  workload that cannot open a stream is missing provisioning or a grant, not code.
 - **Async-only WASI p3.** Every function in the package is an `async func`. Rust needs
   wit-bindgen 0.60+ with `async-spawn`; Go needs componentize-go v0.4.1 (never standalone
   `wit-bindgen-go`, which silently emits zero functions). Always verify the export.
@@ -64,7 +64,7 @@ per-replica memory, and **must never park on a Go runtime timer** (`time.Sleep`,
 `time.After`, `context.WithTimeout` trap the instance). Per-pattern detail, the
 shipped manifests and the local-NATS setup each needs: `references/patterns.md`.
 
-## 2. Know the surface
+## 2. Know the interface
 
 Four interfaces, three handlers (`references/wasmcloud-nats.md` has every function
 and error variant):
@@ -101,7 +101,7 @@ Every scaffold has the same shape:
 deploy/workload.yaml     the same binding as a durable Workload manifest (image: built-in registry)
 src/lib.rs | export_*/handler.go   START HERE — the handle_* function is the only thing to change
 skills/<pattern>/SKILL.md          the pattern's own dial-in questions and pitfalls (read it first)
-docs/nats-tuning.md      the cross-pattern tuning guide; §7 is the measured envelope per pattern
+docs/nats-tuning.md      the cross-pattern tuning guide; §7 has the measured limits per pattern
 scripts/e2e.sh           drives one message with the local `nats` CLI and asserts the effect
 wit/world.wit + wit/deps/wasmcloud-nats-0.1.0/package.wit
 ```
@@ -234,8 +234,8 @@ timer trap). It carries the measured numbers and the full error catalogue.
 ## References
 
 - `references/patterns.md` — the seven patterns in depth: dial-in questions, shipped
-  manifest config, local NATS setup, pitfalls, measured envelope per pattern.
-- `references/wasmcloud-nats.md` — the driver: every WIT function and error variant,
+  manifest config, local NATS setup, pitfalls, and measured limits per pattern.
+- `references/wasmcloud-nats.md` — the interface: every WIT function and error variant,
   binding config keys by layer, grants, Desktop's `nats.yaml`, Rust/Go idioms.
 - `references/nats-concepts.md` — NATS itself: subjects, core patterns, JetStream
   streams/consumers/retention, KV and object store semantics, connection, security

@@ -1,24 +1,24 @@
 # cosmonic-nats skill: architecture
 
 On Desktop, `cosmonic-sandbox` owns the scaffold, build, push, apply, and verify loop.
-This skill owns the **shape** of a NATS-driven component
-on the `wasmcloud:nats@0.1.0` driver: which of the seven golden patterns to start
-from, the async WIT surface the guest codes against, the grant/subscription binding the
-host enforces, and how to run it on a wasmCloud v2 host that serves the driver. Sizing and
-the error catalogue live in the companion skill, `cosmonic-nats-tuning`.
+This skill covers how to build a NATS-driven component
+on the `wasmcloud:nats@0.1.0` interface: which of the seven patterns to start
+from, the async WIT interface the guest codes against, the grant and subscription binding the
+host enforces, and how to run it on a wasmCloud v2 host that serves the interface. Sizing and
+the error catalogue live in the related skill, `cosmonic-nats-tuning`.
 
 ## File map
 
 ```
 cosmonic-nats/
-├── SKILL.md                     # the playbook: hard rules, pattern choice (with the trigger
-│                                #   keywords), the surface, scaffold + handler, binding, run
+├── SKILL.md                     # the entry point: hard rules, pattern choice (with the trigger
+│                                #   keywords), the interface, scaffold + handler, binding, run
 ├── README.md                    # this file
 ├── LICENSE-MIT                  # upstream license for the adapted NATS-general references
 └── references/
     ├── patterns.md              # the seven patterns in depth: dial-in questions, shipped config,
-    │                            #   local NATS setup, pitfalls, measured envelope
-    ├── wasmcloud-nats.md        # the driver: every WIT function + error variant, config keys by
+    │                            #   local NATS setup, pitfalls, measured limits
+    ├── wasmcloud-nats.md        # the interface: every WIT function + error variant, config keys by
     │                            #   layer, grants, Desktop's nats.yaml, Rust/Go idioms, nats CLI
     ├── nats-concepts.md         # NATS itself (adapted from kaustavdm/nats-skill SKILL.md)
     ├── nats-jetstream.md        # streams/consumers/KV/object-store field reference (adapted)
@@ -36,8 +36,8 @@ cosmonic-nats/
   [awesome-cosmonic](https://github.com/cosmonic-labs/awesome-cosmonic/tree/main/components/nats).
 - `references/nats-*.md` are adapted from
   [kaustavdm/nats-skill](https://github.com/kaustavdm/nats-skill) @ `cbdda37` (MIT,
-  `LICENSE-MIT`), with cross-references updated to this directory and prefaced with the
-  driver-specific corrections, the most important being that with this driver the guest never holds a NATS connection, so
+  `LICENSE-MIT`), with cross-references updated to this directory and prefaced with
+  corrections specific to this interface, the most important being that with it the guest never holds a NATS connection, so
   the `nats.go` snippets are the operator and tooling side.
 
 ## Design invariants

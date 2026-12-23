@@ -195,7 +195,7 @@ next record) for a steady stream. Or move the work into a handler, which the hos
 
 ### Throughput is fine, p99 is terrible
 
-**Cause:** driver trace logging left on (`RUST_LOG=…,plugin_kafka=trace`) raised p99 ~20× in
+**Cause:** host plugin trace logging left on (`RUST_LOG=…,plugin_kafka=trace`) raised p99 ~20× in
 testing.
 
 **Fix:** turn it off after debugging.

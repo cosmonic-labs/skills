@@ -1,4 +1,4 @@
-# The `cosmonic:kafka@0.5.0` driver
+# The `cosmonic:kafka@0.5.0` interface
 
 What the guest imports, what the host enforces, and the Rust idioms the templates use. The
 WIT is vendored into every scaffold at `wit/deps/cosmonic-kafka-0.5.0/package.wit` — read it

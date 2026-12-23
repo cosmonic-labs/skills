@@ -28,13 +28,13 @@ different one. Know which layer a knob belongs to before changing it.
 | # | Layer | Where it lives |
 |---|---|---|
 | 1 | **NATS server**: `max_payload`, `max_pending`, `write_deadline`, server memory | server config, plus pod resources on Kubernetes (see §4; a Helm chart may not expose every key) |
-| 2 | **JetStream stream** - `max_msg_size`, `max_bytes` | the stream itself (`nats stream edit`) |
-| 3 | **Driver binding** - grants, subscriptions, capacity, ack window, timeouts | the workload manifest's `hostInterfaces[].config` |
+| 2 | **JetStream stream**: `max_msg_size`, `max_bytes` | the stream itself (`nats stream edit`) |
+| 3 | **Workload binding**: grants, subscriptions, capacity, ack window, timeouts | the workload manifest's `hostInterfaces[].config` |
 | 4 | **Host / component**: guest memory budget, heap, warm pool | the host's memory settings (Helm values on Kubernetes, host settings on Desktop) + `components[]` in the manifest |
 
 ### The binding config keys
 
-The complete key set the driver accepts, grouped by who sets them.
+The complete key set the host plugin accepts, grouped by who sets them.
 
 **Connection and identity** (declared by the host operator, never the workload:
 on Cosmonic Control in the hostgroup's `wasmcloud-nats` plugin entry, where a
@@ -271,7 +271,7 @@ stream                  max_msg_size ≈ M;  max_bytes ≥ B × M
 
 And the five rules of thumb that held across every measured cell:
 
-1. `max_payload` just above M, never the 64 MiB cap - the driver *reasons*
+1. `max_payload` just above M, never the 64 MiB cap. The host plugin *reasons*
    from it, not just enforces it.
 2. Always set the stream's `max_msg_size`. Cheapest single fix.
 3. Size host memory from the fan-out factor, not the message size.
@@ -288,14 +288,14 @@ misconfigured or dying broker reports itself as a *client-side* error.
 
 **Server memory is the setting that matters first.** The NATS pod default in
 the measured Kubernetes setup (768 Mi) is sized for small messages; JetStream at ≥1 MB payloads wants **4 Gi**. An
-undersized broker reports itself driver-side as `nats: IO error` or a
+undersized broker reports itself in the host plugin as `nats: IO error` or a
 vanishing consumer, so **size the broker before you tune the client.**
 
 One server profile covers all payloads 1-5 MB:
 
 ```
 max_payload:    8388608     # 8 MB - NATS's recommended ceiling when raised.
-                            # NOT the 64 MiB cap: the driver derives the ack
+                            # NOT the 64 MiB cap: the host plugin derives the ack
                             # window from this value (§1).
 max_pending:   83886080     # 80 MB - ≥ 10× peak message size, or connections
                             # stall during bursts.
@@ -413,13 +413,13 @@ from the pairing of signatures, not from the loudest one.
 | `core subscription is shedding … reason="backlog full" … would_have_absorbed=N` | This subscription's own buffer filled. | Set `subscription-capacity` to at least `N` (the host computed it for you). If `queued_bytes` ≈ `capacity_bytes`, raise `subscription-capacity-bytes` instead. Or raise drain rate (`poolSize`). |
 | shed `reason="host memory budget"` | The **host-wide** ceiling (guest memory ÷ 4), not this subscription. | Raise host memory, lower per-subscription capacity, or split workloads across hosts. |
 | `jetstream backpressure: subscription-capacity-bytes of N … derives max-ack-pending 0 … using 16 instead` | Per-message estimate is the server's `max_payload` (worst case), so the window floored. 16 × real payload is the true exposure. | Set the stream's `max_msg_size` near real message size, or pin `max-ack-pending`. |
-| `slow=0` alongside `shed_total=6836` | Both are correct: `slow consumer` is the NATS client, `shed_total` is the driver, and the shed counter is windowed (~110 s). | Read `shed_total=` for shedding; never read one as the other. |
+| `slow=0` alongside `shed_total=6836` | Both are correct: `slow consumer` is the NATS client, `shed_total` is the host plugin, and the shed counter is windowed (~110 s). | Read `shed_total=` for shedding; never read one as the other. |
 
 ### The large-payload OOM signature
 
 | You see | It means | Do |
 |---|---|---|
-| A storm of `NATS client error err=nats: IO error`, `nats: timed out`, `disconnected from NATS`, consumers rebuilding, and **no shed lines** | A process is being OOM-killed and the connection is collateral damage. These name NATS, so they read as a network or server fault; the network is fine. | On Kubernetes, confirm: `kubectl get pod -o jsonpath='{..lastState.terminated.reason}'` → `OOMKilled` (there is no driver log line for the kill). Then: size the NATS pod (§4), reduce in-flight bytes (`max-ack-pending`, `max-in-flight`, capacity), or raise host memory. |
+| A storm of `NATS client error err=nats: IO error`, `nats: timed out`, `disconnected from NATS`, consumers rebuilding, and **no shed lines** | A process is being OOM-killed and the connection is collateral damage. These name NATS, so they read as a network or server fault; the network is fine. | On Kubernetes, confirm: `kubectl get pod -o jsonpath='{..lastState.terminated.reason}'` → `OOMKilled` (there is no host plugin log line for the kill). Then: size the NATS pod (§4), reduce in-flight bytes (`max-ack-pending`, `max-in-flight`, capacity), or raise host memory. |
 | Duplicate deliveries: more messages received than sent | The guest cannot settle within ack-wait, so JetStream redelivers. Not loss - the opposite. | Raise drain rate (`poolSize`, `max-in-flight`) or lower delivery rate. Raising `max-ack-pending` alone makes it worse. |
 | Delivery stops mid-run, no error; consumer count drops (`cons=N→0`) | An **ephemeral** push consumer idled >120 s and the server reclaimed it. | Use a queue group (durable): `jetstream-subscriptions: STREAM:filter:new:group`. |
 | Loss and memory worsen run over run for no config reason; `nats consumer ls` shows several random-named consumers | Orphaned ephemeral consumers from prior crashes - each receives every message. | Delete them, then bounce the workload (an orphan cannot be told from the live one by name). A queue group avoids the whole class. |
@@ -439,7 +439,7 @@ from the pairing of signatures, not from the loudest one.
 |---|---|---|
 | `could not create Stream: insufficient storage resources available (10047)` | Requested `max-bytes` exceeds `max_storage`, which the server auto-sizes **from free disk at startup** - a stale limit survives freeing space. | Free disk, then **restart NATS** so it re-detects. |
 | `could not purge Stream: … permission denied (10051)` | Aftermath of a full disk: the store directory was recreated root-owned. Reads as a permissions bug; it is a disk bug. | In the measured Kubernetes setup the store is an `emptyDir`: delete the NATS pod to clear it, re-create streams, and size runs so it does not recur. |
-| Loss with no driver warning at all | Stream `max-bytes` reached with `discard: old` - messages dropped before the consumer saw them. At 5 MB, a 1 GB stream holds ~200 messages. | `max_bytes ≥ burst × payload`. |
+| Loss with no host plugin warning at all | Stream `max-bytes` reached with `discard: old` - messages dropped before the consumer saw them. At 5 MB, a 1 GB stream holds ~200 messages. | `max_bytes ≥ burst × payload`. |
 | `kv put failed: ack error: timed out: didn't receive ack in time` | Publish-ack timeout, not memory. The dominant KV failure at ≥1 MB. | `request-timeout-ms: "10000"`. |
 
 ### Settlement
@@ -482,7 +482,7 @@ not.
 
 **Guest baselines.** Resident memory before any load was about 98 Mi for Rust
 and about 315 Mi for Go on the same host, so idle memory adds to the §3
-load estimates and is not a driver constant. Measure your own component. A
+load estimates and is not a host plugin constant. Measure your own component. A
 garbage-collected guest's residency is also elastic, so a peak observed under
 one budget cannot be used to size that budget.
 
@@ -549,7 +549,7 @@ throttled rather than overrun. That backpressure is what core push lacks.
 
 `fetch(100)` on 5 MB messages asks the host to materialize **500 MB** in one
 call. It killed the host, and every co-tenant workload's connection with it,
-identically in Rust and Go, which is what proves it is driver-side rather than
+identically in Rust and Go, which is what proves it is in the host plugin rather than
 a guest fault. Size the batch to the payload (§2.4), or use `fetch-with-limits`
 with a byte bound.
 
@@ -580,7 +580,7 @@ stayed flat, so the watch itself costs effectively nothing.
 
 ## References
 
-- Per-pattern measured envelopes: §7 above. The same tables, alongside the
+- Per-pattern measured limits: §7 above. The same tables, alongside the
   templates themselves, are published at
   https://github.com/cosmonic-labs/awesome-cosmonic/tree/main/components/nats
 - [NATS server configuration](https://docs.nats.io/reference/config) - `max_payload`, connection limits

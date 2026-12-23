@@ -1,11 +1,11 @@
-# The `wasmcloud:nats@0.1.0` driver
+# The `wasmcloud:nats@0.1.0` interface
 
 What a component gets when it imports `wasmcloud:nats`, what the host enforces, and
 where every knob lives. The authoritative text is the package's WIT
 (`wit/deps/wasmcloud-nats-0.1.0/package.wit` in every scaffold); this is the working
 summary. wasmCloud v2.8+ hosts serve the package through wash-runtime's
 `wasmcloud-nats` plugin; Cosmonic Desktop, Cosmonic Control, and `wash dev` ship the same
-driver. It is registered on every host, always on, and inert until a workload imports
+host plugin. It is registered on every host, always on, and inert until a workload imports
 the package.
 
 ## The model
@@ -232,7 +232,7 @@ instance traps with `async-lifted export failed to produce a result`. Await
 ```bash
 nats-server -js -m 8222                                       # JetStream + monitoring
 nats stream add LOAD --subjects 'load.>' --defaults           # a stream the manifest names
-nats stream edit LOAD --max-msg-size=8388608 --force          # ≥1 MB payloads: the driver derives max-ack-pending from it
+nats stream edit LOAD --max-msg-size=8388608 --force          # ≥1 MB payloads: the host plugin derives max-ack-pending from it
 nats consumer add LOAD workers --pull --deliver all --ack explicit --filter 'load.pull.>'   # for open-pull-consumer
 nats kv add appkv                                             # a bucket the manifest names
 nats stream add RECEIPTS --subjects 'done.>' --defaults       # what the scaffolds' e2e asserts on

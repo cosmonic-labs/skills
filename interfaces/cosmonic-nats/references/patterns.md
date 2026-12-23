@@ -13,7 +13,7 @@ Common layout of every scaffold: `.wash/config.yaml` (build + the binding under
 manifest), the handler (`src/lib.rs` / `export_*/handler.go` — START HERE),
 `skills/<pattern>/SKILL.md` (dial-in questions, guardrails, pitfalls — read it before
 writing code), `docs/nats-tuning.md` (the
-cross-pattern tuning guide; §7 is the measured envelope per pattern), `scripts/e2e.sh` (drive one message with the local `nats` CLI,
+cross-pattern tuning guide; §7 has the measured limits per pattern), `scripts/e2e.sh` (drive one message with the local `nats` CLI,
 assert the effect), `wit/world.wit` + vendored `wit/deps/wasmcloud-nats-0.1.0/package.wit`.
 
 Local NATS every pattern assumes: `nats-server -js` at `nats://127.0.0.1:4222`
@@ -49,7 +49,7 @@ the shed warning prints `would_have_absorbed=N`, the capacity that would have wo
 Each in-flight delivery beyond the warm pool occupies its own fresh instance, so
 `max-in-flight × instance footprint` is resident memory — `poolSize: 1` +
 `max-in-flight: "8"` measured clean at 1,000 msg/s on a 512 Mi host. Local NATS:
-`RECEIPTS` for e2e. Envelope: a 50,000-message burst at stock settings on a 512 MiB
+`RECEIPTS` for e2e. Measured limit: a 50,000-message burst at stock settings on a 512 MiB
 host **lost 68 %**, which is the point of the JetStream consumer.
 
 ## request-reply — Request / Reply
@@ -113,7 +113,7 @@ it, or it redelivers forever. Policy field: `new` (default) | `all` | `last` |
 `last-per-subject`; an empty slot keeps the default (`STREAM:filter::group`). Local
 NATS: `nats stream add LOAD --subjects 'load.>' --defaults` + `RECEIPTS`. At ≥1 MB:
 give the NATS server memory first (4 Gi), set the stream's `max_msg_size` near the real
-size (the driver derives max-ack-pending from it), `subscription-capacity` 64/32/16 at 1/2/5 MB,
+size (the host plugin derives max-ack-pending from it), `subscription-capacity` 64/32/16 at 1/2/5 MB,
 `request-timeout-ms: "10000"`. Changing a config value rebinds the workload and the
 previous consumer can keep delivering for up to 120 s — expect duplicates around a
 config change.

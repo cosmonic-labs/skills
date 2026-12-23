@@ -7,7 +7,7 @@ wasmCloud 2.9). Cosmonic Desktop offers them as the `rust-kafka-<pattern>` start
 are no Go templates: the interface is async-only WASI p3, which TinyGo cannot bind.
 
 Numbers marked *measured* come from runs against a real broker on Kubernetes (a single
-Redpanda broker, 8 cores) on driver 0.3.0. They cover handler dispatch, per-record broker
+Redpanda broker, 8 cores) with version 0.3.0 of the host plugin. They cover handler dispatch, per-record broker
 round trips, DNS lookups during client bootstrap, and broker-restart recovery, which work the
 same way in 0.5.0.
 
@@ -80,8 +80,8 @@ for availability or more members, not for compute.
 
 **Measured:** ceiling > 11,000 records/s (100-byte
 records, one Rust component); sustained 300 records/s soak: 6 ms median, 57 ms p99 end to
-end, zero loss, flat memory; `replicas` 1 → 2 ≈ 1.6× on one node. Driver trace logging left
-on raised p99 ~20× — turn it off after debugging.
+end, zero loss, flat memory; `replicas` 1 → 2 ≈ 1.6× on one node. Host plugin trace logging left
+on raised p99 ~20×, so turn it off after debugging.
 
 **Pitfalls.** Panicking on malformed input (wedges the partition for five attempts) instead of
 returning `Permanent`; returning an error after some records succeeded (throws that work away
@@ -221,7 +221,7 @@ input topic whose offsets it enlists), `transactional.id: demo-pipeline-txn-1`,
 granting `producer` and `transaction` on one binding (refused at bind); a `transaction`
 binding whose grant misses an input topic (`send-offsets` is checked against it); a side
 effect outside Kafka inside the transaction (not covered — it happens on every replay);
-measuring throughput and concluding the driver is slow (the round trip is the price of the
+measuring throughput and concluding the host plugin is slow (the round trip is the price of the
 guarantee — batch larger).
 
 ---

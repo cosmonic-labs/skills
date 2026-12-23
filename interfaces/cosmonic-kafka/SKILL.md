@@ -15,10 +15,10 @@ A component using cosmonic:kafka on a wasmCloud v2 host does not link librdkafka
 and the host's Kafka plugin owns every client: the broker address, the credential, the
 consumer group and the topic grant live in the workload's binding, and the component only
 ever sees `producer` functions, a `Consumer` session, a `Transaction`, or the batches the
-host hands its `handler`. This skill is the playbook for that shape. `references/` holds
+host hands its `handler`. This skill covers building that kind of component. `references/` holds
 the detail; on Desktop, `cosmonic-sandbox` owns the build, push, and apply loop.
 
-**Read in this order:** pick the pattern (§1) → know the surface (§2) → scaffold and
+**Read in this order:** pick the pattern (§1) → learn the interface (§2) → scaffold and
 write the code (§3) → declare the binding (§4) → run it (§5) → the rules that keep it
 running (§6).
 
@@ -70,7 +70,7 @@ it produces; session control → `pull-service`; atomic outputs + offsets → `t
 
 Per-pattern detail, the shipped manifests and the measured numbers: `references/patterns.md`.
 
-## 2. Know the surface
+## 2. Know the interface
 
 Five interfaces, one export (`references/cosmonic-kafka.md` has every function and the
 `error` record):
@@ -304,11 +304,11 @@ wasm-tools print <out>.wasm | grep -qE 'async-lift|task-return'
 
 - `references/patterns.md` — the four patterns in depth: the shipped manifest of each, the
   env contract of the services, the operational limits, and the pitfalls per pattern.
-- `references/cosmonic-kafka.md` — the driver: every WIT function, the `error` record and
-  how to read it, the config keys by owner (driver / workload / host-refused / bounded), the
+- `references/cosmonic-kafka.md` — the interface: every WIT function, the `error` record and
+  how to read it, the config keys by owner (host plugin, workload, refused, or bounded), the
   built-in limits, Desktop's `kafka.yaml`, and Rust idioms for streams and responses.
 - `references/troubleshooting.md` — symptom → cause → fix, including the failures with no
   log line at all.
 
 Related skills: **cosmonic-sandbox** (Desktop's build, push, and apply loop), **cosmonic-nats** (the same host-owned
-shape on NATS — pick NATS when the user wants subjects, JetStream or KV rather than topics).
+model on NATS; pick NATS when the user wants subjects, JetStream or KV rather than topics).
