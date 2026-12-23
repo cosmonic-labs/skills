@@ -1,9 +1,9 @@
 # NATS tuning guide - `wasmcloud:nats@0.1.0`
 
 How to hit each of the seven use cases in this template set, and how to read the
-errors you may meet on the way. Every recommendation here was measured on a live
-rig - 186 cells at 16 KiB, then a dedicated sizing campaign at 1 MB, 2 MB, and
-5 MB payloads. **All seven patterns pass at all four sizes once configured**;
+errors you may meet on the way. Every recommendation here was measured: 186 test
+cells at 16 KiB payloads on a 512 MiB host with NATS 2.12 and JetStream, then
+dedicated sizing runs at 1 MB, 2 MB, and 5 MB payloads. **All seven patterns pass at all four sizes once configured**;
 this guide is the configuration.
 
 Two facts orient everything else:
@@ -13,8 +13,8 @@ Two facts orient everything else:
    to the burst.
 2. **Large messages are a memory problem wearing a networking costume.** At
    ≥1 MB the errors you see usually name NATS (`nats: IO error`,
-   `disconnected from NATS`) while the actual cause is a memory limit - the
-   NATS server's pod, the host's guest budget, or in-flight bytes. Size memory
+   `disconnected from NATS`) while the actual cause is a memory limit: the
+   NATS server's memory, the host's guest budget, or in-flight bytes. Size memory
    first, then tune knobs.
 
 ---
@@ -26,18 +26,19 @@ different one. Know which layer a knob belongs to before changing it.
 
 | # | Layer | Where it lives |
 |---|---|---|
-| 1 | **NATS server** - `max_payload`, `max_pending`, `write_deadline`, pod memory | server config + pod resources (see §4; not all chart-exposed today) |
+| 1 | **NATS server** - `max_payload`, `max_pending`, `write_deadline`, pod memory | server config, plus pod resources on Kubernetes (see §4; a Helm chart may not expose every key) |
 | 2 | **JetStream stream** - `max_msg_size`, `max_bytes` | the stream itself (`nats stream edit`) |
 | 3 | **Driver binding** - grants, subscriptions, capacity, ack window, timeouts | the workload manifest's `hostInterfaces[].config` |
-| 4 | **Host / component** - pod memory, heap, warm pool | Helm values + `components[]` in the manifest |
+| 4 | **Host / component**: pod memory, heap, warm pool | the host's memory settings (Helm values on Kubernetes, host settings on Desktop) + `components[]` in the manifest |
 
 ### The binding config keys
 
 The complete key set the driver accepts, grouped by who sets them.
 
-**Connection and identity** (operator-declared on the hostgroup's
-`wasmcloud-nats` plugin entry; a binding that sets no `servers` dials the
-hostgroup's data plane):
+**Connection and identity** (declared by the host operator, never the workload:
+on Cosmonic Control in the hostgroup's `wasmcloud-nats` plugin entry, where a
+binding that sets no `servers` dials the hostgroup's data-plane NATS server; on
+Desktop in `nats.yaml`):
 `servers`, `name`, `jetstream-domain`, `inbox-prefix`,
 `creds` (alias `creds-file`), `jwt`, `nkey-seed` (alias `nkey`),
 `username` (alias `user`), `password`, `token`,
@@ -216,7 +217,7 @@ kv put failed: ack error: timed out: didn't receive ack in time
 
 ### 2.6 KV watcher (`kv-watcher`)
 
-The quietest pattern in the campaign: 100% watch delivery in every cell
+The quietest pattern in the measurements: 100% watch delivery in every cell
 measured, both languages, no tuning required.
 
 - The manifest names the bucket and key filter under `kv-watches`
@@ -280,8 +281,8 @@ And the five rules of thumb that held across every measured cell:
 The server is the layer most likely to be wrong and the hardest to see: a
 misconfigured or dying broker reports itself as a *client-side* error.
 
-**Pod memory is the setting that matters first.** The default (768 Mi) is
-sized for small messages; JetStream at ≥1 MB payloads wants **4 Gi**. An
+**Server memory is the setting that matters first.** The NATS pod default in
+the measured Kubernetes setup (768 Mi) is sized for small messages; JetStream at ≥1 MB payloads wants **4 Gi**. An
 undersized broker reports itself driver-side as `nats: IO error` or a
 vanishing consumer, so **size the broker before you tune the client.**
 
@@ -293,7 +294,8 @@ max_payload:    8388608     # 8 MB - NATS's recommended ceiling when raised.
                             # window from this value (§1).
 max_pending:   83886080     # 80 MB - ≥ 10× peak message size, or connections
                             # stall during bursts.
-write_deadline: "10s"       # large writes need more than the 2 s default.
+write_deadline: "10s"       # the server default; keep it explicit, because
+                            # large writes stall under a shorter deadline.
 ```
 
 And the stream:
@@ -324,7 +326,10 @@ Two operational cautions:
 | ≤ 16 KiB | 768 Mi (default) | default (1 MB) | default | unset |
 | 1-5 MB | **4 Gi** | 8388608 | 83886080 | 8388608 |
 
-### Host values baseline for any payload ≥ 1 MB
+### Helm values baseline for any payload ≥ 1 MB (Kubernetes)
+
+The keys below come from the chart used in the measured setup; map them onto your
+own chart, or onto the host's memory settings on Desktop.
 
 ```yaml
 nats:
@@ -409,7 +414,7 @@ from the pairing of signatures, not from the loudest one.
 
 | You see | It means | Do |
 |---|---|---|
-| A storm of `NATS client error err=nats: IO error`, `nats: timed out`, `disconnected from NATS`, consumers rebuilding - and **no shed lines** | A process is being OOM-killed and the connection is collateral damage. These name NATS, so they read as a network or server fault; the network is fine. | Confirm: `kubectl get pod -o jsonpath='{..lastState.terminated.reason}'` → `OOMKilled` (there is no driver log line for the kill). Then: size the NATS pod (§4), reduce in-flight bytes (`max-ack-pending`, `max-in-flight`, capacity), or raise host memory. |
+| A storm of `NATS client error err=nats: IO error`, `nats: timed out`, `disconnected from NATS`, consumers rebuilding, and **no shed lines** | A process is being OOM-killed and the connection is collateral damage. These name NATS, so they read as a network or server fault; the network is fine. | On Kubernetes, confirm: `kubectl get pod -o jsonpath='{..lastState.terminated.reason}'` → `OOMKilled` (there is no driver log line for the kill). Then: size the NATS pod (§4), reduce in-flight bytes (`max-ack-pending`, `max-in-flight`, capacity), or raise host memory. |
 | `DUPLICATES` - more receipts than messages sent | The guest cannot settle within ack-wait, so JetStream redelivers. Not loss - the opposite. | Raise drain rate (`poolSize`, `max-in-flight`) or lower delivery rate. Raising `max-ack-pending` alone makes it worse. |
 | Delivery stops mid-run, no error; consumer count drops (`cons=N→0`) | An **ephemeral** push consumer idled >120 s and the server reclaimed it. | Use a queue group (durable): `jetstream-subscriptions: STREAM:filter:new:group`. |
 | Loss and memory worsen run over run for no config reason; `nats consumer ls` shows several random-named consumers | Orphaned ephemeral consumers from prior crashes - each receives every message. | Delete them, then bounce the workload (an orphan cannot be told from the live one by name). A queue group avoids the whole class. |
@@ -421,14 +426,14 @@ from the pairing of signatures, not from the loudest one.
 | `the component needs 2.3MiB of linear memory but --default-heap-memory is 1MiB` | Heap floor: a Go component needs ~2.3-2.4 MiB, Rust ~1 MiB. Appears in the host log and the replica's `Sync` condition, not on the deployment. | Set default heap ≥ 4 MiB for Go. |
 | `unexpected argument '--insecure-registry' found` | The flag was renamed and reshaped (host-wide boolean). | `--allow-insecure-registries`; prefer `--oci-ca-path` where a CA bundle exists. |
 | A config key the plugin does not read | Fails host startup rather than being silently ignored. | Check the key against the list in §1 - including its spelling. |
-| Deployment refused for a config key the operator owns | The hostgroup runs `workloadConfig: deny` (the default): a workload cannot set host-owned keys or widen a grant. | Take it to the operator; the grant lives in the hostgroup's plugin entry, not the workload manifest. |
+| Deployment refused for a config key the operator owns | The host runs in deny mode (on Cosmonic Control, the hostgroup's `workloadConfig: deny`, which is the default there; on Desktop, `workload_config: deny` in `nats.yaml`): a workload cannot set host-owned keys or widen a grant. | Take it to the operator; the grant lives in the host's plugin config (the hostgroup's plugin entry, or `nats.yaml` on Desktop), not the workload manifest. |
 
 ### JetStream storage
 
 | You see | It means | Do |
 |---|---|---|
 | `could not create Stream: insufficient storage resources available (10047)` | Requested `max-bytes` exceeds `max_storage`, which the server auto-sizes **from free disk at startup** - a stale limit survives freeing space. | Free disk, then **restart NATS** so it re-detects. |
-| `could not purge Stream: … permission denied (10051)` | Aftermath of a full disk: the store directory was recreated root-owned. Reads as a permissions bug; it is a disk bug. | The store is an `emptyDir` - delete the NATS pod to clear it, re-create streams, and size runs so it does not recur. |
+| `could not purge Stream: … permission denied (10051)` | Aftermath of a full disk: the store directory was recreated root-owned. Reads as a permissions bug; it is a disk bug. | In the measured Kubernetes setup the store is an `emptyDir`: delete the NATS pod to clear it, re-create streams, and size runs so it does not recur. |
 | Loss with no driver warning at all | Stream `max-bytes` reached with `discard: old` - messages dropped before the consumer saw them. At 5 MB, a 1 GB stream holds ~200 messages. | `max_bytes ≥ burst × payload`. |
 | `kv put failed: ack error: timed out: didn't receive ack in time` | Publish-ack timeout, not memory. The dominant KV failure at ≥1 MB. | `request-timeout-ms: "10000"`. |
 
@@ -463,8 +468,8 @@ after a run.
 
 ## 7. What was measured
 
-The prescriptions in §2 come from a 186-cell campaign on a `kind` cluster on
-podman: a 512 Mi host, NATS 2.12.8 with JetStream, `wasmcloud:nats@0.1.0`, both
+The prescriptions in §2 come from a 186-cell test matrix on a `kind` (Kubernetes
+in Docker) cluster running on Podman: a 512 Mi host, NATS 2.12.8 with JetStream, `wasmcloud:nats@0.1.0`, both
 language tracks. The failure shapes are below, because knowing *how* a pattern
 fails is what tells you which knob to reach for. Read them with the caveats in
 §6 "Measurement traps": verdicts are reliable, counts on a shedding cell are
@@ -485,7 +490,7 @@ one budget cannot be used to size that budget.
 | 10,000 msgs, `capacity=65536` | CLEAN | **CLEAN 10000/10000** |
 | 16 KiB x 10,000 | CLEAN, 110 Mi peak | CRASH, OOMKilled |
 
-The single most important cell in the campaign: at stock
+The single most important cell in the matrix: at stock
 `subscription-capacity` (1024), a guest draining about 566 msg/s against about
 2,000 msg/s of arrivals **shed 60%**. Raising capacity above the burst width
 fixed it at every admission setting tested, and sweeping `max-in-flight` from
@@ -510,7 +515,7 @@ languages.
 |---|---|---|
 | 200 in x 25 = 5,000 out, stock | LOSS 2,180 (56% lost) | LOSS 1,257 (75% lost) |
 | 1,000 in x 25 = 25,000 out, stock | **LOSS 6,972 (72% lost)** | **LOSS 2,073 (92% lost)** |
-| 2,000 in x 25 = 50,000 out, `capacity=65536` | **CLEAN 50,000/50,000** | LOSS 46,425 (7% lost, upstream) |
+| 2,000 in x 25 = 50,000 out, `capacity=65536` | **CLEAN 50,000/50,000** | LOSS 46,425 (7% lost at the amplifier's input) |
 
 Read the last row carefully. Raising the *receiver's* capacity fixed Rust
 completely and took Go from 6% delivery to 93%. The remaining 7% was the
@@ -525,7 +530,7 @@ touches, so capacity has to be sized at every hop a burst traverses.
 | 50,000 msgs, `mif=8192` | LOSS 15,551 | **CLEAN 50,000/50,000** |
 | 2,000 msgs @ 36 KiB | (not run) | **CLEAN 2,000/2,000** |
 
-All 12 JetStream cells in the hostile layer were CLEAN. The reason is
+All 12 JetStream cells in the burst stress tests were CLEAN. The reason is
 structural: JetStream paces delivery by *settlement*, so a slow consumer is
 throttled rather than overrun. That backpressure is what core push lacks.
 
@@ -535,12 +540,13 @@ throttled rather than overrun. That backpressure is what core push lacks.
 |---|---|
 | 1 MB messages, `fetch(100)` | CLEAN 100/100 |
 | **5 MB messages, `fetch(100)`** | **CRASH, host OOMKilled, 0/50, both languages** |
-| 25 MB messages, `fetch(100)` | CRASH (known) |
+| 25 MB messages, `fetch(100)` | CRASH (expected) |
 
 `fetch(100)` on 5 MB messages asks the host to materialize **500 MB** in one
 call. It killed the host, and every co-tenant workload's connection with it,
 identically in Rust and Go, which is what proves it is driver-side rather than
-a guest fault. Use `fetch-with-limits` with a byte bound (§2.4).
+a guest fault. Size the batch to the payload (§2.4), or use `fetch-with-limits`
+with a byte bound.
 
 ### KV store
 
@@ -560,7 +566,7 @@ fixed.
 | load | result |
 |---|---|
 | 20 KV writes | 20 watch events delivered (100%) |
-| across every KV cell in the campaign | no drops observed |
+| across every KV cell in the matrix | no drops observed |
 
 The one thing that never lost an event in either language. Peak host memory
 stayed flat, so the watch itself costs effectively nothing.

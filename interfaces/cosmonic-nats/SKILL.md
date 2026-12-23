@@ -6,7 +6,7 @@ compatibility: "Requires a wasmCloud v2.8+ host serving wasmcloud:nats@0.1.0 and
 metadata:
   version: "2.0.0"
   author: Cosmonic
-  upstream: "NATS-general references adapted from kaustavdm/nats-skill @ cbdda37 (MIT); templates and tuning from Cosmonic's NATS 2.8 test campaign (templates published in cosmonic-labs/awesome-cosmonic components/nats)"
+  upstream: "NATS-general references adapted from kaustavdm/nats-skill @ cbdda37 (MIT); templates and numbers from a measured test matrix (NATS 2.12, 16 KiB to 5 MB payloads, Rust and Go); templates published in cosmonic-labs/awesome-cosmonic components/nats"
 ---
 
 # Cosmonic NATS: `wasmcloud:nats` components
@@ -204,12 +204,12 @@ wasm-tools print <out>.wasm | grep -qE 'async-lift|task-return'
 `crate-type = ["cdylib"]`, `cargo build --release --target wasm32-wasip2` (the async
 canonical ABI comes from wit-bindgen's generated code, not the target; the output IS a
 component), `wkg.toml` overriding `wasmcloud:nats` to the vendored `wit/deps`.
-`wasm32-wasip2` is the target Desktop's Preflight doctor provisions, so a clean machine
-needs nothing extra; upstream measured the patterns on `wasm32-wasip1` builds — same
-handler, same binding, and either target produces a component with the async exports.
+`wasm32-wasip2` is the target Desktop's Preflight doctor provisions, so a clean Desktop
+machine needs nothing extra. The measurements used `wasm32-wasip1` builds of the same
+handler and binding; either target produces a component with the async exports.
 
-**Go:** componentize-go **v0.4.1** — the version Cosmonic Desktop pins and its air-gap Go module
-ships, with the async wit-bindgen-go compiled in. Install per the **cosmonic-go** skill (release
+**Go:** componentize-go **v0.4.1**, which has the async wit-bindgen-go compiled in. Cosmonic
+Desktop uses this version, and its air-gapped Go module ships it. Install per the **cosmonic-go** skill (release
 archive, never `go install` on Windows on ARM, where you use the `windows-amd64`
 build); it downloads a patched Go for async worlds, and the note
 `does not support async operation; will use downloaded version` is expected. Build: `componentize-go -d ./wit -w <world> bindings --format && go mod tidy

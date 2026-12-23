@@ -1,6 +1,6 @@
 # NATS concepts (subjects, core patterns, JetStream, KV, security, server, CLI)
 
-> Adapted from [kaustavdm/nats-skill](https://github.com/kaustavdm/nats-skill) `SKILL.md` (MIT — see `../LICENSE-MIT`). NATS-general reference: the code snippets are `nats.go`, which with the wasmcloud:nats driver is the **operator and tooling** side (provisioning, the `nats` CLI, server config), never the guest — a component uses the `wasmcloud:nats` WIT surface in `wasmcloud-nats.md` instead. Two driver-specific corrections to keep in mind while reading: the driver has **no push/pull consumer creation** (provision consumers with the CLI), and a workload never connects — the host does, from its own connection settings (`nats.yaml` on Desktop).
+> Adapted from [kaustavdm/nats-skill](https://github.com/kaustavdm/nats-skill) `SKILL.md` (MIT, see `../LICENSE-MIT`). NATS-general reference: the code snippets are `nats.go`, which with the wasmcloud:nats driver is the **operator and tooling** side (provisioning, the `nats` CLI, server config), never the guest. A component uses the `wasmcloud:nats` WIT surface in `wasmcloud-nats.md` instead. Three driver-specific corrections to keep in mind while reading: the guest API **cannot create consumers** (the host creates push consumers from the manifest's `jetstream-subscriptions`; provision pull consumers with the CLI); a workload never connects, because the host does, from its own connection settings (`nats.yaml` on Desktop); and the advice below to prefer pull consumers is for `nats.go` clients, while with this driver the push `jetstream-consumer` pattern is the default when unsure.
 
 > Docs: https://docs.nats.io | Examples: https://natsbyexample.com
 
@@ -14,9 +14,9 @@ Two planes — choose before designing:
 | **JetStream** | At-least/exactly-once | Streams | Durable queues, replay, KV state, work queues |
 
 Deep reference files in this directory:
-- [`jetstream.md`](nats-jetstream.md) — full StreamConfig/ConsumerConfig fields, async publish, KV/object-store ops
-- [`server-deployment.md`](nats-server.md) — full config options, Docker, Kubernetes, Go embedding struct
-- [`security.md`](nats-security.md) — NKey, JWT/operator model, nsc CLI, TLS, auth callout
+- [`nats-jetstream.md`](nats-jetstream.md): full StreamConfig/ConsumerConfig fields, async publish, KV/object-store ops
+- [`nats-server.md`](nats-server.md): full config options, Docker, Kubernetes, Go embedding struct
+- [`nats-security.md`](nats-security.md): NKey, JWT/operator model, nsc CLI, TLS, auth callout
 
 ---
 

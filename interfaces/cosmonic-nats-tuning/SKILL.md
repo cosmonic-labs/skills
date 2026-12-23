@@ -2,19 +2,19 @@
 name: cosmonic-nats-tuning
 description: "Tune or debug NATS and JetStream components with dropped, duplicate, stalled, or disconnected messages, nats IO errors, throughput limits, large payloads, and capacity, ack, timeout, or poolSize changes. Applies to wasmcloud:nats on any wasmCloud v2 host that serves it, including nats.io and Synadia setups. Covers measured burst capacity, max-in-flight, ack windows, max-ack-pending, 1 to 5 MB payloads, instance reuse, fan-out memory, OOM, ephemeral consumers, KV timeouts, settlement and fetch errors, and the Go timer trap. Pair with cosmonic-nats for building and, on Desktop, cosmonic-sandbox for deployment."
 license: Apache-2.0
-compatibility: Applies to components on the wasmcloud:nats@0.1.0 driver (Cosmonic Desktop, wasmCloud v2.8+, Cosmonic Control). Numbers were measured in Cosmonic's NATS 2.8 test campaign on a 512 Mi host with NATS 2.12 and JetStream; treat them as calibrated starting points and re-measure on the target host.
+compatibility: Applies to components on the wasmcloud:nats@0.1.0 driver (Cosmonic Desktop, wasmCloud v2.8+, Cosmonic Control). Numbers were measured with NATS 2.12 and JetStream (a 186-cell matrix on a 512 MiB host at 16 KiB, then sizing runs at 1 MB, 2 MB, and 5 MB); treat them as calibrated starting points and re-measure on the target host.
 metadata:
   version: "2.0.0"
   author: Cosmonic
-  upstream: "the tuning guide from Cosmonic's NATS 2.8 test campaign; per-pattern envelopes published in cosmonic-labs/awesome-cosmonic components/nats"
+  upstream: "tuning guide built from a measured test matrix (NATS 2.12, 16 KiB to 5 MB payloads, Rust and Go); per-pattern envelopes published in cosmonic-labs/awesome-cosmonic components/nats"
 ---
 
 # Cosmonic NATS tuning
 
 How to hit each `wasmcloud:nats` pattern at every payload size, and how to read the
-errors on the way. Every number here was measured on a live rig — 186 cells at 16 KiB,
-then a dedicated sizing campaign at 1 MB, 2 MB and 5 MB payloads, Rust and Go. The
-complete guide, with the derivations and the full error catalogue, is
+errors on the way. Every number here was measured: 186 test cells at 16 KiB payloads on
+a 512 MiB host with NATS 2.12 and JetStream, then dedicated sizing runs at 1 MB, 2 MB,
+and 5 MB payloads, in Rust and Go. The complete guide, with the derivations and the full error catalogue, is
 `references/nats-tuning.md`; this file is the decision surface.
 
 Two facts orient everything else:
@@ -33,7 +33,7 @@ Two facts orient everything else:
 | 1 | **NATS server** — `max_payload`, `max_pending`, `write_deadline`, process memory | server config (`nats.conf`); on Desktop the `nats-server` you run |
 | 2 | **JetStream stream** — `max_msg_size`, `max_bytes` | the stream (`nats stream edit`) |
 | 3 | **Driver binding** — grants, subscriptions, capacity, ack window, timeouts | the manifest's `hostInterfaces[].config` (and the scaffold's `.wash/config.yaml` `workload.hostInterfaces`) |
-| 4 | **Host / component** — guest memory budget, heap, warm pool | Desktop's host settings + `components[]` (`poolSize`, `maxConcurrency`, `maxInvocations`) |
+| 4 | **Host / component**: guest memory budget, heap, warm pool | the host's memory settings (Desktop's host settings, or Helm values on Kubernetes) + `components[]` (`poolSize`, `maxConcurrency`, `maxInvocations`) |
 
 Binding keys a workload may set: `ack-mode`, `request-timeout-ms`, `max-in-flight`,
 `subscription-capacity`, `subscription-capacity-bytes`, `max-ack-pending`,
@@ -94,7 +94,7 @@ client-side errors. One profile covers 1–5 MB:
 ```
 max_payload:    8388608     # 8 MB — NATS's recommended ceiling when raised, NOT 64 MiB
 max_pending:   83886080     # 80 MB — ≥ 10× peak message size, or connections stall
-write_deadline: "10s"       # large writes need more than the 2 s default
+write_deadline: "10s"       # the server default; keep it explicit, large writes stall under less
 ```
 
 ```bash

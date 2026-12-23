@@ -3,9 +3,10 @@
 What a component gets when it imports `wasmcloud:nats`, what the host enforces, and
 where every knob lives. The authoritative text is the package's WIT
 (`wit/deps/wasmcloud-nats-0.1.0/package.wit` in every scaffold); this is the working
-summary. Cosmonic Desktop serves the package through wash-runtime's `wasmcloud-nats`
-plugin (wasmCloud v2.8+), the same driver Cosmonic Control and `wash dev` ship. It is
-registered on every host, always on, and inert until a workload imports the package.
+summary. wasmCloud v2.8+ hosts serve the package through wash-runtime's
+`wasmcloud-nats` plugin; Cosmonic Desktop, Cosmonic Control, and `wash dev` ship the same
+driver. It is registered on every host, always on, and inert until a workload imports
+the package.
 
 ## The model
 
@@ -119,7 +120,7 @@ being ignored.
 
 | Layer | Keys | Who sets them on Desktop |
 |---|---|---|
-| **Connection / identity** | `servers`, `name`, `jetstream-domain`, `inbox-prefix`, `creds` (`creds-file`), `jwt`, `nkey-seed` (`nkey`), `username` (`user`), `password`, `token`, `tls-ca`, `tls-cert`, `tls-key`, `tls-first` | **the host only** — `nats.yaml` (Settings → Built-in plugins → NATS). A manifest carrying one is refused at apply, again on the resolved config at every start (so `configFrom`/`secretFrom` cannot route around it), and on the Control-pushed path. |
+| **Connection / identity** | `servers`, `name`, `jetstream-domain`, `inbox-prefix`, `creds` (`creds-file`), `jwt`, `nkey-seed` (`nkey`), `username` (`user`), `password`, `token`, `tls-ca`, `tls-cert`, `tls-key`, `tls-first` | **the host only**: `nats.yaml` (Settings → Built-in plugins → NATS). A manifest carrying one is refused at apply, again on the resolved config at every start (so `configFrom`/`secretFrom` cannot route around it), and again when Cosmonic Control pushes the config. |
 | **Grants** (ceilings) | `subject-allow`, `stream-allow`, `bucket-allow` (comma-separated; NATS wildcards `*` and `>` allowed in grants and subscriptions, never in a publish/request subject) | the workload under Desktop's default `workload_config: allow`; under `deny` the host declares the ceiling and a workload may only narrow it |
 | **Behaviour** | `core-subscriptions` (comma-separated subjects), `jetstream-subscriptions` (`STREAM:filter[:policy[:queue]]`, comma-separated; policy `new` \| `all` \| `last` \| `last-per-subject`), `kv-watches` (`bucket:filter`), `component`, `ack-mode` (`auto` \| `manual`), `max-in-flight`, `max-ack-pending`, `max-deliver`, `subscription-capacity` (messages), `subscription-capacity-bytes` (default 32 MiB), `request-timeout-ms` | the workload |
 
@@ -159,7 +160,7 @@ at start** with the reason in its status and the event stream; nothing retries s
 
 ## Desktop's side: `nats.yaml`
 
-`GET`/`PUT /v1/nats`, Settings → Built-in plugins → NATS. Baked into the host at boot
+Settings → Built-in plugins → NATS, or the Desktop daemon's `GET`/`PUT /v1/nats` API. Baked into the host at boot
 (changes apply on the next daemon restart):
 
 ```yaml

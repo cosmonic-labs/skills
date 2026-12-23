@@ -1,11 +1,11 @@
 # The seven `wasmcloud:nats` patterns
 
-Fourteen templates — seven use cases × Rust and Go — compiled into Cosmonic Desktop as
+Fourteen templates (seven use cases × Rust and Go) ship in Cosmonic Desktop as
 the `rust-nats-<pattern>` / `go-nats-<pattern>` starters (see `cosmonic-sandbox`
 for Desktop scaffolding, or use the templates in `cosmonic-labs/awesome-cosmonic` on other
-hosts). Every one is extracted from a component that ran in Cosmonic's NATS 2.8 test
-campaign (186 measured cells at 16 KiB, then 1/2/5 MB sizing, both languages), so the
-guidance is measurement, not opinion. All seven pass at every size tested once configured; the configuration is
+hosts). Every one is extracted from a component that ran in a measured test matrix
+(186 cells at 16 KiB on a 512 MiB host with NATS 2.12, then sizing runs at 1, 2, and
+5 MB, in both languages), so the guidance is measurement, not opinion. All seven pass at every size tested once configured; the configuration is
 the `cosmonic-nats-tuning` skill.
 
 Common layout of every scaffold: `.wash/config.yaml` (build + the binding under
@@ -49,8 +49,8 @@ the shed warning prints `would_have_absorbed=N`, the capacity that would have wo
 Each in-flight delivery beyond the warm pool occupies its own fresh instance, so
 `max-in-flight × instance footprint` is resident memory — `poolSize: 1` +
 `max-in-flight: "8"` measured clean at 1,000 msg/s on a 512 Mi host. Local NATS:
-`RECEIPTS` for e2e. Envelope: 50,000 msgs at stock knobs on a hostile 512 Mi rig
-**lost 68 %** — which is the point of the JetStream consumer.
+`RECEIPTS` for e2e. Envelope: a 50,000-message burst at stock settings on a 512 MiB
+host **lost 68 %**, which is the point of the JetStream consumer.
 
 ## request-reply — Request / Reply
 
@@ -87,7 +87,7 @@ subscriber", "reliable delivery", "don't lose messages", "replay a stream".
 JetStream retains, redelivers on failure, and — critically — paces delivery by
 acknowledgement, so a slow consumer is throttled instead of overrun. **The safe default
 for anything that matters, and the one to start from when unsure.** Every JetStream
-cell in the campaign's hostile layer was CLEAN.
+cell in the burst stress tests was CLEAN (no loss).
 
 **Not this if** you need exactly-once (redelivery is real; be idempotent — the handle's
 `sequence()` and `delivery-count()` are your dedup keys) or the lowest latency.
@@ -188,7 +188,7 @@ invalidation", "react to state change", "change data capture".
 The host maintains the watch and calls `kv-handler.handle-event(bucket, entry)` on
 every put/delete/purge in the bucket or key prefix; `entry` carries key, value,
 revision, `created-at-unix-nanos`, `operation`. 100 % watch delivery in every cell
-measured, both languages, no tuning required — the quietest pattern in the campaign.
+measured, both languages, no tuning required: the quietest pattern in the measurements.
 
 **Not this if** you only need the value now (a `get` is far cheaper), or you need queue
 semantics: watch delivery follows KV semantics, and a purge or history-trimmed key can
@@ -233,9 +233,8 @@ buffer at stock settings. For a 25,000-delivery burst, `max-in-flight: "8192"` +
 `subscription-capacity: "65536"` measured clean at 50,000/50,000 on a host sized for it;
 on a small host bound `max-in-flight` (8 measured clean at 512 Mi) and let
 `subscription-capacity` absorb the burst. **On Cosmonic Desktop keep `max-in-flight`
-≤ 1000** — the engine admits 1000 concurrent core instances and deliveries past it
-fail rather than queue (tracked as Desktop #413); queue with `subscription-capacity`
-instead. Verify: `nats sub fan.work --count=1 &` then `nats pub fan.in hello`.
+≤ 1000**: the engine admits 1000 concurrent core instances, and deliveries past it
+fail rather than queue. Queue with `subscription-capacity` instead. Verify: `nats sub fan.work --count=1 &` then `nats pub fan.in hello`.
 
 ---
 
