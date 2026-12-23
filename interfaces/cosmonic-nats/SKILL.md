@@ -204,7 +204,7 @@ wasm-tools print <out>.wasm | grep -qE 'async-lift|task-return'
 `crate-type = ["cdylib"]`, `cargo build --release --target wasm32-wasip2` (the async
 canonical ABI comes from wit-bindgen's generated code, not the target; the output IS a
 component), `wkg.toml` overriding `wasmcloud:nats` to the vendored `wit/deps`.
-`wasm32-wasip2` is the target Desktop's Preflight doctor provisions, so a clean Desktop
+`wasm32-wasip2` is the target Desktop's toolchain setup (Settings → Toolchain) provisions, so a clean Desktop
 machine needs nothing extra. The measurements used `wasm32-wasip1` builds of the same
 handler and binding; either target produces a component with the async exports.
 

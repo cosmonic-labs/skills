@@ -69,8 +69,8 @@ rebuild your component and run the verify step below before trusting the result.
 
 ## Install componentize-go
 
-**Online Desktop installs provision no Go toolchain.** Desktop's Preflight
-doctor installs Rust, `wash`, `wkg`, `wasm-tools`, and `wac`, and its advisory
+**Online Desktop installs provision no Go toolchain.** Desktop's toolchain
+setup (Settings → Toolchain) installs Rust, `wash`, `wkg`, `wasm-tools`, and `wac`, and its advisory
 `go-component` item only *reports* whether `go` + `componentize-go` resolve (and
 whether that Go carries the async patch). You install:
 
@@ -120,7 +120,7 @@ What the wrapper guarantees, so it never installs over an existing Go setup:
   installer whose Go module sets `wrapper: false` in `manifest.json` writes no wrapper,
   so the toolchain drives only Desktop's builds.
 
-On such a host: **install nothing**, and the doctor's `go-component` item reads
+On such a host: **install nothing**, and the `go-component` item in Settings → Toolchain reads
 *Pass* with the pins. Adding dependencies beyond the seeded closure needs
 `go mod vendor` — with `GOPROXY=off` nothing new can enter the cache. Offline Go is
 available on macOS arm64, Linux x64/arm64 and Windows x64 (the triples with a

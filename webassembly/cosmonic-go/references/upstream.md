@@ -61,7 +61,7 @@ enough. Versions are the ones the skill's table verifies (2026-09-01).
 - Component-model async (the `async-lift` / `task-return` ABI the verify step greps
   for): <https://github.com/WebAssembly/component-model/blob/main/design/mvp/Async.md>.
 - `wasm-tools` (`component wit`, `print`): <https://github.com/bytecodealliance/wasm-tools> —
-  Desktop's doctor installs it.
+  Desktop's toolchain setup installs it.
 
 ## Cosmonic Desktop
 
