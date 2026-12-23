@@ -1,14 +1,13 @@
 {
   "name": "cosmonic-interfaces",
   "version": "2.0.0",
-  "description": "Go, NATS, NATS tuning, and Kafka components on wasmCloud v2 hosts.",
+  "description": "NATS, NATS tuning, and Kafka components on wasmCloud v2 hosts.",
   "author": {
     "name": "Cosmonic"
   },
   "repository": "https://github.com/cosmonic-labs/skills",
   "license": "Apache-2.0",
   "skills": [
-    "./cosmonic-go",
     "./cosmonic-nats",
     "./cosmonic-nats-tuning",
     "./cosmonic-kafka"

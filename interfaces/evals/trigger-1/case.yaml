@@ -5,8 +5,8 @@ runs: 1
 tags:
 - trigger
 execution:
-  prompt: My Go WebAssembly component built with componentize-go exports nothing. How should I diagnose
-    its bindings and async world?
+  prompt: My wasmcloud:nats fan-out component reports nats IO errors and duplicate deliveries since
+    payloads grew to 2 MB. Which capacity and memory settings should I change?
   max_turns: 6
   timeout_seconds: 120
   allowed_tools:
@@ -23,8 +23,8 @@ execution:
   - WebFetch
   - WebSearch
 graders:
-- name: loads-cosmonic-go
+- name: loads-cosmonic-nats-tuning
   type: tool_used
   tool: Skill
-  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?cosmonic\-go"'
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?cosmonic\-nats\-tuning"'
   min: 1

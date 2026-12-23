@@ -16,7 +16,7 @@ TOOL_NAME = re.compile(r"\bcosmonic_[a-z][a-z0-9_]*\b")
 SEMVER = re.compile(r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)")
 # Skill shelves. Only products/ may name product MCP tools.
 SHELVES = {"webassembly", "brand", "interfaces", "products"}
-SHARED_PLUGINS = {"helm-skills", "rust-skills", "webassembly-skills", "wasmcloud-skills", "brand-guidelines"}
+SHARED_PLUGINS = {"cosmonic-go", "helm-skills", "rust-skills", "webassembly-skills", "wasmcloud-skills", "brand-guidelines"}
 
 
 class UniqueLoader(yaml.SafeLoader):

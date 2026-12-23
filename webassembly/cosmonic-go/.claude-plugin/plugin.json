@@ -1,7 +1,7 @@
 {
   "name": "cosmonic-go",
   "version": "2.0.0",
-  "description": "The cosmonic-go skill, installed on its own as an alternative to cosmonic-interfaces.",
+  "description": "Go WebAssembly components with componentize-go on async WASI p3.",
   "author": {
     "name": "Cosmonic"
   },

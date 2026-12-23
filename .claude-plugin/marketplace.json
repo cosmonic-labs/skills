@@ -16,10 +16,6 @@
       "source": "./interfaces"
     },
     {
-      "name": "cosmonic-go",
-      "source": "./interfaces/cosmonic-go"
-    },
-    {
       "name": "cosmonic-nats",
       "source": "./interfaces/cosmonic-nats"
     },
@@ -30,6 +26,10 @@
     {
       "name": "cosmonic-kafka",
       "source": "./interfaces/cosmonic-kafka"
+    },
+    {
+      "name": "cosmonic-go",
+      "source": "./webassembly/cosmonic-go"
     },
     {
       "name": "helm-skills",

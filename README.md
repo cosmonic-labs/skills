@@ -8,14 +8,14 @@ keep their existing names. The shared version is in [VERSION](VERSION).
 
 | Shelf | Folder | Skills | Purpose |
 | --- | --- | --- | --- |
-| WebAssembly and wasmCloud | [webassembly](webassembly) | `wit-interface-design`, `webassembly-component-development`, `rust-development`, `wash`, `helm-charts` | WIT interface design, WebAssembly component development, Rust, wash, and Helm charts |
+| WebAssembly and wasmCloud | [webassembly](webassembly) | `wit-interface-design`, `webassembly-component-development`, `rust-development`, `cosmonic-go`, `wash`, `helm-charts` | WIT interface design, WebAssembly component development, Rust, Go, wash, and Helm charts |
 | Brand | [brand](brand) | `cosmonic-wasmcloud-brand-guidelines` | Cosmonic and wasmCloud colors, typography, and diagrams |
-| Cosmonic interfaces | [interfaces](interfaces) | `cosmonic-go`, `cosmonic-nats`, `cosmonic-nats-tuning`, `cosmonic-kafka` | Components on wasmCloud v2 hosts serving the required interfaces |
+| Interfaces | [interfaces](interfaces) | `cosmonic-nats`, `cosmonic-nats-tuning`, `cosmonic-kafka` | Components on wasmCloud v2 hosts serving the required interfaces |
 | Products | [products/desktop](products/desktop) | `cosmonic-sandbox` | Build, deploy, and verify through Cosmonic Desktop |
 
 WebAssembly, brand, and interface skills do not call Desktop MCP tools.
-Interface skills retain useful Desktop examples, starter details, measured
-limits, and air-gap notes; those details apply to that host. Product skills can
+Interface skills and `cosmonic-go` include useful Desktop examples, starter
+details, measured limits, and air-gap notes; those details apply to that host. Product skills can
 use their product's tools. The Desktop skill requires a running Desktop instance
 and its registered MCP server; installing the plugin provides the skill, not the
 application or server.
@@ -30,13 +30,13 @@ skills by direct URL or from a local clone, see
 | Plugin | Skills |
 | --- | --- |
 | `cosmonic-desktop` | `cosmonic-sandbox` |
-| `cosmonic-interfaces` | All four interface skills |
-| `cosmonic-go` | `cosmonic-go` only |
+| `cosmonic-interfaces` | All three interface skills |
 | `cosmonic-nats` | `cosmonic-nats` only |
 | `cosmonic-nats-tuning` | `cosmonic-nats-tuning` only |
 | `cosmonic-kafka` | `cosmonic-kafka` only |
 | `webassembly-skills` | `webassembly-component-development`, `wit-interface-design` |
 | `rust-skills` | `rust-development` |
+| `cosmonic-go` | `cosmonic-go` |
 | `wasmcloud-skills` | `wash` |
 | `helm-skills` | `helm-charts` |
 | `brand-guidelines` | `cosmonic-wasmcloud-brand-guidelines` |
@@ -53,9 +53,11 @@ Run these commands in your shell:
 claude plugin marketplace add cosmonic-labs/skills
 claude plugin install cosmonic-desktop@cosmonic-labs-skills
 claude plugin install cosmonic-interfaces@cosmonic-labs-skills
+claude plugin install cosmonic-go@cosmonic-labs-skills
 ```
 
-Adding the marketplace registers the catalog. Install the plugins you want
+`cosmonic-go` covers the Go builds that the Desktop skill hands off to. Adding the
+marketplace registers the catalog. Install the plugins you want
 separately. For general component work, also install:
 
 ```sh
@@ -97,11 +99,10 @@ and `~/skills/wash` becomes `~/skills/webassembly/wash` after you pull the clone
 
 ## Replace one interface skill
 
-For example, to use your own Kafka skill while keeping the other three:
+For example, to use your own Kafka skill while keeping the other two:
 
 ```sh
 claude plugin disable cosmonic-interfaces@cosmonic-labs-skills
-claude plugin install cosmonic-go@cosmonic-labs-skills
 claude plugin install cosmonic-nats@cosmonic-labs-skills
 claude plugin install cosmonic-nats-tuning@cosmonic-labs-skills
 ```

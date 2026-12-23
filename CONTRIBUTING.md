@@ -5,9 +5,9 @@ shelf that matches its scope, and submit changes as pull requests here.
 
 ## Shelf and file layout
 
-Use `webassembly/<name>/` for general WebAssembly, wasmCloud, Rust, and Helm
-guidance, `brand/<name>/` for brand guidance, `interfaces/<name>/` for Cosmonic
-interface skills, and `products/<product>/<name>/` for product operations. Each
+Use `webassembly/<name>/` for general WebAssembly, wasmCloud, Rust, Go, and Helm
+guidance, `brand/<name>/` for brand guidance, `interfaces/<name>/` for interface
+skills, and `products/<product>/<name>/` for product operations. Each
 skill has a `SKILL.md` and can include `references/`, `assets/`, `scripts/`, and
 `evals/` when needed. Keep reference links relative and working, and keep skill references under
 `references/`.
@@ -18,7 +18,7 @@ The marketplace is `.claude-plugin/marketplace.json`. A plugin has its own
 - `webassembly/` owns `webassembly-skills`; its manifest selects the two component and WIT skills.
 - The other `webassembly/` plugin manifests live in their skill folders.
 - `brand/cosmonic-wasmcloud-brand-guidelines/` owns `brand-guidelines`.
-- `interfaces/` owns `cosmonic-interfaces`; its manifest selects all four interface folders.
+- `interfaces/` owns `cosmonic-interfaces`; its manifest selects all three interface folders.
 - Each interface folder also owns its single-skill plugin, with `skills: ["./"]`.
 - `products/desktop/` owns `cosmonic-desktop` and selects `cosmonic-sandbox`.
 
@@ -32,7 +32,7 @@ its whole source root into the plugin cache (see the
 [plugin loading reference](https://code.claude.com/docs/en/plugins/loading.md)).
 A bundle whose root is a shelf therefore caches every folder in that shelf, not
 just the skills it lists. Installing `webassembly-skills` also copies
-`helm-charts`, `rust-development`, and `wash`, and `cosmonic-interfaces` copies
+`cosmonic-go`, `helm-charts`, `rust-development`, and `wash`, and `cosmonic-interfaces` copies
 each interface folder's own manifest and evals. Only the listed skills load, so
 the cost is disk space, not behavior. This is the trade-off for keeping one copy
 of each skill with no symlinks. Keep shelves small, and keep large assets inside
@@ -97,7 +97,7 @@ Claude plugin eval format. `cosmonic-sandbox` also keeps its own
 `evals/trigger-queries.json` and `evals/evals.json` output-quality scenarios; the
 product plugin's cases use two positive queries and one negative query from those
 trigger queries. The interface, WebAssembly, and brand cases come from the skill
-playbooks. The interface bundle has three cases covering all four skills.
+playbooks. The interface bundle has three cases covering all three skills.
 
 To run the trigger suite with your normal Claude credentials:
 

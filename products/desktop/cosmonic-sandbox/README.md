@@ -105,7 +105,8 @@ the generated app stays idiomatic.
 
 ## Companion skills (this repo)
 
-Four interface skills in this repository's `interfaces/` shelf work alongside `cosmonic-sandbox`:
+Four skills in this repository work alongside `cosmonic-sandbox`: `cosmonic-go` in the
+`webassembly/` shelf, and three interface skills in the `interfaces/` shelf:
 
 - **`cosmonic-go`**: the Go toolchain (componentize-go on async WASI p3: verified versions, install
   per OS, the two build shapes, the gotchas, and the air-gap Go module and its wrapper). The
