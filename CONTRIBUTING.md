@@ -85,10 +85,12 @@ tools that Desktop's MCP server exposes). Skills in the `webassembly/`, `brand/`
 and `interfaces/` folders stay usable without Desktop, so no file in them,
 including references and evals, may name a Desktop tool. Every Desktop tool named
 under `products/` must exist in `scripts/fixtures/desktop-mcp-tools.json`, a
-snapshot of what Desktop's MCP server exposes, with the Desktop version it came
-from in `serverInfo`. When a Desktop release changes its tools, the snapshot is
-updated in the same pull request as the skill changes that depend on it.
-Other tooling reads the snapshot at this path, so don't move or rename it.
+snapshot of the tools Desktop's MCP server exposes, with the Desktop version it
+came from in `serverInfo`. Desktop's repository generates the snapshot. Refreshing
+it is an ordinary pull request that needs no release; when a Desktop release
+changes its tools, update it in the same pull request as any skill changes that
+depend on it. Other tooling reads the snapshot at this path, so don't move or
+rename it.
 
 `check-plugins.py validate` runs `claude plugin validate --strict` on the
 marketplace and all eleven plugin roots and reports every exit code. The current
