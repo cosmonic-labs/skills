@@ -5,7 +5,7 @@
     "email": "bailey@cosmonic.com"
   },
   "description": "Skills for WebAssembly, wasmCloud, and Cosmonic products.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "plugins": [
     {
       "name": "cosmonic-desktop",
@@ -26,6 +26,10 @@
     {
       "name": "cosmonic-kafka",
       "source": "./interfaces/cosmonic-kafka"
+    },
+    {
+      "name": "cosmonic-agent-sdk",
+      "source": "./interfaces/cosmonic-agent-sdk"
     },
     {
       "name": "cosmonic-go",

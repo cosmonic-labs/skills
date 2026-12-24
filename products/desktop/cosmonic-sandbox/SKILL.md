@@ -4,7 +4,7 @@ description: "Build, deploy, or run local apps, APIs, sites, bots, webhooks, ser
 license: Apache-2.0
 compatibility: Requires Cosmonic Desktop with its `cosmonic` MCP server registered in the agent (Desktop's Settings → MCP Server). Settings → Toolchain provisions the Rust build toolchain (`rustc`, the `wasm32-wasip2` target, `wash`, `wkg`); Go and TypeScript are not provisioned (Go needs Go 1.25+ plus `componentize-go`, per the cosmonic-go skill; the `-airgap` installer's Go module bundles both). Network is used only for `wash new` and crate fetches (see "Air-gapped installations").
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   author: Cosmonic
 ---
 
@@ -36,7 +36,7 @@ When a related skill is disabled or replaced, use the user's chosen skill for th
 | Anything on **NATS / JetStream** (subscribe, request/reply, durable consumer, KV, fan-out) | `rust-nats-<pattern>` / `go-nats-<pattern>` — never `rust-http` with `wasmcloud:nats` bolted on; the starters carry the world, the grants, and a working manifest | the **cosmonic-nats** skill (and **cosmonic-nats-tuning** before touching capacity) |
 | Anything on **Kafka** (produce to a topic, webhook → Kafka, consume/filter/notify per record, consume→transform→produce, seek/pause/rebalance control, exactly-once) | `rust-kafka-<pattern>`, never `rust-http` with `cosmonic:kafka` bolted on; the four starters carry the world, the topic grant, the handler keys, and a working manifest (Rust only: the interface is async-only p3; `rust-kafka-handler-consumer` is the default, and it can produce too) | the **cosmonic-kafka** skill. Desktop includes the same `cosmonic:kafka@0.5.0` host plugin as Cosmonic Control. The host owns every client, so the binding (not the code) names the broker, group, and topics, and it needs a reachable broker with the topics created |
 | …**in Go** (the user asks for Go: `go-http`, `go-nats-*`) | the same starters, built by componentize-go on async WASI p3 | the **cosmonic-go** skill, which covers the toolchain: known-good versions, install per OS (Windows-on-ARM64 included), the two kinds of Go project (SDK and WIT-first), and the gotchas |
-| **An agent** itself ("build me an agent that answers like a ship's navigator", using the Cosmonic Agent SDK) or **one tool an agent calls** ("build a tool that converts temperatures") | `rust-agent` (an agent harness) / `rust-tool` (a typed tool). **Not workloads**: no dev loop, no apply, no URL; build, push, then ask the person to add it (`cosmonic_agent_add_request` / `cosmonic_tool_add_request`; they select Add in Desktop) | `references/agents-and-tools.md`: required; it has the WIT rules, build, push, and the add request |
+| **An agent** itself ("build me an agent that answers like a ship's navigator", using the Cosmonic Agent SDK) or **one tool an agent calls** ("build a tool that converts temperatures") | `rust-agent` (an agent harness) / `rust-tool` (a typed tool). **Not workloads**: no dev loop, no apply, no URL; build, push, then ask the person to add it (`cosmonic_agent_add_request` / `cosmonic_tool_add_request`; they select Add in Desktop) | `references/agents-and-tools.md`: required; it has Desktop's checks, build, push, and the add request. The **cosmonic-agent-sdk** skill has the `cosmonic:agent@0.5.0` detail: worlds, `run`, the tool WIT rules, and grants |
 | Deploy an existing component image or repo | `cosmonic_workload_draft` → `cosmonic_workload_apply` | `references/crds.md` |
 | Persistent state, blob storage, background workers, raw TCP | an upstream `wash new` template + `hostInterfaces` | `references/templates.md` §B/§C, `references/crds.md` |
 | "Run this script / command" (untrusted, networked, or long-running) | wrap it as a component and deploy; if it truly cannot be, say so — do not run it on the host | this file |
@@ -454,5 +454,5 @@ scripts the same loop; where it and this file disagree, this file and `cosmonic_
 - `references/oci-registry.md`: the built-in registry, push commands, tag bumping.
 - `assets/skeletons/rust-http/`: a builds-clean p3 Rust HTTP component to `cp -r` and edit.
 
-Related skills shipped beside this one: **cosmonic-go**, **cosmonic-nats**, **cosmonic-nats-tuning**, and
-**cosmonic-kafka**. Others that help when present: **wash**, **webassembly-component-development**, **rust-development**.
+Related skills shipped beside this one: **cosmonic-go**, **cosmonic-nats**, **cosmonic-nats-tuning**,
+**cosmonic-kafka**, and **cosmonic-agent-sdk**. Others that help when present: **wash**, **webassembly-component-development**, **rust-development**.

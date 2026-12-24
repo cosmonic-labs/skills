@@ -1,6 +1,6 @@
 {
   "name": "cosmonic-kafka",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Kafka components on the cosmonic:kafka interface, installed on its own instead of cosmonic-interfaces.",
   "author": {
     "name": "Cosmonic"

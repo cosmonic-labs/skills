@@ -4,7 +4,7 @@ description: "Build NATS and JetStream components for subscriptions, request/rep
 license: Apache-2.0
 compatibility: "Requires a wasmCloud v2.8+ host serving wasmcloud:nats@0.1.0 and a reachable NATS server; enable JetStream for JetStream and KV patterns. Rust targets wasm32-wasip2; Go needs componentize-go v0.4.1 (see cosmonic-go). Desktop is one supported host, defaults to nats://127.0.0.1:4222, and bundles Go in its air-gap module."
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   author: Cosmonic
   upstream: "NATS-general references adapted from kaustavdm/nats-skill @ cbdda37 (MIT); templates and numbers from a measured test matrix (NATS 2.12, 16 KiB to 5 MB payloads, Rust and Go); templates published in cosmonic-labs/awesome-cosmonic components/nats"
 ---

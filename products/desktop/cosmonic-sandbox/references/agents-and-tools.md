@@ -8,12 +8,16 @@ Two kinds of project are built for **agents** rather than for people calling a U
 - A **typed tool** is one capability an agent can call: a component that exports its own WIT
   interface, where each exported function is one tool. Template `rust-tool`.
 
-Both are built on the Cosmonic Agent SDK (`cosmonic:agent@0.4.x`, public at
-<https://github.com/cosmonic-labs/agent-sdk>). **Neither is a workload.** Desktop runs an agent
+Both are built on the Cosmonic Agent SDK, the `cosmonic:agent` WIT package (public at
+<https://github.com/cosmonic-labs/agent-sdk>). Desktop 0.5.35 serves `cosmonic:agent` **0.5.0** and
+still runs harnesses built on 0.4.x. The `cosmonic-agent-sdk` skill holds the host-neutral detail
+at 0.5.0: worlds and feature gates, implementing `run`, the rules a tool's WIT follows, grants, and
+local testing. Load it for that, and use this page for what Desktop adds: its scaffolds, its
+checks, and how the person adds the result. **Neither is a workload.** Desktop runs an agent
 harness only inside an agent session it builds itself, and loads a typed tool into a session from
-its tool catalog. So the usual loop changes at the end: there is no dev loop, no Workload to
-apply, and no URL to hand back. The last step is asking the person to add the result, which they
-do in Desktop.
+its tool catalog. So the usual loop changes at the end: there is no dev loop, no Workload to apply,
+and no URL to hand back. The last step is asking the person to add the result, which they do in
+Desktop.
 
 **Jump to:** [which one](#which-one) · [agent harness](#agent-harness-rust-agent) ·
 [typed tool](#typed-tool-rust-tool) · [ask the person to add it](#ask-the-person-to-add-it) ·
@@ -35,7 +39,11 @@ file access of its own.
 
 The scaffold is `components/minimal-agent` from agent-sdk: about 2,000 lines of Rust that build
 to a ~330 KB component. It imports the model (by the alias `default`), the tools the session
-grants and the session store, and exports `cosmonic:agent/run`, which only Desktop calls.
+grants and the session store, and exports `cosmonic:agent/run`, which only Desktop calls. In
+Desktop 0.5.35 its world pins `cosmonic:agent@0.4.2`, which Desktop still runs, so a change to what
+the agent says or does needs no version change. A harness written against 0.5.0 targets the
+`runnable-agent` world (see `cosmonic-agent-sdk`, `references/harness.md`) and keeps to the rules
+below.
 
 **What to edit**
 
@@ -51,8 +59,17 @@ grants and the session store, and exports `cosmonic:agent/run`, which only Deskt
 - **Import no network and no files.** Desktop checks the harness's imports against an allowlist
   when it is added and refuses one that imports outgoing HTTP (`wasi:http/client`), sockets or
   the filesystem. Do not add crates that pull those in (`reqwest`, `std::fs`, `std::net`). The
-  allowlist is the `cosmonic:agent` model, tools, and session interfaces, `wasi:clocks`,
-  `wasi:random`, and the `wasi:cli`/`wasi:io` 0.2 imports Rust's standard library brings in.
+  allowlist is the `cosmonic:agent` model, tools, and session interfaces (`inference-types`,
+  `models`, `chat`, `tools`, and `session`, plus the type-only `tool-types` and `run-types`), all
+  at one version, 0.4.x or 0.5.x, then `wasi:clocks`, `wasi:random`, and the `wasi:cli`/`wasi:io`
+  0.2 imports Rust's standard library brings in.
+- **Keep to the `runnable-agent` imports.** At 0.5.0, Desktop admits no other `cosmonic:agent`
+  import in a harness, so one that imports `spawn`, `session-tree`, `mailbox`, `tool-loading`,
+  `tool-discovery`, `tool-progress`, or `holds` is refused. A session can offer subagents and tool
+  discovery to the model as tools, so a harness needs no code for them.
+- **Build for `wasm32-wasip2`.** Desktop admits `wasi:cli` imports only at 0.2. A `wasm32-wasip3`
+  build imports `wasi:cli` at 0.3 and is refused, even though `cosmonic-agent-sdk` suggests that
+  target for new projects on other hosts.
 - **Export `cosmonic:agent/run` exactly once**, and nothing else except an optional
   `cosmonic:agent/compact` and one `wasi:http/handler`.
 - It names no model endpoint and holds no API key. The session decides the model.
@@ -85,26 +102,23 @@ interface is `wit/units.wit`. Replace the example with the user's tool: rename t
 interface and world in the WIT, and update `src/lib.rs` (the `generate!` world and the `use
 bindings::exports::<ns>::<pkg>::<iface>` path) to match.
 
-**The rules a typed tool's WIT must follow** (the host builds the model's view of the tool from
-them):
+**The rules a typed tool's WIT must follow.** The host builds the model's view of the tool from
+the WIT, so follow the tool rules in `cosmonic-agent-sdk` (`references/tools.md`, step 1): each
+exported function is one tool, its doc comment (`///`) says what it does and when to use it, it
+takes one record whose field comments describe the arguments, it uses real types rather than a
+`string` of JSON, and it returns a `result` whose `err` tells the model what to change. Desktop
+adds:
 
-- **Each exported function is one tool.** Its name, in snake case, is the tool's name. Its doc
-  comment (`///`) is the description the model reads: say what it does and when to use it.
-- **Take one record.** WIT has no doc comments on parameters, but it has them on record fields.
-  When a function's only parameter is a record, its fields become the tool's arguments, each
-  described by its comment.
-- **Use real types.** An `enum` becomes a fixed list of choices, an `option<T>` field may be left
-  out (write its default in the comment), and the host checks the model's JSON against the types
-  before your code runs. Do not take a `string` of JSON and parse it yourself.
-- **Return a `result`.** Its `err` goes back to the model as an error it can read and act on, not
-  as a failed call. Make the error text say what to change.
 - **The world sets what the tool can access.** A world that imports nothing can access nothing. A tool that calls a
   web API imports `wasi:http/client@0.3.0`, and one that reads a folder imports
   `wasi:filesystem`; Desktop then decides which hosts or folder those imports can touch when the
   tool is added. Import only what the tool needs.
-- Functions that take or return resources, streams, or futures have no JSON form and are not
-  offered as tools. Export nothing from `cosmonic:agent`, and do not name the interface `tool`
-  (Desktop refuses an interface by that name).
+- Export nothing from `cosmonic:agent`, and do not name the interface `tool` (Desktop refuses an
+  interface by that name).
+- **Leave out progress reporting.** Desktop 0.5.35 does not serve `cosmonic:agent/tool-reporting`
+  (0.5.0's tool progress), so it refuses a tool that imports it.
+- Rust's standard-library `wasi:cli` imports (`stdin` and the terminal interfaces) need no grant on
+  Desktop, so a tool asks only for hosts and a folder.
 
 **Build the component and its WIT package.** A built component keeps its types but not its doc
 comments, so the descriptions travel in a separate WIT package built from the same `wit/`:
@@ -180,7 +194,7 @@ and picks. So file a rebuild only when it is needed, and tell the user which one
 
 A request only ever adds something new. To change an agent or tool that is **already added**, do
 not file a request: push with a new tag and tell the person to update the agent's image in
-**Settings → Sandboxed agents**, or to remove the tool on **AI & agents → Tools** and add the new
+**Settings → Sandboxed agents**, or to remove the tool in **Settings → Tools** and add the new
 version (a request under the same tool name is refused while the old one is there).
 
 ### When the request tools are missing (older Desktop)
@@ -204,7 +218,7 @@ agents**.
 
 **A typed tool:**
 
-1. Open **AI & agents → Tools** in the sidebar and select **Add a tool**. Choose **Image**.
+1. Open **Settings → Tools** and select **Add a tool**. Choose **Image**.
 2. **Image reference**: the component, pinned by digest
    (`oci.localhost:8200/tools/<NAME>:0.1.0@sha256:…`; a tag alone is refused).
 3. **WIT package**: the WIT package, pinned the same way
@@ -228,7 +242,9 @@ session starts, and an agent finds it with **Let the agent find tools** on.
 - **A request comes back `declined` with "It imports …"**, or **Check and save refuses the agent
   with it**: a dependency pulled in a network,
   socket or filesystem import. `wasm-tools component wit <component>.wasm` lists the imports;
-  remove the crate or move that work into a typed tool.
+  remove the crate or move that work into a typed tool. When it names `wasi:cli/...@0.3.0`, the
+  harness was built for `wasm32-wasip3`: build it for `wasm32-wasip2`. When it names a
+  `cosmonic:agent` interface such as `spawn` or `tool-progress`, remove that import.
 - **The agent never calls the tool**: the model may not support tool calling, the session may
   not have the tool added, or the doc comment does not say when to use it.
 - **The tool shows no descriptions**: the WIT package was not given, or was built from a

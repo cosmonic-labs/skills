@@ -4,7 +4,7 @@ description: "Build or debug Go and TinyGo WebAssembly components, componentize-
 license: Apache-2.0
 compatibility: "Requires Go 1.25+, componentize-go, and a wasmCloud v2 host serving the component's async WASI p3 interfaces. Desktop 0.5.27+ provides the go-http and go-nats starters; its online install does not provision Go, while its air-gap Go module bundles it. Patched offline Go builds are unavailable for Intel macOS and Windows on ARM64."
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   author: Cosmonic
   upstream: "bytecodealliance/componentize-go v0.4.1 + main @ 20f3b0c; wasmCloud/go component/v0.1.3; golang/go#76775"
 ---

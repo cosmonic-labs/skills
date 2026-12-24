@@ -275,7 +275,7 @@ local port.
 
 1. Take the digest-pinned image that `cosmonic_project_publish` returned (the `…@sha256:…` form).
    A tool you built in the Build screen can be added from there instead.
-2. Open **AI & agents → Tools** in the sidebar and select **Add a tool**. Or, from a new session,
+2. Open **Settings → Tools** and select **Add a tool**. Or, from a new session,
    select **Tool settings…**, then **Add tools yourself…**, then **Add a new tool…**, which opens the
    same dialog.
 3. Under "Where it comes from" choose **Image**, paste the pinned reference into **Image
