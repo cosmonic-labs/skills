@@ -1,12 +1,12 @@
 schema_version: '1.1'
 name: cosmonic-interfaces-trigger-1
-description: Checks that a typical cosmonic-nats-tuning task loads the cosmonic-nats-tuning skill.
+description: Checks that a typical cosmonic-agent-sdk task loads the cosmonic-agent-sdk skill.
 runs: 1
 tags:
 - trigger
 execution:
-  prompt: My wasmcloud:nats fan-out component reports nats IO errors and duplicate deliveries since
-    payloads grew to 2 MB. Which capacity and memory settings should I change?
+  prompt: I need a coordinator agent on cosmonic:agent that spawns two reviewer subagents and
+    routes on their typed verdicts. Which imports and feature gates does it need?
   max_turns: 6
   timeout_seconds: 120
   allowed_tools:
@@ -23,8 +23,8 @@ execution:
   - WebFetch
   - WebSearch
 graders:
-- name: loads-cosmonic-nats-tuning
+- name: loads-cosmonic-agent-sdk
   type: tool_used
   tool: Skill
-  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?cosmonic\-nats\-tuning"'
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?cosmonic\-agent\-sdk"'
   min: 1

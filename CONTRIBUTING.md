@@ -18,7 +18,7 @@ The marketplace is `.claude-plugin/marketplace.json`. A plugin has its own
 - `webassembly/` owns `webassembly-skills`; its manifest selects the two component and WIT skills.
 - The other `webassembly/` plugin manifests live in their skill folders.
 - `brand/cosmonic-wasmcloud-brand-guidelines/` owns `brand-guidelines`.
-- `interfaces/` owns `cosmonic-interfaces`; its manifest selects all three interface folders.
+- `interfaces/` owns `cosmonic-interfaces`; its manifest selects all four interface folders.
 - Each interface folder also owns its single-skill plugin, with `skills: ["./"]`.
 - `products/desktop/` owns `cosmonic-desktop` and selects `cosmonic-sandbox`.
 
@@ -93,7 +93,7 @@ depend on it. Other tooling reads the snapshot at this path, so don't move or
 rename it.
 
 `check-plugins.py validate` runs `claude plugin validate --strict` on the
-marketplace and all eleven plugin roots and reports every exit code. The current
+marketplace and all twelve plugin roots and reports every exit code. The current
 baseline is Claude Code 2.1.349, pinned in the workflow. The schemas are documented
 in the [plugin manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference.md)
 and the [marketplace reference](https://code.claude.com/docs/en/plugins/marketplace-reference.md).
@@ -105,7 +105,7 @@ Claude plugin eval format. `products/desktop/cosmonic-sandbox/evals/` also holds
 `trigger-queries.json` and `evals.json` output-quality scenarios; the
 product plugin's cases use two positive queries and one negative query from those
 trigger queries. The interface, WebAssembly, and brand cases come from the tasks
-each skill describes. The `cosmonic-interfaces` plugin has three cases covering all three skills.
+each skill describes. The `cosmonic-interfaces` plugin has three cases covering all four skills.
 
 To run the trigger suite with your normal Claude credentials:
 

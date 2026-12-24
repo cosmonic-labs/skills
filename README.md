@@ -14,7 +14,7 @@ Skills are grouped into top-level folders by what they need from your setup.
 | --- | --- | --- |
 | [webassembly](webassembly) | `wit-interface-design`, `webassembly-component-development`, `rust-development`, `cosmonic-go`, `wash`, `helm-charts` | WIT (WebAssembly Interface Type) design, component development, Rust, Go components, the `wash` CLI, and Helm charts |
 | [brand](brand) | `cosmonic-wasmcloud-brand-guidelines` | Cosmonic and wasmCloud colors, typography, and diagrams |
-| [interfaces](interfaces) | `cosmonic-nats`, `cosmonic-nats-tuning`, `cosmonic-kafka` | Components that use NATS or Kafka through a host that provides the interface |
+| [interfaces](interfaces) | `cosmonic-nats`, `cosmonic-nats-tuning`, `cosmonic-kafka`, `cosmonic-agent-sdk` | Components that use NATS, Kafka, or the Cosmonic Agent SDK through a host that provides the interface |
 | [products/desktop](products/desktop) | `cosmonic-sandbox` | Build, deploy, and verify workloads through Cosmonic Desktop |
 
 What each folder needs:
@@ -25,8 +25,9 @@ What each folder needs:
 - **`interfaces/`** skills need a host that provides the interface. `cosmonic-nats` and
   `cosmonic-nats-tuning` use the `wasmcloud:nats` interface, which Cosmonic Desktop, wasmCloud
   v2.8 and later, and Cosmonic Control provide. `cosmonic-kafka` uses the `cosmonic:kafka`
-  interface, which Cosmonic Desktop and Cosmonic Control provide. Examples, starter templates,
-  and measured limits that apply only to Desktop say so.
+  interface, which Cosmonic Desktop and Cosmonic Control provide. `cosmonic-agent-sdk` uses the
+  `cosmonic:agent` WIT package and works with any host that implements it. Examples, starter
+  templates, and measured limits that apply only to Desktop say so.
 - **`products/`** skills drive a Cosmonic product through its tools. `cosmonic-sandbox` needs
   Cosmonic Desktop installed and running, with Desktop's `cosmonic` MCP server connected to your
   agent. Installing the plugin adds the skill, not Desktop itself.
@@ -38,10 +39,11 @@ The marketplace is named `cosmonic-labs-skills` and offers these plugins:
 | Plugin | Skills |
 | --- | --- |
 | `cosmonic-desktop` | `cosmonic-sandbox` |
-| `cosmonic-interfaces` | `cosmonic-nats`, `cosmonic-nats-tuning`, and `cosmonic-kafka` |
+| `cosmonic-interfaces` | `cosmonic-nats`, `cosmonic-nats-tuning`, `cosmonic-kafka`, and `cosmonic-agent-sdk` |
 | `cosmonic-nats` | `cosmonic-nats` only |
 | `cosmonic-nats-tuning` | `cosmonic-nats-tuning` only |
 | `cosmonic-kafka` | `cosmonic-kafka` only |
+| `cosmonic-agent-sdk` | `cosmonic-agent-sdk` only |
 | `cosmonic-go` | `cosmonic-go` |
 | `webassembly-skills` | `webassembly-component-development` and `wit-interface-design` |
 | `rust-skills` | `rust-development` |
@@ -49,7 +51,7 @@ The marketplace is named `cosmonic-labs-skills` and offers these plugins:
 | `helm-skills` | `helm-charts` |
 | `brand-guidelines` | `cosmonic-wasmcloud-brand-guidelines` |
 
-`cosmonic-interfaces` installs all three interface skills. The single-skill interface plugins
+`cosmonic-interfaces` installs all four interface skills. The single-skill interface plugins
 are alternatives to it for when you want only some of them; install one or the other, not both.
 
 ## Install
@@ -78,8 +80,8 @@ claude plugin install cosmonic-interfaces@cosmonic-labs-skills
 claude plugin install cosmonic-go@cosmonic-labs-skills
 ```
 
-The Desktop skill hands NATS, Kafka, and Go work to the interface skills and `cosmonic-go`, so
-install them together. Cosmonic Desktop's MCP server also publishes these skills to any agent
+The Desktop skill hands NATS, Kafka, Agent SDK, and Go work to the interface skills and
+`cosmonic-go`, so install them together. Cosmonic Desktop's MCP server also publishes these skills to any agent
 connected to it, so an agent can read them without a plugin. Installing the plugins makes them
 regular Claude Code skills that load on their own and update through this marketplace.
 
@@ -93,12 +95,13 @@ each one on its own.
 
 ## Replace one interface skill
 
-For example, to use your own Kafka skill while keeping the other two:
+For example, to use your own Kafka skill while keeping the other three:
 
 ```sh
 claude plugin disable cosmonic-interfaces@cosmonic-labs-skills
 claude plugin install cosmonic-nats@cosmonic-labs-skills
 claude plugin install cosmonic-nats-tuning@cosmonic-labs-skills
+claude plugin install cosmonic-agent-sdk@cosmonic-labs-skills
 ```
 
 Then install or enable your Kafka skill through your normal plugin workflow. Keep the

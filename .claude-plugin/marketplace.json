@@ -28,6 +28,10 @@
       "source": "./interfaces/cosmonic-kafka"
     },
     {
+      "name": "cosmonic-agent-sdk",
+      "source": "./interfaces/cosmonic-agent-sdk"
+    },
+    {
       "name": "cosmonic-go",
       "source": "./webassembly/cosmonic-go"
     },

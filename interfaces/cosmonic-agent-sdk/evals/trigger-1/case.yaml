@@ -1,0 +1,30 @@
+schema_version: '1.1'
+name: cosmonic-agent-sdk-trigger-1
+description: Checks that a typical cosmonic-agent-sdk task loads the cosmonic-agent-sdk skill.
+runs: 1
+tags:
+- trigger
+execution:
+  prompt: Port my agent loop to cosmonic:agent 0.5.0. Which world should the harness target, and what must
+    run commit before it returns?
+  max_turns: 6
+  timeout_seconds: 120
+  allowed_tools:
+  - Read
+  - Glob
+  - Grep
+  - Skill
+  disallowed_tools:
+  - Agent
+  - TaskStop
+  - Bash
+  - Write
+  - Edit
+  - WebFetch
+  - WebSearch
+graders:
+- name: loads-cosmonic-agent-sdk
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?cosmonic\-agent\-sdk"'
+  min: 1

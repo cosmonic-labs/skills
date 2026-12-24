@@ -1,7 +1,7 @@
 {
   "name": "cosmonic-interfaces",
   "version": "2.0.0",
-  "description": "NATS, NATS tuning, and Kafka components for hosts that provide wasmcloud:nats or cosmonic:kafka.",
+  "description": "NATS, NATS tuning, Kafka, and Agent SDK components for hosts that provide wasmcloud:nats, cosmonic:kafka, or cosmonic:agent.",
   "author": {
     "name": "Cosmonic"
   },
@@ -10,6 +10,7 @@
   "skills": [
     "./cosmonic-nats",
     "./cosmonic-nats-tuning",
-    "./cosmonic-kafka"
+    "./cosmonic-kafka",
+    "./cosmonic-agent-sdk"
   ]
 }

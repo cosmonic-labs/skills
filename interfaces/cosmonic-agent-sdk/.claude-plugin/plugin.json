@@ -1,0 +1,13 @@
+{
+  "name": "cosmonic-agent-sdk",
+  "version": "2.0.0",
+  "description": "Agent harnesses and typed tools on the cosmonic:agent interfaces, installed on its own instead of cosmonic-interfaces.",
+  "author": {
+    "name": "Cosmonic"
+  },
+  "repository": "https://github.com/cosmonic-labs/skills",
+  "license": "Apache-2.0",
+  "skills": [
+    "./"
+  ]
+}
