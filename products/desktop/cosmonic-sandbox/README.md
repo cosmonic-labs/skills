@@ -99,8 +99,8 @@ Claude Code to "evaluate the cosmonic-sandbox skill".
 
 ## Related skills
 
-Four skills in this repository work alongside `cosmonic-sandbox`: `cosmonic-go` in the
-`webassembly/` folder, and three interface skills in the `interfaces/` folder:
+Five skills in this repository work alongside `cosmonic-sandbox`: `cosmonic-go` in the
+`webassembly/` folder, and four interface skills in the `interfaces/` folder:
 
 - **`cosmonic-go`**: the Go toolchain (componentize-go on async WASI p3: verified versions, install
   per OS, the two kinds of Go project (SDK and WIT-first), the gotchas, and the air-gap Go module and its wrapper). The
@@ -112,8 +112,11 @@ Four skills in this repository work alongside `cosmonic-sandbox`: `cosmonic-go` 
 - **`cosmonic-kafka`**: Kafka-driven components on the `cosmonic:kafka@0.5.0` interface (the four
   patterns behind the `rust-kafka-*` starters, the async WIT interface, the binding keys,
   and troubleshooting).
+- **`cosmonic-agent-sdk`**: agent harnesses, typed tools, and subagents on the `cosmonic:agent@0.5.0`
+  interfaces (worlds and feature gates, `run`, tool WIT rules and grants, and local testing).
 
-The sandbox skill hands off to them in step 2 (scaffold) whenever the ask is NATS- or
-Kafka-shaped.
+The sandbox skill hands off to them in step 2 (scaffold) whenever the ask is NATS-, Kafka-, or
+agent-shaped. For agents and typed tools, `references/agents-and-tools.md` keeps what Desktop adds:
+its scaffolds, its checks, and the add requests.
 
 Also related: **wash** (build/CLI) · **webassembly-component-development** · **rust-development**
