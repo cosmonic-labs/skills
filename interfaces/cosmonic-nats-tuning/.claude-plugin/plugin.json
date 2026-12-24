@@ -1,6 +1,6 @@
 {
   "name": "cosmonic-nats-tuning",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Sizing and debugging wasmcloud:nats workloads, installed on its own instead of cosmonic-interfaces.",
   "author": {
     "name": "Cosmonic"

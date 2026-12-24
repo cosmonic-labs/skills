@@ -4,7 +4,7 @@ description: "Tune or debug NATS and JetStream components with dropped, duplicat
 license: Apache-2.0
 compatibility: Applies to components on the wasmcloud:nats@0.1.0 interface (Cosmonic Desktop, wasmCloud v2.8+, Cosmonic Control). Numbers were measured with NATS 2.12 and JetStream (a 186-cell matrix on a 512 MiB host at 16 KiB, then sizing runs at 1 MB, 2 MB, and 5 MB); treat them as calibrated starting points and re-measure on the target host.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   author: Cosmonic
   upstream: "tuning guide built from a measured test matrix (NATS 2.12, 16 KiB to 5 MB payloads, Rust and Go); per-pattern measured limits published in cosmonic-labs/awesome-cosmonic components/nats"
 ---

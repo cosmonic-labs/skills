@@ -1,6 +1,6 @@
 {
   "name": "cosmonic-nats",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "NATS components on the wasmcloud:nats interface, installed on its own instead of cosmonic-interfaces.",
   "author": {
     "name": "Cosmonic"

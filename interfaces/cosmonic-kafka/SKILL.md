@@ -4,7 +4,7 @@ description: "Build Kafka producers, consumers, webhook gateways, record handler
 license: Apache-2.0
 compatibility: "Requires Rust with the wasm32-wasip2 target, a wasmCloud v2 host serving cosmonic:kafka@0.5.0, and a reachable Kafka-protocol broker with the manifest's topics already created. Supported hosts include Cosmonic Desktop (which serves it by default) and Cosmonic Control 0.11+ on wasmCloud v2.9."
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   author: Cosmonic
   upstream: "templates from cosmonic-labs/awesome-cosmonic components/kafka @ f5326286; binding rules from the Kafka host plugin in Cosmonic Control, which Cosmonic Desktop includes; measured numbers from runs against a single Redpanda broker on Kubernetes"
 ---

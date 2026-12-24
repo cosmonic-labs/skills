@@ -148,7 +148,7 @@ settings:
 }
 ```
 
-To pin a release, add `"ref": "v2.0.0"` to the source object, or put its full commit in `sha`.
+To pin a release, add `"ref": "v2.1.0"` to the source object, or put its full commit in `sha`.
 Review pin updates in your team repository like any other dependency change.
 
 ## Other agents

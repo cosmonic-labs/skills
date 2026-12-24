@@ -4,7 +4,7 @@ description: "Build agents, agent harnesses, typed tools, and subagents on the C
 license: Apache-2.0
 compatibility: "Requires a host that serves cosmonic:agent@0.5.0. Examples use Rust with wit-bindgen 0.64 for wasm32-wasip3 (prebuilt from Rust 1.100), plus wkg, wasm-tools, and Wasmtime 46 or later for local checks; composing tool documentation also needs wac and Node."
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   author: Cosmonic
   cosmonic-agent-version: "0.5.0"
   upstream: "drawn from the cosmonic:agent WIT, guides, feature docs, and reference components in cosmonic-labs/agent-sdk"

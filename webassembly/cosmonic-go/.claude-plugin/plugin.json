@@ -1,6 +1,6 @@
 {
   "name": "cosmonic-go",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Go WebAssembly components with componentize-go on async WASI 0.3 (p3).",
   "author": {
     "name": "Cosmonic"

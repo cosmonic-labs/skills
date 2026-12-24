@@ -1,6 +1,6 @@
 {
   "name": "helm-skills",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Helm charts, registries, templates, and Helmfile deployments.",
   "author": {
     "name": "Cosmonic"

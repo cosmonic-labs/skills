@@ -4,7 +4,7 @@ description: "Build, deploy, or run local apps, APIs, sites, bots, webhooks, ser
 license: Apache-2.0
 compatibility: Requires Cosmonic Desktop with its `cosmonic` MCP server registered in the agent (Desktop's Settings → MCP Server). Settings → Toolchain provisions the Rust build toolchain (`rustc`, the `wasm32-wasip2` target, `wash`, `wkg`); Go and TypeScript are not provisioned (Go needs Go 1.25+ plus `componentize-go`, per the cosmonic-go skill; the `-airgap` installer's Go module bundles both). Network is used only for `wash new` and crate fetches (see "Air-gapped installations").
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   author: Cosmonic
 ---
 
