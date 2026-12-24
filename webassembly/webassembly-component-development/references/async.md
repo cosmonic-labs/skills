@@ -19,7 +19,7 @@ On `wasm32-wasip3` async comes from the component model itself, not from a runti
 | `future<T>` | `wit_future::new(...)` returns a writer and a reader |
 | background work | `wit_bindgen::spawn_local(async move { ... })` |
 
-Add the bindings with `cargo add wasip3`. Build with `wash build` or `cargo build --target wasm32-wasip3 --release`.
+Add the bindings with `cargo add wasip3 --features async-spawn`. The `async-spawn` feature provides `wit_bindgen::spawn_local`. Build with `wash build` or `cargo build --target wasm32-wasip3 --release`.
 
 Note: the `wasip3` crate README still says the Rust compiler has no `wasm32-wasip3` target. That is stale; the target is Tier 2.
 
@@ -41,12 +41,23 @@ impl wasip3::exports::http::handler::Guest for Example {
         let (body_result_tx, body_result_rx) = wit_future::new(|| Ok(None));
         let (response, _transmit) =
             Response::new(Fields::new(), Some(body_rx), body_result_rx);
-        drop(body_result_tx);
 
         // Write the body in the background; the response is returned immediately.
         wit_bindgen::spawn_local(async move {
             let remaining = body_tx.write_all(b"Hello, WASI!".to_vec()).await;
-            assert!(remaining.is_empty());
+            // Close the body first: a host can wait for the end of the stream
+            // before it reads the completion future, so writing it first can hang.
+            drop(body_tx);
+            // A non-empty remainder means the reader went away early. Report it
+            // through the completion future instead of panicking in the task.
+            let result = if remaining.is_empty() {
+                Ok(None)
+            } else {
+                Err(ErrorCode::InternalError(Some("response body truncated".into())))
+            };
+            // An error here means nobody is waiting for the result, so there is
+            // no one left to tell.
+            let _ = body_result_tx.write(result).await;
         });
         Ok(response)
     }
@@ -56,7 +67,7 @@ impl wasip3::exports::http::handler::Guest for Example {
 Points to notice:
 
 - The handler is a plain `async fn`; the host drives it.
-- The body is a `stream<u8>` plus a completion `future`, so the caller learns whether the transfer succeeded after the stream closes.
+- The body is a `stream<u8>` plus a completion `future`, so the caller learns whether the transfer succeeded after the stream closes. The task closes the stream before writing the future, and writes an error into it when the body is cut short.
 - Work that must outlive the handler's return goes in `spawn_local`.
 
 ## Concurrency model
@@ -64,11 +75,11 @@ Points to notice:
 - A component instance is **single-threaded and cooperative**. Tasks interleave at `.await` points; there is no parallelism inside one instance.
 - Blocking the instance (a long CPU loop, a blocking call) stalls every task in it. Keep CPU-heavy work short or yield.
 - Parallelism comes from the host running many instances, not from threads in a component.
-- Don't use `std::thread` (unsupported on wasip3 today) or `rayon`.
+- Don't rely on `std::thread` (see [gotchas-and-runtime.md](gotchas-and-runtime.md)) or `rayon`.
 
 ## wasip2 fallback: tokio and wstd
 
-These target WASI 0.2 and the `wasm32-wasip2` target. Use them only when you must stay on wasip2. For wasip3, use native async above. Support for either on wasip3 was not verified when this file was written; check their docs before depending on it.
+These target WASI 0.2 and the `wasm32-wasip2` target. Use them only when you must stay on wasip2. For wasip3, use native async above. Check their docs for wasip3 support before depending on either one.
 
 **tokio (wasip2):** supports `wasm32-wasip2` networking from 1.50+, built with `RUSTFLAGS="--cfg tokio_unstable"`. Single-threaded runtime only (`flavor = "current_thread"`). Does not work: `rt-multi-thread`, `tokio::process`, `tokio::fs`, `tokio::net::lookup_host`.
 

@@ -8,7 +8,7 @@
 - Test Organization
 - Test Naming
 - Property-Based Testing
-- Required Clippy Lints
+- Clippy Lints
 - Rustfmt Configuration
 - Pre-Commit Checks
 
@@ -18,8 +18,8 @@
 [package]
 name = "my-crate"
 version = "0.1.0"
-edition = "2021"
-rust-version = "1.70"  # MSRV
+edition = "2024"
+rust-version = "1.94"  # minimum supported Rust version (MSRV)
 authors = ["Author Name <email@example.com>"]
 description = "Brief description of the crate"
 documentation = "https://docs.rs/my-crate"
@@ -59,7 +59,7 @@ src/
 [features]
 default = []
 serde = ["dep:serde"]
-async = ["dep:tokio"]
+json = ["dep:serde_json"]
 ```
 
 ## Test Organization
@@ -106,9 +106,9 @@ proptest! {
 }
 ```
 
-## Required Clippy Lints
+## Clippy Lints
 
-Enable these in `lib.rs` or `main.rs`:
+If the project already sets lints (a `[lints]` table in `Cargo.toml` or `[workspace.lints]`, or `#![warn(...)]` attributes in `lib.rs` or `main.rs`), follow it and don't add your own. For a new crate, the set below is a reasonable starting point. Treat `clippy::pedantic`, `clippy::nursery`, and `missing_docs` as advisory: `pedantic` is noisy, `nursery` holds unfinished lints, and `missing_docs` suits a published library more than a binary or component. Adopt them only if the project agrees, and allow individual lints that don't fit.
 
 ```rust
 #![warn(
@@ -126,30 +126,43 @@ Enable these in `lib.rs` or `main.rs`:
 
 ## Rustfmt Configuration
 
-Create `rustfmt.toml`:
+If the project has a `rustfmt.toml`, use it as it is. For a new crate, create one:
 
 ```toml
-edition = "2021"
+edition = "2024"
 max_width = 100
 use_small_heuristics = "Default"
 ```
 
+These options are all stable, so stable `cargo fmt` applies them.
+
+### Stable or nightly rustfmt
+
+Use the rustfmt the project's configuration and CI call for:
+
+- **Stable `cargo fmt`** is right when every option in `rustfmt.toml` is stable, or there is no `rustfmt.toml`.
+- **`cargo +nightly fmt`** is required when `rustfmt.toml` uses unstable options: `unstable_features = true`, or options such as `imports_granularity`, `group_imports`, `wrap_comments`, or `format_code_in_doc_comments`. Stable rustfmt warns about those options and ignores them, so its output won't match a CI job that formats with nightly. Projects like this usually format with nightly in CI (for example, `cargo +nightly fmt -- --check`) while `rust-toolchain.toml` pins a stable compiler for everything else.
+
+To tell which applies, read the project's `rust-toolchain.toml`, `rustfmt.toml`, and the format step in its CI workflow, rather than assuming either. A project that needs nightly rustfmt needs only that component: `rustup toolchain install nightly --profile minimal --component rustfmt`.
+
 ## Required: Run Before Committing
 
-All code must pass these checks before being submitted:
+Run these before every commit, in the form the project defines them. The project's CI is the authority: run locally what CI runs, with the same flags, toolchain, and targets, and make it pass. Where the project's `rust-toolchain.toml`, `rustfmt.toml`, `Cargo.toml` lint table, or CI workflow differs from this list, follow the project.
 
 ```bash
-# Format code (required)
-cargo +nightly fmt
+# Format (required). Use cargo +nightly fmt when rustfmt.toml uses unstable options
+cargo fmt
 
-# Check for lint errors (required - must pass with no warnings)
+# Lint (required: must pass with no warnings)
 cargo clippy -- -D warnings
+# For a WebAssembly component, lint for its target
+cargo clippy --target wasm32-wasip3 -- -D warnings
 
-# Run tests
+# Test (required)
 cargo test
 
 # Verify docs build
 cargo doc --no-deps
 ```
 
-Code that fails clippy or is not properly formatted should not be committed.
+Code that fails formatting, clippy, or tests should not be committed.

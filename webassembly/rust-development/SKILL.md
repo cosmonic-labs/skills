@@ -16,18 +16,20 @@ Activate this skill when:
 - Designing Rust APIs, libraries, or applications
 - Refactoring Rust codebases
 
-## Required Gates (Before Submitting Code)
+## Required Gates (Before Committing)
 
-All code must pass these checks:
+Run these before every commit, in the form the project defines them. The project's CI is the authority: run what it runs, with the same flags, toolchain, and targets. Where the project's `rust-toolchain.toml`, `rustfmt.toml`, lint table, or CI workflow differs from this list, follow the project.
 
 ```bash
-cargo +nightly fmt              # format
-cargo clippy -- -D warnings     # lint with no warnings
+cargo fmt                       # format (cargo +nightly fmt when rustfmt.toml uses unstable options)
+cargo clippy -- -D warnings     # lint with no warnings (for a WebAssembly component, add --target wasm32-wasip3)
 cargo test                      # tests pass
 cargo doc --no-deps             # docs build
 ```
 
-Code that fails clippy or is not properly formatted should not be committed. See [project-and-tooling.md](references/project-and-tooling.md) for required lints and `rustfmt.toml` config.
+**Stable or nightly rustfmt:** stable `cargo fmt` is right unless the project's `rustfmt.toml` uses unstable options (`unstable_features = true`, `imports_granularity`, `group_imports`, `wrap_comments`). Stable rustfmt ignores those, so such a project formats with `cargo +nightly fmt`, and its CI does too. Check the project's CI format step rather than assuming either.
+
+Code that fails formatting, clippy, or tests should not be committed. See [project-and-tooling.md](references/project-and-tooling.md) for lint settings, `rustfmt.toml` config, and choosing a rustfmt.
 
 ## Reference Files
 
@@ -41,7 +43,7 @@ Load the relevant file when working on the matching topic:
 | Public-item docs, `# Arguments`/`# Errors`/`# Panics`/`# Safety`/`# Examples` sections, `#[doc(hidden)]` for implementation details | [documentation.md](references/documentation.md) |
 | Minimizing `unsafe`, thread safety, `Drop` must not fail, avoiding allocations, iterators over indexing, `&str` over `String`, `Cow` | [safety-and-performance.md](references/safety-and-performance.md) |
 | API design (no out-parameters, intermediate results, constructors as static methods, generics over concrete types, input validation) and forward compatibility (private fields, sealed traits) | [api-design.md](references/api-design.md) |
-| `Cargo.toml` metadata, module organization, feature flags, test organization, property-based testing, required clippy lints, `rustfmt.toml`, pre-commit checks | [project-and-tooling.md](references/project-and-tooling.md) |
+| `Cargo.toml` metadata, module organization, feature flags, test organization, property-based testing, clippy lints, `rustfmt.toml`, pre-commit checks | [project-and-tooling.md](references/project-and-tooling.md) |
 
 ## Guidelines Sources
 
@@ -54,8 +56,8 @@ These guidelines are based on:
 ## Code Review Checklist
 
 ### Required
-- [ ] Code passes `cargo clippy -- -D warnings`
-- [ ] Code is formatted with `cargo +nightly fmt`
+- [ ] Code passes `cargo clippy -- -D warnings` (for a WebAssembly component, `cargo clippy --target wasm32-wasip3 -- -D warnings`), and every check the project's CI runs
+- [ ] Code is formatted with the project's rustfmt (`cargo fmt`, or `cargo +nightly fmt` when `rustfmt.toml` uses unstable options)
 - [ ] Tests pass with `cargo test`
 
 ### Naming ([naming.md](references/naming.md))

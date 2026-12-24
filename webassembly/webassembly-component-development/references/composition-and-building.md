@@ -28,28 +28,30 @@ Good boundaries:
 Anti-patterns:
 - Chatty interfaces: many small back-and-forth calls across the boundary. Batch, or return records and streams.
 - Wide catch-all interfaces that grant more than a caller needs
-- Components that assume who implements their imports (host, plugin or peer)
+- Components that assume who implements their imports (host, plugin, or peer)
 
 ## Building Components
+
+If the project already configures a target (`.cargo/config.toml`, `.wash/config.yaml`, or a template), build with that.
 
 If the project has a `.wash/config.yaml`, use `wash` to build and develop:
 
 ```bash
-wash build              # Build a valid WebAssembly component
-wash dev                # Development with hot-reload
-wash build --skip-fetch
+wash build              # Run the project's build command
+wash build --skip-fetch # The same, without fetching WIT dependencies first
+wash dev                # Build once and serve on http://localhost:8000
 ```
 
-`wash build` automatically:
-- Compiles to the correct `wasm32-wasip3` target
-- Handles WIT dependency fetching and binding generation
-- Respects `.wash/config.yaml` build configuration
+`wash build`:
+- Fetches WIT dependencies, unless you pass `--skip-fetch`
+- Runs `build.command` from `.wash/config.yaml`. It doesn't choose a target: the target comes from that command or from the project's `.cargo/config.toml`
 
-For non-wash projects, target wasip3 (or wasip2 as a fallback):
+`wash dev` builds once and serves. It doesn't watch files or reload, so stop it and run it again after a change.
+
+For projects without `wash`, build for wasip3, unless the project already configures a target:
 
 ```bash
 cargo build --target wasm32-wasip3 --release
-cargo build --target wasm32-wasip2 --release   # fallback
 ```
 
 ## Composition Tools
@@ -71,7 +73,7 @@ wac compose composition.wac -o composed.wasm
 
 ### wasmCloud
 
-wasmCloud deploys components as workloads and wires their imports to hosts, plugins or other components. Deploy with `wash` and the wasmCloud docs at https://wasmcloud.com/docs/.
+wasmCloud deploys components as workloads and wires their imports to hosts, plugins, or other components. Deploy with `wash` and the wasmCloud docs at https://wasmcloud.com/docs/.
 
 ## Build Configuration with .wash/config.yaml
 

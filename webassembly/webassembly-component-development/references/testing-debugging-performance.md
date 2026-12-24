@@ -17,14 +17,14 @@ Every interface is virtualizable, so a mock is just another component that expor
 ```bash
 wasmtime run component.wasm            # wasi:cli/command components
 wasmtime serve component.wasm          # wasi:http/service components
-wash dev                               # wasmCloud: build, run and hot-reload
+wash dev                               # wasmCloud: build once and serve on :8000
 ```
 
 Test in the runtime you deploy to as early as possible. Behavior differs by runtime and by WASI version.
 
 ### 3. Host harness
 
-Embed Wasmtime in a Rust test to instantiate a component, call its exports and supply controlled imports (clocks, files, environment). Check the current `wasmtime` and `wasmtime-wasi` docs for the API; it changes between releases, and wasip3 async calls use the concurrent APIs (`call_concurrent`, `run_concurrent`).
+Embed Wasmtime in a Rust test to instantiate a component, call its exports, and supply controlled imports (clocks, files, environment). Check the current `wasmtime` and `wasmtime-wasi` docs for the API; it changes between releases, and wasip3 async calls use the concurrent APIs (`call_concurrent`, `run_concurrent`).
 
 ### 4. Native fallbacks for unit tests
 
