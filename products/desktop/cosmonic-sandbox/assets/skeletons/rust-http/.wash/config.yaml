@@ -1,0 +1,4 @@
+build:
+  command: cargo build --target wasm32-wasip2 --release
+  # Output path: target/wasm32-wasip2/release/<crate-name-with-underscores>.wasm
+  component_path: target/wasm32-wasip2/release/rust_http_skeleton.wasm

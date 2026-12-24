@@ -1,0 +1,40 @@
+# Deploy this component on Cosmonic Desktop.
+#
+#   1) wash build
+#        -> target/wasm32-wasip2/release/rust_http_skeleton.wasm
+#   2) wash oci push --insecure \
+#        oci.localhost:8200/apps/rust-http-skeleton:0.1.0 \
+#        target/wasm32-wasip2/release/rust_http_skeleton.wasm
+#   3) apply this file with cosmonic_workload_apply (the cosmonic MCP server).
+#
+# Rename `rust-http-skeleton` throughout to your project name — it becomes the
+# app's hostname (the `config.host` below). Reachable at:
+#   http://<name>.localhost:8200/
+# or, to verify routing without DNS:
+#   curl -H 'Host: <name>.localhost' http://127.0.0.1:8200/
+apiVersion: runtime.wasmcloud.dev/v1alpha1
+kind: Workload
+metadata:
+  name: rust-http-skeleton
+  namespace: default
+  annotations:
+    # Local unsigned image (dev only). Drop this for a signed/published image.
+    desktop.cosmonic.com/unsafe-allow-unsigned: "true"
+spec:
+  components:
+    - name: rust-http-skeleton
+      image: oci.localhost:8200/apps/rust-http-skeleton:0.1.0
+      # p3 handler → warm pool. Raise for throughput; a p2 component would ignore this.
+      poolSize: 8
+      localResources:
+        # Egress is deny-by-default. List every host the component calls out to
+        # (the outbound wasi:http interface is provided implicitly — you don't
+        # declare it here, just allow the hosts).
+        allowedHosts: []
+  hostInterfaces:
+    - namespace: wasi
+      package: http
+      # This skeleton exports the p3 wasi:http/handler@0.3.0 (not p2 incoming-handler).
+      interfaces: [handler]
+      config:
+        host: rust-http-skeleton.localhost

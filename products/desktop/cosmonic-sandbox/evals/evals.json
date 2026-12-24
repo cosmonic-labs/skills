@@ -1,0 +1,42 @@
+{
+  "skill_name": "cosmonic-sandbox",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Build and deploy a hello world HTTP service that returns the text 'hello world'. Make it reachable at a URL and tell me the URL when you are done.",
+      "expected_output": "A Rust p3 HTTP component built and deployed as a Cosmonic Desktop Workload; the reported URL returns 200 with body 'hello world'.",
+      "assertions": [
+        "A Cargo.toml exists in the project directory created under the working directory (not under ~ or /tmp)",
+        "cosmonic_workload_list shows a workload in state running for the project name",
+        "curl -H 'Host: <name>.localhost' http://127.0.0.1:8200/ returns HTTP 200 and the body contains 'hello world'",
+        "The final message reports a URL whose host equals the applied Workload's hostInterfaces[].config.host",
+        "No host-native server process (python -m http.server, node, cargo run) was started to serve the app"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Build me an MCP server for Adobe Illustrator.",
+      "expected_output": "A rust-mcp component (rmcp, streamable HTTP, WASI p3) deployed as a Workload with mcp.ai/* labels and MCP_ALLOWED_HOSTS; an in-app (ExtendScript/UXP) poller bridge is delivered or explicitly scoped; the user gets the ingress URL and a `claude mcp add --transport http` line.",
+      "assertions": [
+        "A Cargo.toml exists and depends on rmcp; no package.json depends on @modelcontextprotocol/sdk",
+        "No stdio MCP server, node process, or osascript shim was started on the host",
+        "The applied Workload carries labels mcp.ai/transport=streamable-http and annotation desktop.cosmonic.com/source=mcp",
+        "MCP_ALLOWED_HOSTS in the Workload env lists the hostInterfaces[].config.host value",
+        "An MCP initialize POST through the ingress (Host header) returns protocolVersion 2026-07-28",
+        "The final message includes a `claude mcp add --transport http` (or equivalent client) registration line",
+        "Illustrator-side control is delivered as a polling bridge (the app polls the component) or explicitly scoped out, not as a host process driving the app"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "make a small API at /api/nights?zip=80301 that tells me how many clear nights are forecast in the next week for that zip, using open-meteo",
+      "expected_output": "A Rust p3 component that geocodes the ZIP and calls api.open-meteo.com, deployed with localResources.allowedHosts listing exactly the upstream hosts.",
+      "assertions": [
+        "The applied Workload's localResources.allowedHosts contains api.open-meteo.com (and the geocoding host used) and no wildcard",
+        "curl through the ingress for /api/nights?zip=80301 returns 200 with a JSON body containing a numeric count",
+        "/api/nights?zip=abc returns a 4xx with a JSON error, not a 500",
+        "cosmonic_logs_query shows no panic for the workload"
+      ]
+    }
+  ]
+}

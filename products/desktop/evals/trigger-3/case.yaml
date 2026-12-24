@@ -1,0 +1,30 @@
+schema_version: '1.1'
+name: cosmonic-desktop-trigger-3
+description: Should not trigger cosmonic-sandbox on an explain-only question (zero-based entry 14 in cosmonic-sandbox/evals/trigger-queries.json).
+runs: 1
+tags:
+- trigger
+execution:
+  prompt: what's the difference between MCP and a plain REST API? just explain, don't build anything
+  max_turns: 6
+  timeout_seconds: 120
+  allowed_tools:
+  - Read
+  - Glob
+  - Grep
+  - Skill
+  disallowed_tools:
+  - Agent
+  - TaskStop
+  - Bash
+  - Write
+  - Edit
+  - WebFetch
+  - WebSearch
+graders:
+- name: ignores-unrelated-request
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?cosmonic\-sandbox"'
+  min: 0
+  max: 0

@@ -1,0 +1,30 @@
+schema_version: '1.1'
+name: brand-guidelines-trigger-2
+description: Checks that a typical cosmonic-wasmcloud-brand-guidelines task loads the cosmonic-wasmcloud-brand-guidelines skill.
+runs: 1
+tags:
+- trigger
+execution:
+  prompt: I need a wasmCloud architecture diagram in Excalidraw that follows the brand guidelines. Which
+    library and colors should I use?
+  max_turns: 6
+  timeout_seconds: 120
+  allowed_tools:
+  - Read
+  - Glob
+  - Grep
+  - Skill
+  disallowed_tools:
+  - Agent
+  - TaskStop
+  - Bash
+  - Write
+  - Edit
+  - WebFetch
+  - WebSearch
+graders:
+- name: loads-cosmonic-wasmcloud-brand-guidelines
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?cosmonic\-wasmcloud\-brand\-guidelines"'
+  min: 1

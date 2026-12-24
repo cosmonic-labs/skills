@@ -1,0 +1,30 @@
+schema_version: '1.1'
+name: cosmonic-kafka-trigger-2
+description: Checks that a typical cosmonic-kafka task loads the cosmonic-kafka skill.
+runs: 1
+tags:
+- trigger
+execution:
+  prompt: For a cosmonic:kafka payment pipeline, how do I choose between a pull consumer and exactly-once
+    read-process-write transactions?
+  max_turns: 6
+  timeout_seconds: 120
+  allowed_tools:
+  - Read
+  - Glob
+  - Grep
+  - Skill
+  disallowed_tools:
+  - Agent
+  - TaskStop
+  - Bash
+  - Write
+  - Edit
+  - WebFetch
+  - WebSearch
+graders:
+- name: loads-cosmonic-kafka
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?cosmonic\-kafka"'
+  min: 1

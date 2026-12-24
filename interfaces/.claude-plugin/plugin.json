@@ -1,0 +1,15 @@
+{
+  "name": "cosmonic-interfaces",
+  "version": "2.0.0",
+  "description": "NATS, NATS tuning, and Kafka components for hosts that provide wasmcloud:nats or cosmonic:kafka.",
+  "author": {
+    "name": "Cosmonic"
+  },
+  "repository": "https://github.com/cosmonic-labs/skills",
+  "license": "Apache-2.0",
+  "skills": [
+    "./cosmonic-nats",
+    "./cosmonic-nats-tuning",
+    "./cosmonic-kafka"
+  ]
+}

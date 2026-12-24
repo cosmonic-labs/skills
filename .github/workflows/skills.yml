@@ -1,0 +1,28 @@
+name: Check skills
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r scripts/requirements.txt
+      - run: npm install --global @anthropic-ai/claude-code@2.1.349
+      - run: python3 scripts/lint.py
+      - run: python3 scripts/check-plugins.py validate

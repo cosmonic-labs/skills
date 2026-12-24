@@ -1,0 +1,30 @@
+schema_version: '1.1'
+name: wasmcloud-skills-trigger-1
+description: Checks that a typical wash task loads the wash skill.
+runs: 1
+tags:
+- trigger
+execution:
+  prompt: I am using wash 2.x for a wasmCloud component. How should I set up wash dev and the project
+    build configuration?
+  max_turns: 6
+  timeout_seconds: 120
+  allowed_tools:
+  - Read
+  - Glob
+  - Grep
+  - Skill
+  disallowed_tools:
+  - Agent
+  - TaskStop
+  - Bash
+  - Write
+  - Edit
+  - WebFetch
+  - WebSearch
+graders:
+- name: loads-wash
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?wash"'
+  min: 1

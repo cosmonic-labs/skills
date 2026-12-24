@@ -1,0 +1,50 @@
+[package]
+name = "rust-http-skeleton"
+edition = "2021"
+version = "0.1.0"
+# p3 build floor: wasip3's component-type section needs wasm-component-ld
+# >= 0.5.20 (bundled with Rust >= 1.94); older toolchains fail in the linker with
+# a component encode/decode error. Update this minimum if you upgrade wasip3 or wit-bindgen.
+rust-version = "1.94"
+
+[lints]
+workspace = true
+
+[workspace]
+
+[workspace.lints.rust]
+warnings = "deny"
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = 'deny'
+expect_used = 'deny'
+panic = 'deny'
+indexing_slicing = 'deny'
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# WASI 0.3 (p3) bindings: exports the wasi:http@0.3.0 service world and bridges to hyperium `http`
+# types via `http_compat`. Carries the WIT, so no `wit/` dir is vendored.
+wasip3 = { version = "0.9.0", features = ["http-compat"] }
+
+# The p3 async handler spawns a component-model task to write the response body (needs
+# `async-spawn`). Keep this at the exact wit-bindgen version wasip3 uses (0.62.0 for wasip3 0.9.0)
+# so Cargo unifies the features into one runtime; the bundled Cargo.lock pins them together.
+wit-bindgen = { version = "0.62.0", default-features = false, features = [
+    "async",
+    "async-spawn",
+    "inter-task-wakeup",
+] }
+
+http-body = "1"
+bytes = "1"
+serde_json = "1"
+urlencoding = "2"
+
+[profile.release]
+lto = true
+opt-level = "s"
+strip = true

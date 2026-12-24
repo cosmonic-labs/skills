@@ -1,0 +1,14 @@
+{
+  "name": "webassembly-skills",
+  "version": "2.0.0",
+  "description": "WebAssembly components, WASI, composition, and WIT interface design.",
+  "author": {
+    "name": "Cosmonic"
+  },
+  "repository": "https://github.com/cosmonic-labs/skills",
+  "license": "Apache-2.0",
+  "skills": [
+    "./webassembly-component-development",
+    "./wit-interface-design"
+  ]
+}

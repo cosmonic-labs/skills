@@ -1,0 +1,13 @@
+{
+  "name": "cosmonic-go",
+  "version": "2.0.0",
+  "description": "Go WebAssembly components with componentize-go on async WASI 0.3 (p3).",
+  "author": {
+    "name": "Cosmonic"
+  },
+  "repository": "https://github.com/cosmonic-labs/skills",
+  "license": "Apache-2.0",
+  "skills": [
+    "./"
+  ]
+}

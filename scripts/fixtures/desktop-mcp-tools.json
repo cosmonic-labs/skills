@@ -1,0 +1,1659 @@
+{
+  "$comment": "Snapshot of what the Cosmonic Desktop MCP server exposes. scripts/lint.py checks that every Desktop tool name in products/ appears here.",
+  "transport": "stdio",
+  "command": [
+    "cosmonicd",
+    "mcp",
+    "serve"
+  ],
+  "protocolVersion": "2025-06-18",
+  "serverInfo": {
+    "name": "cosmonic-desktop",
+    "version": "0.5.31"
+  },
+  "capabilities": {
+    "extensions": {
+      "io.modelcontextprotocol/skills": {
+        "directoryRead": true
+      }
+    },
+    "prompts": {},
+    "resources": {},
+    "tools": {}
+  },
+  "instructions": "Cosmonic Desktop: a local wasmCloud host that runs WebAssembly component workloads in a sandbox. The tools scaffold, build, publish, schedule and observe those workloads through the local daemon.\n\nSkills this server publishes (io.modelcontextprotocol/skills: `skills/list` and `skills/get`; the same catalog with URIs and digests is the `skill://index.json` resource; each playbook is the `skill://<name>/SKILL.md` resource and names its supporting files relative to that root):\n- cosmonic-sandbox: Build and run MCP servers, HTTP APIs, web UIs, webhooks, background services, and apps that call local AI models as sandboxed WebAssembly workloads on the local Cosmonic Desktop. Use this skill whenever the user asks to build an MCP server for any local or remote app with a scriptable API, service, or data source, like Adobe After Effects, Photoshop, or an interface to NATS, Kafka, Postgres, or another supported API, or to build, deploy, or run an app, API, site, bot, or service locally, even if they never mention Cosmonic, wasmCloud, Wasm, or a sandbox. Also use it whenever generated or untrusted code must execute, reach the network, or keep running after this session; compile it to a Wasm component and deploy it with the cosmonic MCP tools, never as a host-native npm/stdio/osascript process. Not for one-off local commands that touch no network. Defaults to Rust. Uses wasmCloud v2 (runtime.wasmcloud.dev/v1alpha1 CRDs) and the cosmonic MCP server only, never wadm, wasmCloud v1, or wormhole.\n- cosmonic-go: Build a Go WebAssembly component for Cosmonic Desktop with componentize-go on async WASI p3 (wasi:http/handler@0.3.0, wasmcloud:nats) \u2014 the known-working toolchain versions (componentize-go v0.4.1 / main @ 20f3b0c, wasmCloud Go SDK component/v0.1.3, the patched Go that carries runtime.wasiOnIdle), how to install componentize-go on macOS, Linux, Windows and Windows-on-ARM64, the two project shapes (SDK \u2014 build only; WIT-first \u2014 bindings then build), the async build rules (-w world pin, GOFLAGS=-tags=componentizego_async), the gotcha catalogue (wit-bindgen-go emits zero functions, go.mod rewritten, world merge, offline GOPROXY=off), and what Desktop's air-gapped Go module and its componentize-go wrapper do. Triggers on Go or TinyGo \u2014 any Go component, the go-http and go-nats-* starters, a Go build failure, \"componentize-go\", \"wit-bindgen-go\", \"Go wasm component\", or \"which Go/componentize-go version\". Pair with cosmonic-sandbox (the build and deploy loop) and cosmonic-nats (NATS patterns).\n- cosmonic-nats: Build a NATS-driven WebAssembly component for Cosmonic Desktop on the wasmcloud:nats@0.1.0 driver. Pick one of the seven golden templates (core subscriber, request/reply, JetStream consumer, JetStream pull worker, KV store, KV watcher, fan-out; Rust or Go), write the handler against the async WIT surface, declare grants and subscriptions, provision the stream or bucket, deploy and verify. Use when the user says subscribe to a NATS subject, consume NATS messages, event handler, message listener, NATS RPC, request/reply, service endpoint, durable consumer, at-least-once, JetStream, don't lose messages, replay a stream, batch worker, pull consumer, drain a queue, NATS KV, key/value store, config store, compare-and-swap, watch for changes, config reload, cache invalidation, fan out, broadcast, one-to-many, or anything else on NATS, JetStream, nats.io or Synadia. Pair with cosmonic-sandbox (the build and deploy loop) and cosmonic-nats-tuning (capacity, ack windows, payload sizing, the error catalogue).\n- cosmonic-nats-tuning: Size and debug a wasmcloud:nats workload on Cosmonic Desktop from measured numbers, not guesses. Subscription-capacity and max-in-flight against bursts, JetStream ack windows and max-ack-pending, large payloads (1 to 5 MB) and the NATS server profile they need, poolSize and instance reuse, fan-out memory, and the full error catalogue (shedding, backlog full, host memory budget, the OOM signature behind nats IO error storms, DUPLICATES, vanished ephemeral consumers, KV ack timeouts, already-settled, ack-owned-by-host, limit-exceeded fetches, the Go timer trap). Use when a NATS component drops or duplicates messages, stops receiving with no error, reports nats IO error or disconnected, needs more throughput or a bigger payload, or before changing any capacity, ack, timeout, or poolSize setting. Triggers on NATS, JetStream, messages, nats.io and Synadia. Companion to cosmonic-nats (building the component) and cosmonic-sandbox (the deploy loop).\n- cosmonic-kafka: Build a Kafka-driven WebAssembly component for Cosmonic on the cosmonic:kafka@0.5.0 driver, where the host owns every client and the workload binding grants broker, credential, group and topics. Pick one of the four golden templates (handler consumer, the default; HTTP producer; pull service; transactional; Rust), write the code against the async WIT surface, declare the binding, create the topics, deploy and verify. Use when the user says produce to Kafka, publish to a topic, Kafka producer, webhook to Kafka, ingest gateway, consume Kafka, Kafka consumer, process each record, filter, validate, notify, sink, dead-letter, DLQ, consumer group, consume-transform-produce, enrich a topic, aggregate, batch, pipeline, seek, pause, rebalance, commit offsets, exactly-once, transactional, read-process-write, idempotent, payments, inventory, or anything else on Kafka, Redpanda, Confluent, MSK, Event Hubs, topics, partitions, brokers, librdkafka or rdkafka. Pair with cosmonic-sandbox (the build and deploy loop).\n\nThe `cosmonic://schema/workload` resource documents the runtime.wasmcloud.dev/v1alpha1 Workload spec that cosmonic_workload_apply accepts, and `cosmonic://capabilities` what this host can run. A Workload's allowedHosts is deny-all until set; secrets are named references registered with cosmonic_secret_set, never inline values.",
+  "tools": [
+    {
+      "name": "cosmonic_add_request_status",
+      "title": "Read an add request",
+      "description": "Returns a request to add an agent or tool, by id: its state (pending, added or declined; replaced only on a request an older Desktop answered), the name it was added under, and Desktop's reason when it was declined. Only the person, in Desktop, moves a request out of pending.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "description": "The request id that `cosmonic_agent_add_request` or\n`cosmonic_tool_add_request` returned (`ar-\u2026`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Read an add request",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_agent_add_request",
+      "title": "Request adding an agent",
+      "description": "Files a request for the person to add a built agent harness (a cosmonic:agent component, pinned by digest) to Cosmonic Desktop's agent list. Adds nothing: Desktop shows the person a review with the same import check as Add a new agent, and the agent is added only when they select Add agent there. Returns the request id and state (pending); cosmonic_add_request_status reads the outcome later (added or declined). Filing the same request again returns the waiting one; a different request with the same name waits beside it and changes nothing else, and the person picks in Desktop.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "image": {
+            "description": "The agent harness component, pinned by digest:\n`image@sha256:<64 hex>`, as `cosmonic_project_publish` returns it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "The name the agent appears under in Desktop's agent list (up to 64\ncharacters). The person can change it before adding.",
+            "type": "string"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The Desktop project it was built from, from `cosmonic_project_list`."
+          }
+        },
+        "required": [
+          "image",
+          "name"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Request adding an agent",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_config_list",
+      "title": "List named configs",
+      "description": "Lists the named configs a Workload can reference from `configFrom`, with their keys and values. These hold non-secret configuration; secrets are references instead.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "annotations": {
+        "title": "List named configs",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_config_set",
+      "title": "Set a named config",
+      "description": "Creates or REPLACES a named config that Workloads reference from `configFrom`. The whole map is REPLACED, not merged, so a partial map drops the keys it leaves out; cosmonic_config_list returns the current one. Values are stored and injected in the clear \u2014 a secret value belongs in a secret reference instead.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "config": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The whole config map. This REPLACES the named config, it does not merge\ninto it \u2014 read the current one with `cosmonic_config_list` first if you\nmean to add a key.",
+            "type": "object"
+          },
+          "name": {
+            "description": "Named-config name, referenced by a Workload's `configFrom`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "config"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Set a named config",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_dev_logs",
+      "title": "Dev build logs",
+      "description": "Returns a project's most recent dev build and runtime log lines, newest first \u2014 the compiler or runtime error behind a failed dev start.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "description": "Project id from `cosmonic_project_create` or `cosmonic_project_list`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Dev build logs",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_dev_start",
+      "title": "Start dev loop",
+      "description": "Builds a project's component, runs it as an ephemeral workload, and watches its sources so an edit rebuilds and hot-restarts it. Returns the dev state and the local URL it serves on. The build runs the project's build command on the host, and a first build downloads crates or modules from the network.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "description": "Project id from `cosmonic_project_create` or `cosmonic_project_list`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Start dev loop",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "cosmonic_dev_status",
+      "title": "Dev loop status",
+      "description": "Reports a project's dev-loop state (stopped, building, running, failed) and the local URL its component serves on.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "description": "Project id from `cosmonic_project_create` or `cosmonic_project_list`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Dev loop status",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_dev_stop",
+      "title": "Stop dev loop",
+      "description": "Stops a project's ephemeral dev workload and its file watcher. The project and its sources are untouched.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_id": {
+            "description": "Project id from `cosmonic_project_create` or `cosmonic_project_list`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Stop dev loop",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_host_status",
+      "title": "Host status",
+      "description": "Reports the local Cosmonic Desktop daemon's version, state, HTTP ingress base URL, built-in registry coordinates, workload/component counts, and the default projects directory (defaultProjectsDir) new projects go under when the user names none.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Host status",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_image_inspect",
+      "title": "Inspect component image",
+      "description": "Returns a component image's WIT imports, exports, digest and detected language, so a Workload can declare the right hostInterfaces. Pulls the image from its registry if it is not already cached locally.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "image": {
+            "description": "OCI image reference to inspect (pulls if not cached).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "image"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Inspect component image",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "cosmonic_image_list",
+      "title": "List cached images",
+      "description": "Lists the component images in this host's content-addressed cache, with their digests and sizes, and whether a workload is using each, which is what bounds how much a prune could reclaim. Listed in reference order; returns the first 100 by default, and filters with `in_use` and `limit`.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "in_use": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Only images a workload is currently using (true), or only unused ones\n(false). Unset returns both. `false` is the set a prune could reclaim."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Max images to return, 1-1000; default 100. The cache is listed in\nreference order (alphabetical), NOT newest-first, so a shortened page\nis the alphabetical head \u2014 raise `limit` or narrow with `in_use` rather\nthan concluding a later image is absent. A content-addressed cache\ngrows without bound and every row is a digest, which is why it is\npaged at all.",
+            "format": "uint32",
+            "maximum": 1000,
+            "minimum": 1
+          }
+        },
+        "type": "object"
+      },
+      "annotations": {
+        "title": "List cached images",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_image_prune",
+      "title": "Prune cached images",
+      "description": "Removes the named image digests from the local cache to reclaim disk. A digest an existing workload uses is kept regardless of being listed. Requires confirm=true.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "confirm": {
+            "default": false,
+            "description": "Must be `true` for the prune to proceed. The call is refused with\n`confirmation_required` when it is false or absent.",
+            "type": "boolean"
+          },
+          "digests": {
+            "description": "Digests to remove, from `cosmonic_image_list`. A digest an existing\nworkload uses is kept regardless.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "digests"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Prune cached images",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_logs_query",
+      "title": "Query logs",
+      "description": "Returns recent host, workload and component log records, newest first, filtered by level, source, workload and limit. Covers scheduled workloads and the host; a project's dev-loop output is what cosmonic_dev_logs returns.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Filter: ERROR | WARN | INFO | DEBUG | TRACE (min level)."
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Max records to return, 1-2000. Default 50. The reply is also capped by\nsize: `truncatedForSize` says records were dropped to fit, and\n`truncated` (the daemon's own flag) says more history exists.",
+            "format": "uint32",
+            "maximum": 2000,
+            "minimum": 1
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Filter: host | workload | service | component."
+          },
+          "workload": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Filter to one workload, \"<namespace>/<name>\"."
+          }
+        },
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Query logs",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_project_create",
+      "title": "Create project from template",
+      "description": "Creates a new component project from a template in a directory that must not already exist, and returns the project id, the files to edit, and the build command. The directory is the project's own, named for it: under the directory the user named, else the current working directory, else the defaultProjectsDir that cosmonic_host_status reports. A path inside another project (an ancestor holding .wash/config.yaml) is refused naming that project; a path under a temp or agent scratch directory is accepted with a warning in `notes`. Writes files; it does not build or deploy.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional display name (defaults to the directory name)."
+          },
+          "path": {
+            "description": "Absolute path of the project's own new directory, named for it: under\nthe directory the user named, else the current working directory, else\nthe `defaultProjectsDir` that `cosmonic_host_status` reports. Must NOT\nalready exist, and must not sit inside another project.",
+            "type": "string"
+          },
+          "template": {
+            "description": "Template id from `cosmonic_template_list`, e.g. \"rust-http\".",
+            "type": "string"
+          }
+        },
+        "required": [
+          "template",
+          "path"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Create project from template",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_project_delete",
+      "title": "Deregister a project",
+      "description": "Removes a project from the daemon's registry. The directory and its files on disk are NOT deleted \u2014 this only makes the daemon forget it. Requires confirm=true.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "confirm": {
+            "default": false,
+            "description": "Must be `true` for the deregister to proceed. The call is refused with\n`confirmation_required` when it is false or absent.",
+            "type": "boolean"
+          },
+          "project_id": {
+            "description": "Project id from `cosmonic_project_list`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Deregister a project",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_project_list",
+      "title": "List projects",
+      "description": "Lists registered component projects (id, name, path, dev state). Compact by default; verbose=true adds each project's full build configuration.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "verbose": {
+            "default": false,
+            "description": "Return each project's full build configuration. Default (false) returns\na compact row (id, name, path, dev state) \u2014 far fewer tokens.",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "annotations": {
+        "title": "List projects",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_project_publish",
+      "title": "Publish project image",
+      "description": "Pushes a project's built component to an OCI registry and returns the digest-pinned image reference plus a ready-to-apply Workload draft pinned to that digest. A reference naming no registry (name:version) goes to Cosmonic Desktop's built-in local registry, never Docker Hub. Ships the existing artifact unless rebuild=true. Requires confirm=true.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "confirm": {
+            "default": false,
+            "description": "Must be `true` for the push to proceed. The call is refused with\n`confirmation_required` when it is false or absent.",
+            "type": "boolean"
+          },
+          "insecure": {
+            "default": false,
+            "description": "Allow a plain-HTTP push. Only needed for a non-loopback insecure\nregistry: loopback targets (the built-in registry, localhost, 127.0.0.1)\nalready push over plain HTTP without it.",
+            "type": "boolean"
+          },
+          "project_id": {
+            "description": "Project id to build + push.",
+            "type": "string"
+          },
+          "rebuild": {
+            "default": false,
+            "description": "Force a fresh build before pushing. Default false: publish ships the\nproject's existing built artifact and only builds when none exists. Set\nthis after editing source, or to recover from a corrupt prior artifact.",
+            "type": "boolean"
+          },
+          "reference": {
+            "description": "Target OCI reference. A ref that NAMES a registry publishes there\n(\"ghcr.io/acme/time-api:0.1.0\", \"docker.io/<user>/app:0.1.0\"). A ref\nwith no registry (\"time-api:0.1.0\") stays local: it is pushed to\nCosmonic Desktop's built-in registry as `apps/<name>` \u2014 it is NOT sent\nto Docker Hub.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "reference"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Publish project image",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "cosmonic_registry_list",
+      "title": "List registries",
+      "description": "Lists the OCI registries this host knows: those read from the shared ~/.docker/config.json convention, those added here, and the built-in local registry \u2014 the set a publish or pull can name.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "annotations": {
+        "title": "List registries",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_registry_test",
+      "title": "Test a registry login",
+      "description": "Signs in to a registry with the credential a pull or push would use, without transferring an image. Turns a publish that fails minutes into a build into an authentication error you can see first.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "password": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Write-only. Sent to the registry being tested and then dropped \u2014 never\nstored, logged, or returned. Omit both fields to test the credential\nthis host already has."
+          },
+          "registry": {
+            "description": "Registry host, e.g. \"ghcr.io\" or \"localhost:5000\". No scheme, no path.",
+            "type": "string"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Username, when testing a credential that is not already stored."
+          }
+        },
+        "required": [
+          "registry"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Test a registry login",
+        "readOnlyHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "cosmonic_secret_delete",
+      "title": "Delete a secret reference",
+      "description": "Removes a registered secret reference and, for the keychain backend, its stored value. Workloads that name it will park on the next start rather than fail. Requires confirm=true.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "confirm": {
+            "default": false,
+            "description": "Must be `true` for the delete to proceed. The call is refused with\n`confirmation_required` when it is false or absent.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "The reference name, as it appears in a Workload's `secretFrom`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Delete a secret reference",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_secret_list",
+      "title": "List secret references",
+      "description": "Lists the registered secret reference names, the environment variable each is injected as, and its backend scheme. Never returns a value. A Workload whose `secretFrom` names a reference that is not in this list is accepted but parks instead of starting, so a typo shows up here as an absence.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "annotations": {
+        "title": "List secret references",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_secret_set",
+      "title": "Register secret reference",
+      "description": "Registers or rotates a named secret reference (keychain, env, 1Password, or AWS Secrets Manager) that a Workload names in `secretFrom`. The value is write-only and never returned. Cosmonic Desktop \u2192 Settings \u2192 Secrets is the normal place a person enters a keychain value; the env://, op:// and aws-sm:// backends resolve their own and take only a URI. Re-registering an existing name rotates it: workloads parked waiting for the reference start, and running ones restart only with restart_dependents=true.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "env": {
+            "description": "Environment variable the value is injected as into the component.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Reference name used in a Workload's `secretFrom: [{ name }]`.",
+            "type": "string"
+          },
+          "restart_dependents": {
+            "default": false,
+            "description": "Rotation: also restart the RUNNING workloads that use this ref so they\npick up the new value. Workloads parked waiting for the ref start\nregardless. Default false.",
+            "type": "boolean"
+          },
+          "uri": {
+            "description": "Backend URI: keychain://cosmonic/<name> | env://VAR | op://vault/item/field\n| aws-sm://region/secret-id. For keychain you also pass `value`.",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Write-only secret value, for the `keychain` backend only. It is stored\nin the OS keychain and is never returned by this API, written to a log,\nor included in an error. The `env://`, `op://` and `aws-sm://` backends\nresolve their own values and take only a `uri`."
+          }
+        },
+        "required": [
+          "name",
+          "uri",
+          "env"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Register secret reference",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_template_list",
+      "title": "List project templates",
+      "description": "Lists the starter templates a new component project can be scaffolded from \u2014 rust-http/go-http/ts-http (HTTP), rust-mcp (MCP server), rust-/go-nats-<pattern> (NATS) and rust-kafka-<pattern> (Kafka) \u2014 with their language and toolchain requirements. An \"MCP server\" request maps to rust-mcp, a \"web server\" or \"HTTP API\" to rust-http, a \"Kafka producer\" / \"consumer\" to rust-kafka-http-producer / rust-kafka-handler-consumer, and a NATS \"JetStream consumer\" / \"key-value\" / \"subscriber\" to rust-nats-jetstream-consumer / rust-nats-kv-store / rust-nats-core-subscriber. Filter with `language`.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Only templates for this language, e.g. \"rust\", \"go\", \"typescript\"."
+          }
+        },
+        "type": "object"
+      },
+      "annotations": {
+        "title": "List project templates",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_tool_add_request",
+      "title": "Request adding a tool",
+      "description": "Files a request for the person to add a built typed tool (a component pinned by digest, with its optional WIT package) to Cosmonic Desktop's tool catalog, with the hosts and folder access it says it needs. Adds nothing and grants nothing: Desktop shows the person the same review as Add a tool (what it reaches and the tool definitions an agent receives), and the tool is added only when they select Add tool there. Returns the request id and state (pending); cosmonic_add_request_status reads the outcome later (added or declined). Filing the same request again returns the waiting one; a different request with the same name waits beside it and changes nothing else, and the person picks in Desktop.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "folder": {
+            "default": false,
+            "description": "True for a tool that imports `wasi:filesystem` and reads a folder the\nperson chooses for each session.",
+            "type": "boolean"
+          },
+          "hosts": {
+            "default": [],
+            "description": "The hosts the tool calls (`api.example.com`), for a tool that imports\n`wasi:http`. Empty for a tool that reaches no network.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "image": {
+            "description": "The typed tool component, pinned by digest: `image@sha256:<64 hex>`.",
+            "type": "string"
+          },
+          "name": {
+            "description": "The catalog name: 1 to 32 lowercase letters, digits or '-'.",
+            "type": "string"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The Desktop project it was built from, from `cosmonic_project_list`."
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "One or two sentences on what the tool does."
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "A short display title."
+          },
+          "wit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The tool's WIT package (built from the same `wit/` directory), pinned\nby digest. Optional; without it agents see each function by name\nalone, with no description."
+          }
+        },
+        "required": [
+          "image",
+          "name"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Request adding a tool",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_workload_apply",
+      "title": "Apply workload",
+      "description": "Creates or updates a Workload and schedules it on the local host, accepting a JSON object, a JSON string, or a YAML manifest string in the runtime.wasmcloud.dev/v1alpha1 Workload schema, or a WorkloadDeployment, which is accepted as written (reference: https://cosmonic.com/docs/api-reference/runtime.wasmcloud.dev/#workload; the `cosmonic://schema/workload` resource carries the same shape with a worked example). The image is digest-pinned at apply and signature-checked on every start; allowedHosts is deny-all unless set. Idempotent: applying the same spec twice is a no-op.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "workload": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "The Workload to apply (apiVersion/kind/metadata/spec), or a Cosmonic Control WorkloadDeployment, which is unwrapped and applied as the workload it wraps. Accepts a JSON\nobject, a JSON string, OR a YAML manifest string \u2014 paste a `kubectl\napply`-style YAML directly, no transform needed. See the\n`cosmonic://schema/workload` resource for the shape + an example."
+          }
+        },
+        "required": [
+          "workload"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Apply workload",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "cosmonic_workload_credentials_test",
+      "title": "Test workload credentials",
+      "description": "Runs a workload's own check_auth tool through the daemon and returns the scrubbed verdict (ok, missing, invalid, insufficient, unreachable, not_running, not_mcp), the daemon's own remediation sentence, and `serverHint` \u2014 the upstream server's text, scrubbed. Never returns a secret value.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "credential": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional: scope the verdict sentence to one credential (its ref name)."
+          },
+          "name": {
+            "description": "Workload name (DNS label).",
+            "type": "string"
+          },
+          "namespace": {
+            "description": "Workload namespace (DNS label, usually \"default\").",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "name"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Test workload credentials",
+        "readOnlyHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "cosmonic_workload_delete",
+      "title": "Delete workload",
+      "description": "Permanently removes a workload's spec from the host and stops it if it is running. This cannot be undone. Requires confirm=true.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "confirm": {
+            "default": false,
+            "description": "Must be `true` for the delete to proceed. The call is refused with\n`confirmation_required` when it is false or absent.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Workload name (DNS label).",
+            "type": "string"
+          },
+          "namespace": {
+            "description": "Workload namespace (DNS label, usually \"default\").",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "name"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Delete workload",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_workload_draft",
+      "title": "Draft a workload from an image or repo",
+      "description": "Turns an OCI image reference or a GitHub/GitLab repository URL into one or more DRAFT Workload specs with review notes, inferring interfaces from the component's WIT world. Schedules nothing: the draft is a spec for review, and is the shape cosmonic_workload_apply takes. Pulls from the registry or repository to build it.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "source": {
+            "description": "An OCI image reference OR a GitHub/GitLab repo URL to turn into a draft\nWorkload, e.g. \"ghcr.io/cosmonic/x:1\" or \"https://github.com/org/repo\".",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Draft a workload from an image or repo",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "cosmonic_workload_get",
+      "title": "Get workload",
+      "description": "Returns one workload's full spec and status by namespace and name, including its component interfaces and any credential rows blocking it.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "name": {
+            "description": "Workload name (DNS label).",
+            "type": "string"
+          },
+          "namespace": {
+            "description": "Workload namespace (DNS label, usually \"default\").",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "name"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Get workload",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_workload_list",
+      "title": "List workloads",
+      "description": "Lists scheduled workloads with state, restarts and invocation rate. Compact by default; verbose=true returns full specs. Filter with `namespace`, `state` and `limit`.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Max workloads to return, 1-500. Unset returns all of them.",
+            "format": "uint32",
+            "maximum": 500,
+            "minimum": 1
+          },
+          "namespace": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Only workloads in this namespace (DNS label, e.g. \"default\")."
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Only workloads in this state, e.g. \"running\", \"failed\", \"pending\"."
+          },
+          "verbose": {
+            "default": false,
+            "description": "Return the FULL specs + componentInterfaces for every workload. Default\n(false) returns a compact summary (namespace, name, state, restarts,\ninvocationsPerMin, plus blockedOn and credentials {missing, attention}\ncounts when a workload waits for or has a credential problem) \u2014 far\nfewer tokens. Get one full spec with `cosmonic_workload_get`.",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "annotations": {
+        "title": "List workloads",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_workload_restart",
+      "title": "Restart workload",
+      "description": "Stops and restarts a workload in place, re-resolving its secret references so a rotated value takes effect. In-flight invocations are dropped.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "name": {
+            "description": "Workload name (DNS label).",
+            "type": "string"
+          },
+          "namespace": {
+            "description": "Workload namespace (DNS label, usually \"default\").",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "name"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Restart workload",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_workload_revision_list",
+      "title": "List workload revisions",
+      "description": "Returns the deployment history of a workload \u2014 each revision's number, image digest and when it was activated \u2014 so a regression can be traced to the deploy that introduced it.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "name": {
+            "description": "Workload name (DNS label).",
+            "type": "string"
+          },
+          "namespace": {
+            "description": "Workload namespace (DNS label, usually \"default\").",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "name"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "List workload revisions",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_workload_rollback",
+      "title": "Roll a workload back",
+      "description": "Activates an earlier revision of a workload, replacing what is running with what that revision deployed. Requires confirm=true.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "confirm": {
+            "default": false,
+            "description": "Must be `true` for the rollback to proceed. The call is refused with\n`confirmation_required` when it is false or absent.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Workload name (DNS label).",
+            "type": "string"
+          },
+          "namespace": {
+            "description": "Workload namespace (DNS label, usually \"default\").",
+            "type": "string"
+          },
+          "revision": {
+            "description": "Revision to activate, from `cosmonic_workload_revision_list`.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "namespace",
+          "name",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Roll a workload back",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_workload_start",
+      "title": "Start workload",
+      "description": "Starts a stopped workload by namespace and name. Its image is signature-checked per policy before it runs.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "name": {
+            "description": "Workload name (DNS label).",
+            "type": "string"
+          },
+          "namespace": {
+            "description": "Workload namespace (DNS label, usually \"default\").",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "name"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Start workload",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_workload_stop",
+      "title": "Stop workload",
+      "description": "Stops a running workload by namespace and name. Its spec stays on the host and can be started again.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "name": {
+            "description": "Workload name (DNS label).",
+            "type": "string"
+          },
+          "namespace": {
+            "description": "Workload namespace (DNS label, usually \"default\").",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "name"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Stop workload",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "cosmonic_workload_validate",
+      "title": "Validate a workload",
+      "description": "Reports what applying this Workload WOULD say \u2014 schema and spec errors, an empty allowedHosts, loopback ports that are inert on this host, and secret references it does not have \u2014 without storing it, pulling an image, or scheduling anything. Takes the same runtime.wasmcloud.dev/v1alpha1 Workload (or WorkloadDeployment) as cosmonic_workload_apply (reference: https://cosmonic.com/docs/api-reference/runtime.wasmcloud.dev/#workload). A missing secret reference is a warning, not an error: such a spec is accepted and parked.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "workload": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "The Workload (or a Cosmonic Control WorkloadDeployment) to check (apiVersion/kind/metadata/spec). Accepts a JSON\nobject, a JSON string, or a YAML manifest string, exactly like\n`cosmonic_workload_apply`."
+          }
+        },
+        "required": [
+          "workload"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Validate a workload",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "resources": [
+    {
+      "uri": "cosmonic://capabilities",
+      "name": "Host capabilities",
+      "description": "What THIS host can actually run: the embedded wash-runtime, which wasi:http worlds it serves and the exact hostInterfaces binding each needs (the p2/p3 distinction), the NATS driver, whether the loopback door is open, and what the signature policy does on start. Read it before authoring or debugging a Workload.",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "cosmonic://host",
+      "name": "Host status",
+      "description": "Daemon health, version, the workload HTTP ingress address, and counts.",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "cosmonic://schema/workload",
+      "name": "Workload schema",
+      "description": "The runtime.wasmcloud.dev/v1alpha1 Workload spec shape + a worked HTTP-API example.",
+      "mimeType": "text/markdown"
+    },
+    {
+      "uri": "cosmonic://templates",
+      "name": "Project templates",
+      "description": "Starter templates for `cosmonic_project_create` (rust-http, go-http, ts-http, rust-mcp, and the rust-/go-nats-<pattern> wasmcloud:nats starters).",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "cosmonic://workloads",
+      "name": "Workloads",
+      "description": "All scheduled workloads with their current status (state, restarts, invocations).",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "skill://cosmonic-go/SKILL.md",
+      "name": "cosmonic-go",
+      "title": "cosmonic-go skill",
+      "description": "Build a Go WebAssembly component for Cosmonic Desktop with componentize-go on async WASI p3 (wasi:http/handler@0.3.0, wasmcloud:nats) \u2014 the known-working toolchain versions (componentize-go v0.4.1 / main @ 20f3b0c, wasmCloud Go SDK component/v0.1.3, the patched Go that carries runtime.wasiOnIdle), how to install componentize-go on macOS, Linux, Windows and Windows-on-ARM64, the two project shapes (SDK \u2014 build only; WIT-first \u2014 bindings then build), the async build rules (-w world pin, GOFLAGS=-tags=componentizego_async), the gotcha catalogue (wit-bindgen-go emits zero functions, go.mod rewritten, world merge, offline GOPROXY=off), and what Desktop's air-gapped Go module and its componentize-go wrapper do. Triggers on Go or TinyGo \u2014 any Go component, the go-http and go-nats-* starters, a Go build failure, \"componentize-go\", \"wit-bindgen-go\", \"Go wasm component\", or \"which Go/componentize-go version\". Pair with cosmonic-sandbox (the build and deploy loop) and cosmonic-nats (NATS patterns).",
+      "mimeType": "text/markdown",
+      "size": 18054,
+      "_meta": {
+        "io.modelcontextprotocol.skills/compatibility": "Cosmonic Desktop 0.5.27+ (go-http on componentize-go + the wasmCloud Go SDK; the fourteen go-nats-* starters). A lean (online) install provisions no Go toolchain \u2014 you install Go 1.25+ and componentize-go; the -airgap installer's Go module bundles both. No patched Go exists for Intel macOS or Windows-on-ARM64 offline.",
+        "io.modelcontextprotocol.skills/license": "Apache-2.0",
+        "io.modelcontextprotocol.skills/metadata": {
+          "author": "Cosmonic",
+          "upstream": "bytecodealliance/componentize-go v0.4.1 + main @ 20f3b0c; wasmCloud/go component/v0.1.3; golang/go#76775",
+          "version": "1.2.0"
+        }
+      }
+    },
+    {
+      "uri": "skill://cosmonic-kafka/SKILL.md",
+      "name": "cosmonic-kafka",
+      "title": "cosmonic-kafka skill",
+      "description": "Build a Kafka-driven WebAssembly component for Cosmonic on the cosmonic:kafka@0.5.0 driver, where the host owns every client and the workload binding grants broker, credential, group and topics. Pick one of the four golden templates (handler consumer, the default; HTTP producer; pull service; transactional; Rust), write the code against the async WIT surface, declare the binding, create the topics, deploy and verify. Use when the user says produce to Kafka, publish to a topic, Kafka producer, webhook to Kafka, ingest gateway, consume Kafka, Kafka consumer, process each record, filter, validate, notify, sink, dead-letter, DLQ, consumer group, consume-transform-produce, enrich a topic, aggregate, batch, pipeline, seek, pause, rebalance, commit offsets, exactly-once, transactional, read-process-write, idempotent, payments, inventory, or anything else on Kafka, Redpanda, Confluent, MSK, Event Hubs, topics, partitions, brokers, librdkafka or rdkafka. Pair with cosmonic-sandbox (the build and deploy loop).",
+      "mimeType": "text/markdown",
+      "size": 23532,
+      "_meta": {
+        "io.modelcontextprotocol.skills/compatibility": "Requires Cosmonic Desktop with the `cosmonic` MCP server to scaffold, build and publish (Rust with the wasm32-wasip2 target) and a host serving cosmonic:kafka@0.5.0 to run \u2014 Cosmonic Desktop compiles in Cosmonic Control's plugin-kafka (the default `kafka` feature), and Cosmonic Control 0.11+ on wasmCloud v2.9 serves the same. Needs a Kafka-protocol broker the host can reach, with the topics the manifest names already created.",
+        "io.modelcontextprotocol.skills/license": "Apache-2.0",
+        "io.modelcontextprotocol.skills/metadata": {
+          "author": "Cosmonic",
+          "upstream": "templates from cosmonic-labs/awesome-cosmonic components/kafka @ f5326286 (the set Cosmonic Desktop vendors); binding rules from Control's plugin-kafka, which Cosmonic Desktop compiles in; the measured numbers from Cosmonic's Kafka test campaign on the 0.3.0 driver, kept where the mechanism is unchanged",
+          "version": "1.2.0"
+        }
+      }
+    },
+    {
+      "uri": "skill://cosmonic-nats-tuning/SKILL.md",
+      "name": "cosmonic-nats-tuning",
+      "title": "cosmonic-nats-tuning skill",
+      "description": "Size and debug a wasmcloud:nats workload on Cosmonic Desktop from measured numbers, not guesses. Subscription-capacity and max-in-flight against bursts, JetStream ack windows and max-ack-pending, large payloads (1 to 5 MB) and the NATS server profile they need, poolSize and instance reuse, fan-out memory, and the full error catalogue (shedding, backlog full, host memory budget, the OOM signature behind nats IO error storms, DUPLICATES, vanished ephemeral consumers, KV ack timeouts, already-settled, ack-owned-by-host, limit-exceeded fetches, the Go timer trap). Use when a NATS component drops or duplicates messages, stops receiving with no error, reports nats IO error or disconnected, needs more throughput or a bigger payload, or before changing any capacity, ack, timeout, or poolSize setting. Triggers on NATS, JetStream, messages, nats.io and Synadia. Companion to cosmonic-nats (building the component) and cosmonic-sandbox (the deploy loop).",
+      "mimeType": "text/markdown",
+      "size": 14162,
+      "_meta": {
+        "io.modelcontextprotocol.skills/compatibility": "Applies to components on the wasmcloud:nats@0.1.0 driver (Cosmonic Desktop, wasmCloud v2.8+, Cosmonic Control). Numbers were measured in Cosmonic's NATS 2.8 test campaign on a 512 Mi host with NATS 2.12 and JetStream; treat them as calibrated starting points and re-measure on the target host.",
+        "io.modelcontextprotocol.skills/license": "Apache-2.0",
+        "io.modelcontextprotocol.skills/metadata": {
+          "author": "Cosmonic",
+          "upstream": "the tuning guide from Cosmonic's NATS 2.8 test campaign; per-pattern envelopes published in cosmonic-labs/awesome-cosmonic components/nats",
+          "version": "1.2.0"
+        }
+      }
+    },
+    {
+      "uri": "skill://cosmonic-nats/SKILL.md",
+      "name": "cosmonic-nats",
+      "title": "cosmonic-nats skill",
+      "description": "Build a NATS-driven WebAssembly component for Cosmonic Desktop on the wasmcloud:nats@0.1.0 driver. Pick one of the seven golden templates (core subscriber, request/reply, JetStream consumer, JetStream pull worker, KV store, KV watcher, fan-out; Rust or Go), write the handler against the async WIT surface, declare grants and subscriptions, provision the stream or bucket, deploy and verify. Use when the user says subscribe to a NATS subject, consume NATS messages, event handler, message listener, NATS RPC, request/reply, service endpoint, durable consumer, at-least-once, JetStream, don't lose messages, replay a stream, batch worker, pull consumer, drain a queue, NATS KV, key/value store, config store, compare-and-swap, watch for changes, config reload, cache invalidation, fan out, broadcast, one-to-many, or anything else on NATS, JetStream, nats.io or Synadia. Pair with cosmonic-sandbox (the build and deploy loop) and cosmonic-nats-tuning (capacity, ack windows, payload sizing, the error catalogue).",
+      "mimeType": "text/markdown",
+      "size": 17084,
+      "_meta": {
+        "io.modelcontextprotocol.skills/compatibility": "Requires Cosmonic Desktop with the `cosmonic` MCP server (wasmCloud v2.8+ host; the wasmcloud:nats plugin is always registered) and a NATS server the host can reach (default nats://127.0.0.1:4222, JetStream on for the JetStream/KV patterns). Rust builds target wasm32-wasip2 (the target Desktop provisions); Go builds need componentize-go v0.4.1 (see the cosmonic-go skill; the -airgap installer's Go module bundles it, otherwise install it yourself).",
+        "io.modelcontextprotocol.skills/license": "Apache-2.0",
+        "io.modelcontextprotocol.skills/metadata": {
+          "author": "Cosmonic",
+          "upstream": "NATS-general references adapted from kaustavdm/nats-skill @ cbdda37 (MIT); templates and tuning from Cosmonic's NATS 2.8 test campaign (templates published in cosmonic-labs/awesome-cosmonic components/nats)",
+          "version": "1.2.0"
+        }
+      }
+    },
+    {
+      "uri": "skill://cosmonic-sandbox/SKILL.md",
+      "name": "cosmonic-sandbox",
+      "title": "cosmonic-sandbox skill",
+      "description": "Build and run MCP servers, HTTP APIs, web UIs, webhooks, background services, and apps that call local AI models as sandboxed WebAssembly workloads on the local Cosmonic Desktop. Use this skill whenever the user asks to build an MCP server for any local or remote app with a scriptable API, service, or data source, like Adobe After Effects, Photoshop, or an interface to NATS, Kafka, Postgres, or another supported API, or to build, deploy, or run an app, API, site, bot, or service locally, even if they never mention Cosmonic, wasmCloud, Wasm, or a sandbox. Also use it whenever generated or untrusted code must execute, reach the network, or keep running after this session; compile it to a Wasm component and deploy it with the cosmonic MCP tools, never as a host-native npm/stdio/osascript process. Not for one-off local commands that touch no network. Defaults to Rust. Uses wasmCloud v2 (runtime.wasmcloud.dev/v1alpha1 CRDs) and the cosmonic MCP server only, never wadm, wasmCloud v1, or wormhole.",
+      "mimeType": "text/markdown",
+      "size": 33043,
+      "_meta": {
+        "io.modelcontextprotocol.skills/compatibility": "Requires Cosmonic Desktop with its `cosmonic` MCP server registered in the agent (Desktop's Settings \u2192 MCP Server). Desktop's Preflight doctor provisions the Rust build toolchain (`rustc`, the `wasm32-wasip2` target, `wash`, `wkg`); Go and TypeScript are not provisioned (Go needs Go 1.25+ plus `componentize-go`, per the cosmonic-go skill; the `-airgap` installer's Go module bundles both). Network is used only for `wash new` and crate fetches (see \"Air-gapped installations\").",
+        "io.modelcontextprotocol.skills/license": "Apache-2.0",
+        "io.modelcontextprotocol.skills/metadata": {
+          "author": "Cosmonic",
+          "version": "1.2.0"
+        }
+      }
+    },
+    {
+      "uri": "skill://index.json",
+      "name": "skill-index",
+      "title": "Skill catalog",
+      "description": "The skills this server publishes \u2014 the same entries as `skills/list`, for a client without the io.modelcontextprotocol/skills extension: each skill's SKILL.md URI, its frontmatter (name and trigger description), and its file manifest with SHA-256 digests.",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "ui://cosmonic/workspace/bae8d377f2f8",
+      "name": "Cosmonic Desktop",
+      "mimeType": "text/html;profile=mcp-app"
+    }
+  ],
+  "prompts": [
+    {
+      "name": "build-and-deploy-api",
+      "title": "Build and deploy an API",
+      "description": "Scaffold a component project, write the handler for the API you describe, build it in the dev loop, then publish and schedule it as a durable workload on the local host.",
+      "arguments": [
+        {
+          "name": "description",
+          "title": "API description",
+          "description": "What the API should do, e.g. 'returns the current time as JSON'.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "build-mcp-server",
+      "title": "Build an MCP server",
+      "description": "Scaffold, build and deploy an MCP server as a sandboxed workload, then register it with this coding agent so its tools are usable straight away.",
+      "arguments": [
+        {
+          "name": "description",
+          "title": "What the server should do",
+          "description": "The tools it should expose, e.g. 'search my notes directory' or 'query the Postgres at localhost:5432'.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "deploy-existing-component",
+      "title": "Deploy an existing component",
+      "description": "Turn an OCI image reference or a repository URL into a Workload, review what it will be allowed to do, and schedule it on the local host.",
+      "arguments": [
+        {
+          "name": "source",
+          "title": "Image reference or repository URL",
+          "description": "An OCI ref (ghcr.io/org/app:0.1.0) or a GitHub/GitLab repository URL.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "diagnose-workload",
+      "title": "Diagnose a failing workload",
+      "description": "Work out why a workload is not running \u2014 crash, missing credential, blocked egress, or an image that does not export what the manifest binds \u2014 and say what to change.",
+      "arguments": [
+        {
+          "name": "workload",
+          "title": "Workload name",
+          "description": "The workload to look at, as 'name' or 'namespace/name'. Leave blank to triage whichever ones are unhealthy.",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "frontmatter": {
+        "compatibility": "Cosmonic Desktop 0.5.27+ (go-http on componentize-go + the wasmCloud Go SDK; the fourteen go-nats-* starters). A lean (online) install provisions no Go toolchain \u2014 you install Go 1.25+ and componentize-go; the -airgap installer's Go module bundles both. No patched Go exists for Intel macOS or Windows-on-ARM64 offline.",
+        "description": "Build a Go WebAssembly component for Cosmonic Desktop with componentize-go on async WASI p3 (wasi:http/handler@0.3.0, wasmcloud:nats) \u2014 the known-working toolchain versions (componentize-go v0.4.1 / main @ 20f3b0c, wasmCloud Go SDK component/v0.1.3, the patched Go that carries runtime.wasiOnIdle), how to install componentize-go on macOS, Linux, Windows and Windows-on-ARM64, the two project shapes (SDK \u2014 build only; WIT-first \u2014 bindings then build), the async build rules (-w world pin, GOFLAGS=-tags=componentizego_async), the gotcha catalogue (wit-bindgen-go emits zero functions, go.mod rewritten, world merge, offline GOPROXY=off), and what Desktop's air-gapped Go module and its componentize-go wrapper do. Triggers on Go or TinyGo \u2014 any Go component, the go-http and go-nats-* starters, a Go build failure, \"componentize-go\", \"wit-bindgen-go\", \"Go wasm component\", or \"which Go/componentize-go version\". Pair with cosmonic-sandbox (the build and deploy loop) and cosmonic-nats (NATS patterns).",
+        "license": "Apache-2.0",
+        "metadata": {
+          "author": "Cosmonic",
+          "upstream": "bytecodealliance/componentize-go v0.4.1 + main @ 20f3b0c; wasmCloud/go component/v0.1.3; golang/go#76775",
+          "version": "1.2.0"
+        },
+        "name": "cosmonic-go"
+      },
+      "resources": [
+        {
+          "digest": "sha256:1c75359495d02deb0e887b5d5bb8ea38f4ee9916ba942c38f81b9d5cc68b5e44",
+          "size": 18054,
+          "uri": "skill://cosmonic-go/SKILL.md"
+        },
+        {
+          "digest": "sha256:ea53e99eddc702c76ea0812d4bcd63a3990744e30def71d6238ce81d0b4d10e1",
+          "size": 4267,
+          "uri": "skill://cosmonic-go/references/upstream.md"
+        }
+      ],
+      "uri": "skill://cosmonic-go/SKILL.md"
+    },
+    {
+      "frontmatter": {
+        "compatibility": "Requires Cosmonic Desktop with the `cosmonic` MCP server to scaffold, build and publish (Rust with the wasm32-wasip2 target) and a host serving cosmonic:kafka@0.5.0 to run \u2014 Cosmonic Desktop compiles in Cosmonic Control's plugin-kafka (the default `kafka` feature), and Cosmonic Control 0.11+ on wasmCloud v2.9 serves the same. Needs a Kafka-protocol broker the host can reach, with the topics the manifest names already created.",
+        "description": "Build a Kafka-driven WebAssembly component for Cosmonic on the cosmonic:kafka@0.5.0 driver, where the host owns every client and the workload binding grants broker, credential, group and topics. Pick one of the four golden templates (handler consumer, the default; HTTP producer; pull service; transactional; Rust), write the code against the async WIT surface, declare the binding, create the topics, deploy and verify. Use when the user says produce to Kafka, publish to a topic, Kafka producer, webhook to Kafka, ingest gateway, consume Kafka, Kafka consumer, process each record, filter, validate, notify, sink, dead-letter, DLQ, consumer group, consume-transform-produce, enrich a topic, aggregate, batch, pipeline, seek, pause, rebalance, commit offsets, exactly-once, transactional, read-process-write, idempotent, payments, inventory, or anything else on Kafka, Redpanda, Confluent, MSK, Event Hubs, topics, partitions, brokers, librdkafka or rdkafka. Pair with cosmonic-sandbox (the build and deploy loop).",
+        "license": "Apache-2.0",
+        "metadata": {
+          "author": "Cosmonic",
+          "upstream": "templates from cosmonic-labs/awesome-cosmonic components/kafka @ f5326286 (the set Cosmonic Desktop vendors); binding rules from Control's plugin-kafka, which Cosmonic Desktop compiles in; the measured numbers from Cosmonic's Kafka test campaign on the 0.3.0 driver, kept where the mechanism is unchanged",
+          "version": "1.2.0"
+        },
+        "name": "cosmonic-kafka"
+      },
+      "resources": [
+        {
+          "digest": "sha256:79dbd7c16047e266b9e84bef31d5bfb03ccf5497881fa3c0940fc3b576ebfb3d",
+          "size": 23532,
+          "uri": "skill://cosmonic-kafka/SKILL.md"
+        },
+        {
+          "digest": "sha256:80aa7c0a5793f68241b4956808bd1b8638c846bd91ce4542b44308348758c2a8",
+          "size": 20164,
+          "uri": "skill://cosmonic-kafka/references/cosmonic-kafka.md"
+        },
+        {
+          "digest": "sha256:a0a15a41622b17d7dd8ba249b827366c8f2b5e1047fa975c9b0ef5bfb617023f",
+          "size": 16474,
+          "uri": "skill://cosmonic-kafka/references/patterns.md"
+        },
+        {
+          "digest": "sha256:4723892d5f8f4c1e1f8a286416225a4bc71c013a4e2657366bb449de6aad5d8f",
+          "size": 17519,
+          "uri": "skill://cosmonic-kafka/references/troubleshooting.md"
+        }
+      ],
+      "uri": "skill://cosmonic-kafka/SKILL.md"
+    },
+    {
+      "frontmatter": {
+        "compatibility": "Applies to components on the wasmcloud:nats@0.1.0 driver (Cosmonic Desktop, wasmCloud v2.8+, Cosmonic Control). Numbers were measured in Cosmonic's NATS 2.8 test campaign on a 512 Mi host with NATS 2.12 and JetStream; treat them as calibrated starting points and re-measure on the target host.",
+        "description": "Size and debug a wasmcloud:nats workload on Cosmonic Desktop from measured numbers, not guesses. Subscription-capacity and max-in-flight against bursts, JetStream ack windows and max-ack-pending, large payloads (1 to 5 MB) and the NATS server profile they need, poolSize and instance reuse, fan-out memory, and the full error catalogue (shedding, backlog full, host memory budget, the OOM signature behind nats IO error storms, DUPLICATES, vanished ephemeral consumers, KV ack timeouts, already-settled, ack-owned-by-host, limit-exceeded fetches, the Go timer trap). Use when a NATS component drops or duplicates messages, stops receiving with no error, reports nats IO error or disconnected, needs more throughput or a bigger payload, or before changing any capacity, ack, timeout, or poolSize setting. Triggers on NATS, JetStream, messages, nats.io and Synadia. Companion to cosmonic-nats (building the component) and cosmonic-sandbox (the deploy loop).",
+        "license": "Apache-2.0",
+        "metadata": {
+          "author": "Cosmonic",
+          "upstream": "the tuning guide from Cosmonic's NATS 2.8 test campaign; per-pattern envelopes published in cosmonic-labs/awesome-cosmonic components/nats",
+          "version": "1.2.0"
+        },
+        "name": "cosmonic-nats-tuning"
+      },
+      "resources": [
+        {
+          "digest": "sha256:ffc225c96354bd9c82ee35d96d0cb68a4f773db88c821b7c294228ea52eef452",
+          "size": 14162,
+          "uri": "skill://cosmonic-nats-tuning/SKILL.md"
+        },
+        {
+          "digest": "sha256:b0871d0514803248d0d3f9761f38e48d333d0ce9341b799f827ba14129b8ef53",
+          "size": 26389,
+          "uri": "skill://cosmonic-nats-tuning/references/nats-tuning.md"
+        }
+      ],
+      "uri": "skill://cosmonic-nats-tuning/SKILL.md"
+    },
+    {
+      "frontmatter": {
+        "compatibility": "Requires Cosmonic Desktop with the `cosmonic` MCP server (wasmCloud v2.8+ host; the wasmcloud:nats plugin is always registered) and a NATS server the host can reach (default nats://127.0.0.1:4222, JetStream on for the JetStream/KV patterns). Rust builds target wasm32-wasip2 (the target Desktop provisions); Go builds need componentize-go v0.4.1 (see the cosmonic-go skill; the -airgap installer's Go module bundles it, otherwise install it yourself).",
+        "description": "Build a NATS-driven WebAssembly component for Cosmonic Desktop on the wasmcloud:nats@0.1.0 driver. Pick one of the seven golden templates (core subscriber, request/reply, JetStream consumer, JetStream pull worker, KV store, KV watcher, fan-out; Rust or Go), write the handler against the async WIT surface, declare grants and subscriptions, provision the stream or bucket, deploy and verify. Use when the user says subscribe to a NATS subject, consume NATS messages, event handler, message listener, NATS RPC, request/reply, service endpoint, durable consumer, at-least-once, JetStream, don't lose messages, replay a stream, batch worker, pull consumer, drain a queue, NATS KV, key/value store, config store, compare-and-swap, watch for changes, config reload, cache invalidation, fan out, broadcast, one-to-many, or anything else on NATS, JetStream, nats.io or Synadia. Pair with cosmonic-sandbox (the build and deploy loop) and cosmonic-nats-tuning (capacity, ack windows, payload sizing, the error catalogue).",
+        "license": "Apache-2.0",
+        "metadata": {
+          "author": "Cosmonic",
+          "upstream": "NATS-general references adapted from kaustavdm/nats-skill @ cbdda37 (MIT); templates and tuning from Cosmonic's NATS 2.8 test campaign (templates published in cosmonic-labs/awesome-cosmonic components/nats)",
+          "version": "1.2.0"
+        },
+        "name": "cosmonic-nats"
+      },
+      "resources": [
+        {
+          "digest": "sha256:e3bc350c2b674150e95b98d4a15f2c152de4c40600f3cbeb43574d051b46b02a",
+          "size": 17084,
+          "uri": "skill://cosmonic-nats/SKILL.md"
+        },
+        {
+          "digest": "sha256:73f5e43981200dffb91a288ff02172a681615fab53b5b4e1e270f707bbefd562",
+          "size": 14998,
+          "uri": "skill://cosmonic-nats/references/nats-concepts.md"
+        },
+        {
+          "digest": "sha256:a016a9364271de58b9de88150fa7dbbb08a26491b73e93aff55439a78511bcf8",
+          "size": 12985,
+          "uri": "skill://cosmonic-nats/references/nats-jetstream.md"
+        },
+        {
+          "digest": "sha256:5bb99285db4b8234c7af70fc074487a383a4bd7ac0f4b23da38e54c89003c348",
+          "size": 5466,
+          "uri": "skill://cosmonic-nats/references/nats-security.md"
+        },
+        {
+          "digest": "sha256:0feada6eac62ccc863ddc68eb03177e75491fdaa8ad096bd4eeef6270322b722",
+          "size": 11600,
+          "uri": "skill://cosmonic-nats/references/nats-server.md"
+        },
+        {
+          "digest": "sha256:0b0a9a30af453afa9eb0928c084c63eb3daf65ca726528a35a0b01c966487a46",
+          "size": 13560,
+          "uri": "skill://cosmonic-nats/references/patterns.md"
+        },
+        {
+          "digest": "sha256:10bc42d6b376275fbd3117536f2c1a04478fee52cc4ed0bb577da70014bfe7ee",
+          "size": 15009,
+          "uri": "skill://cosmonic-nats/references/wasmcloud-nats.md"
+        }
+      ],
+      "uri": "skill://cosmonic-nats/SKILL.md"
+    },
+    {
+      "frontmatter": {
+        "compatibility": "Requires Cosmonic Desktop with its `cosmonic` MCP server registered in the agent (Desktop's Settings \u2192 MCP Server). Desktop's Preflight doctor provisions the Rust build toolchain (`rustc`, the `wasm32-wasip2` target, `wash`, `wkg`); Go and TypeScript are not provisioned (Go needs Go 1.25+ plus `componentize-go`, per the cosmonic-go skill; the `-airgap` installer's Go module bundles both). Network is used only for `wash new` and crate fetches (see \"Air-gapped installations\").",
+        "description": "Build and run MCP servers, HTTP APIs, web UIs, webhooks, background services, and apps that call local AI models as sandboxed WebAssembly workloads on the local Cosmonic Desktop. Use this skill whenever the user asks to build an MCP server for any local or remote app with a scriptable API, service, or data source, like Adobe After Effects, Photoshop, or an interface to NATS, Kafka, Postgres, or another supported API, or to build, deploy, or run an app, API, site, bot, or service locally, even if they never mention Cosmonic, wasmCloud, Wasm, or a sandbox. Also use it whenever generated or untrusted code must execute, reach the network, or keep running after this session; compile it to a Wasm component and deploy it with the cosmonic MCP tools, never as a host-native npm/stdio/osascript process. Not for one-off local commands that touch no network. Defaults to Rust. Uses wasmCloud v2 (runtime.wasmcloud.dev/v1alpha1 CRDs) and the cosmonic MCP server only, never wadm, wasmCloud v1, or wormhole.",
+        "license": "Apache-2.0",
+        "metadata": {
+          "author": "Cosmonic",
+          "version": "1.2.0"
+        },
+        "name": "cosmonic-sandbox"
+      },
+      "resources": [
+        {
+          "digest": "sha256:8f7bf75d795e369efcca042aeb97df3bcfd880e3a0019529c7c6c9181e7c6b2f",
+          "size": 33537,
+          "uri": "skill://cosmonic-sandbox/SKILL.md"
+        },
+        {
+          "digest": "sha256:13931f1b1ea230493514dab5d20cf77a8f824c20161e8e2bcc3d1edfaab833d9",
+          "size": 10591,
+          "uri": "skill://cosmonic-sandbox/references/agents-and-tools.md"
+        },
+        {
+          "digest": "sha256:78235fccd7465be85099ffccbb8fb335faf468303ff80f6bba41879c5ec11496",
+          "size": 7975,
+          "uri": "skill://cosmonic-sandbox/references/composition.md"
+        },
+        {
+          "digest": "sha256:c0cae2527105264676606d82566fb56fdf627eac87c27475ed3a4b8df377f046",
+          "size": 14713,
+          "uri": "skill://cosmonic-sandbox/references/crds.md"
+        },
+        {
+          "digest": "sha256:a8dce67eccafcd61e4cdecfce0258f7731351679716678cca2c4b5714b1fa912",
+          "size": 5254,
+          "uri": "skill://cosmonic-sandbox/references/http-trigger.md"
+        },
+        {
+          "digest": "sha256:55479b6b21d898e0a01af8281de7ebd42568efeffbd16c639102d3451449c46e",
+          "size": 5118,
+          "uri": "skill://cosmonic-sandbox/references/local-ai.md"
+        },
+        {
+          "digest": "sha256:5f2dafa08c14566a613134861df1756e32521ccd1b53b32b11c65d7108d6e960",
+          "size": 14755,
+          "uri": "skill://cosmonic-sandbox/references/mcp-servers.md"
+        },
+        {
+          "digest": "sha256:f624922625c4df54ac65513c4468198e29d0a529d7fe6a465453b9446515fe9f",
+          "size": 5807,
+          "uri": "skill://cosmonic-sandbox/references/oci-registry.md"
+        },
+        {
+          "digest": "sha256:d8aacb45b48b33f7c70a5e630fb4115aca56b97b2832381167551c6c630f11fa",
+          "size": 5647,
+          "uri": "skill://cosmonic-sandbox/references/patterns-and-smoke-tests.md"
+        },
+        {
+          "digest": "sha256:b647c84d9bec3f61209f251d0cd1d41a99c80e9e13d2447f2cad8e1fc4e5dd04",
+          "size": 19068,
+          "uri": "skill://cosmonic-sandbox/references/recipes.md"
+        },
+        {
+          "digest": "sha256:2b1d783917ce09251995feaaf340b15b1734c302368fd1d4e52cc80f27810e8f",
+          "size": 17797,
+          "uri": "skill://cosmonic-sandbox/references/templates.md"
+        },
+        {
+          "digest": "sha256:d304d7ee9c611680f9f9c484f1de048e38eb5f72b93efbe4ce252bf3bc73b93f",
+          "size": 2861,
+          "uri": "skill://cosmonic-sandbox/references/upgrading-p3-async-runtime.md"
+        },
+        {
+          "digest": "sha256:6f4db282cdc219be64fe01889417527ac753d7a063977f36dae6042928651110",
+          "size": 2955,
+          "uri": "skill://cosmonic-sandbox/references/wasm-crate-compat.md"
+        }
+      ],
+      "uri": "skill://cosmonic-sandbox/SKILL.md"
+    }
+  ]
+}

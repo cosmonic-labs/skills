@@ -1,0 +1,13 @@
+{
+  "name": "rust-skills",
+  "version": "2.0.0",
+  "description": "Rust naming, types, errors, documentation, and tooling.",
+  "author": {
+    "name": "Cosmonic"
+  },
+  "repository": "https://github.com/cosmonic-labs/skills",
+  "license": "Apache-2.0",
+  "skills": [
+    "./"
+  ]
+}
